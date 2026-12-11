@@ -409,6 +409,11 @@
   .status.warn{background:var(--p1-soft)}
   .link-btn{border:none;background:none;color:var(--accent);font-weight:650;padding:4px 0;font-size:.88rem}
   .note{font-size:.8rem;color:var(--muted);margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+  #workDay{margin-bottom:10px}
+  #workCopy{min-height:44px}
+  .work-time{display:flex;align-items:center;gap:4px}
+  .work-time .icon-btn{width:38px;height:42px;font-size:1.35rem}
+  #workSave:disabled,#workExport:disabled{opacity:.5;cursor:default}
 
   .toast{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));margin:0 auto;width:fit-content;max-width:520px;
          transform:translateY(-16px);opacity:0;pointer-events:none;
@@ -431,7 +436,7 @@
         <button class="link-chip" id="todayChip" type="button" hidden>Back to today</button>
       </div>
     </div>
-    <button class="icon-btn" id="alertBtn" type="button" aria-label="Critical alerts">
+    <button class="icon-btn" id="alertBtn" type="button" aria-label="Alerts">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
       <span class="badge" id="bellBadge" hidden></span>
     </button>
@@ -638,7 +643,7 @@
   </button>
   <label class="menu-item" for="importInput">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg></span>
-    <span><b>Import backup</b><span class="sub">Adds tasks from a backup file. Nothing gets deleted.</span></span>
+    <span><b>Import backup</b><span class="sub">Adds tasks and restores empty work reminder times.</span></span>
   </label>
   <input type="file" id="importInput" accept="application/json,.json" hidden>
   <div class="menu-sep"></div>
@@ -757,8 +762,12 @@
 <div class="sheet" id="alertSheet" role="dialog" aria-modal="true" aria-labelledby="alertTitle" aria-hidden="true">
   <div class="sheet-top">
     <div class="grab" aria-hidden="true"><span></span></div>
-    <h2 class="sheet-title" id="alertTitle">Critical alerts</h2>
+    <h2 class="sheet-title" id="alertTitle">Alerts</h2>
   </div>
+  <button type="button" class="menu-item" id="workScheduleBtn">
+    <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+    <span><b>Weekly work schedule</b><span class="sub" id="workNext">Set your clock-in and break reminders</span></span>
+  </button>
   <p class="sec">Unfinished critical tasks</p>
   <ul class="crit-list" id="critList"></ul>
   <p class="muted-note" id="critEmpty">No unfinished Critical tasks 👍</p>
@@ -776,6 +785,28 @@
   <p class="note"><b>Need an exact time?</b> Open a Critical task and tap <i>Remind me in Google Calendar</i>, or tap the bell next to it. Calendar will alert you on time, even when this app is closed.</p>
 </div>
 
+<div class="sheet" id="workSheet" role="dialog" aria-modal="true" aria-labelledby="workTitle" aria-hidden="true">
+  <div class="sheet-top">
+    <div class="grab" aria-hidden="true"><span></span></div>
+    <h2 class="sheet-title" id="workTitle">Weekly work schedule</h2>
+  </div>
+  <p class="menu-note" id="workHelp">Choose the day your shift starts. For an overnight shift, enter check-in first. Times earlier than check-in are scheduled the next day. Leave a time blank to skip it.</p>
+  <form id="workForm" aria-describedby="workHelp">
+    <label class="sec" for="workDay">Shift day</label>
+    <select class="field" id="workDay"></select>
+    <div id="workTimes"></div>
+    <button type="button" class="link-btn" id="workCopy">Copy these times to Mon–Fri</button>
+    <div class="edit-actions"><button type="submit" class="btn primary" id="workSave">Save schedule</button></div>
+    <p class="status" id="workStatus" role="status" hidden></p>
+  </form>
+  <div class="menu-sep"></div>
+  <button type="button" class="menu-item" id="workExport" aria-describedby="workExportHelp">
+    <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span>
+    <span><b>Export calendar alerts</b><span class="sub">Repeating weekly · .ics file</span></span>
+  </button>
+  <p class="menu-note" id="workExportHelp">For alerts with Todo List closed, import this file into the calendar you use on your phone and check that notifications are set for the event time. Google Calendar imports on a computer. If your hours change, replace the old events with a fresh export.</p>
+</div>
+
 <!-- Selection bar (replaces the add bar while selecting) -->
 <div class="selbar" id="selbar" hidden>
   <button type="button" class="x" id="selCancel" aria-label="Cancel selection">×</button>
@@ -790,7 +821,7 @@
 (function(){
   "use strict";
   var KEY = "todo-calendar-v1", PRIO_KEY = "todo-calendar-last-prio", ALERT_KEY = "todo-calendar-alerts";
-  var UI_KEY = "todo-calendar-ui";
+  var UI_KEY = "todo-calendar-ui", WORK_KEY = "todo-calendar-work-schedule";
   var DATA_CACHE = "todo-data";
   var DATA_URL = new URL("__alerts.json", location.href).href;
   var PRIO = {1:"Critical", 2:"High", 3:"Medium", 4:"Low"};
@@ -1972,7 +2003,7 @@
   };
 
   // ---------- Sheets ----------
-  var backdrop = $("backdrop"), calSheet = $("calSheet"), alertSheet = $("alertSheet"), editSheet = $("editSheet"), menuSheet = $("menuSheet"), aboutSheet = $("aboutSheet");
+  var backdrop = $("backdrop"), calSheet = $("calSheet"), alertSheet = $("alertSheet"), editSheet = $("editSheet"), menuSheet = $("menuSheet"), aboutSheet = $("aboutSheet"), workSheet = $("workSheet");
   var openEl = null;
 
   function openSheet(el){
@@ -1984,6 +2015,8 @@
       renderCalendar();
     } else if (el === alertSheet){
       renderAlerts();
+    } else if (el === workSheet){
+      openWorkSchedule();
     } else if (el === menuSheet){
       renderMenu();
     }
@@ -2010,7 +2043,7 @@
     if (el === editSheet) editing = null;
     if (!keepHistory && history.state && history.state.sheet){ goBack(); }
   }
-  [calSheet, alertSheet, editSheet, menuSheet, aboutSheet].forEach(function(s){ s.inert = true; });
+  [calSheet, alertSheet, editSheet, menuSheet, aboutSheet, workSheet].forEach(function(s){ s.inert = true; });
   $("aboutBtn").onclick = function(){ openSheet(aboutSheet); };
   (function(){
     var y = new Date().getFullYear();
@@ -2265,6 +2298,7 @@
     });
     $("critEmpty").hidden = crit.length > 0;
     updateAlertSettingsUI();
+    renderNextWorkReminder();
   }
 
   function updateAlertSettingsUI(){
@@ -2315,7 +2349,7 @@
     if (!permitted()) return;
     var crit = openCritical();
     navigator.serviceWorker.ready.then(function(reg){
-      return reg.showNotification("🔔 Alerts are working", {
+      return reg.showNotification("🔔 Critical alerts are working", {
         body: crit.length ? "You have " + plural(crit.length, "unfinished Critical task") + "." : "You'll be reminded when Critical tasks are unfinished.",
         icon: "icon-192.png", badge: "badge-96.png", tag: "test"
       });
@@ -2347,7 +2381,7 @@
     var badge = $("bellBadge");
     badge.hidden = !due;
     badge.textContent = due > 9 ? "9+" : String(due);
-    $("alertBtn").setAttribute("aria-label", "Critical alerts" + (due ? ", " + due + " unfinished" : ""));
+    $("alertBtn").setAttribute("aria-label", "Alerts" + (due ? ", " + due + " unfinished critical" : ""));
     document.title = due ? "(" + due + ") Todo List" : "Todo List";
     if ("setAppBadge" in navigator){
       (due ? navigator.setAppBadge(due) : navigator.clearAppBadge()).catch(noop);
@@ -2358,6 +2392,246 @@
         if (reg) return reg.getNotifications({ tag: "critical-daily" }).then(function(ns){ ns.forEach(function(n){ n.close(); }); });
       }).catch(noop);
     }
+  }
+
+  // ---------- Weekly work reminders ----------
+  var WORK_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var WORK_DAY_CODES = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
+  var WORK_WEEKDAYS = [1, 2, 3, 4, 5];
+  var WORK_CLOCKS = [
+    { id: "checkIn", label: "Check-in" },
+    { id: "breakOut", label: "Break-out" },
+    { id: "breakIn", label: "Break-in" },
+    { id: "checkOut", label: "Check-out" }
+  ];
+
+  function normalizeWorkSchedule(value){
+    return WORK_DAYS.map(function(_, day){
+      var row = Array.isArray(value) && value[day];
+      var times = {};
+      WORK_CLOCKS.forEach(function(clock){
+        var time = row && row[clock.id];
+        times[clock.id] = typeof time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(time) ? time : "";
+      });
+      return times;
+    });
+  }
+  function readWorkSchedule(){
+    try { return normalizeWorkSchedule(JSON.parse(localStorage.getItem(WORK_KEY))); }
+    catch(e){ return normalizeWorkSchedule(null); }
+  }
+  var workSchedule = readWorkSchedule();
+  var workBase, workDraft, workTimer, lastWorkNotice;
+  var workDay = $("workDay");
+  var workInputs = {};
+
+  [1, 2, 3, 4, 5, 6, 0].forEach(function(day){ workDay.add(new Option(WORK_DAYS[day], day)); });
+  WORK_CLOCKS.forEach(function(clock){
+    var row = document.createElement("div");
+    row.className = "setting";
+    var label = document.createElement("label");
+    label.htmlFor = "work-" + clock.id;
+    label.textContent = clock.label;
+    var labelGroup = document.createElement("div");
+    var rollover = document.createElement("span");
+    rollover.className = "sub";
+    rollover.id = "work-next-" + clock.id;
+    rollover.hidden = true;
+    labelGroup.append(label, rollover);
+    var controls = document.createElement("div");
+    controls.className = "work-time";
+    var time = document.createElement("input");
+    time.className = "time-input";
+    time.id = label.htmlFor;
+    time.type = "time";
+    time.setAttribute("aria-describedby", rollover.id);
+    var clear = document.createElement("button");
+    clear.type = "button";
+    clear.className = "icon-btn";
+    clear.textContent = "×";
+    clear.setAttribute("aria-label", "Clear " + clock.label + " reminder");
+    time.oninput = function(){
+      workDraft[workDay.value][clock.id] = time.value;
+      clear.disabled = !time.value;
+      renderWorkRollover();
+      updateWorkForm("Unsaved changes");
+    };
+    clear.onclick = function(){ time.value = ""; time.oninput(); time.focus(); };
+    workInputs[clock.id] = { time: time, clear: clear, rollover: rollover };
+    controls.append(time, clear);
+    row.append(labelGroup, controls);
+    $("workTimes").appendChild(row);
+  });
+
+  function isNextWorkDay(shift, time){
+    return !!(shift.checkIn && time && time < shift.checkIn);
+  }
+  function renderWorkRollover(){
+    var day = Number(workDay.value);
+    var shift = workDraft[day];
+    WORK_CLOCKS.forEach(function(clock){
+      var hint = workInputs[clock.id].rollover;
+      var nextDay = isNextWorkDay(shift, shift[clock.id]);
+      hint.textContent = nextDay ? "Next day · " + WORK_DAYS[(day + 1) % 7] : "";
+      hint.hidden = !nextDay;
+    });
+  }
+  function renderWorkDay(){
+    WORK_CLOCKS.forEach(function(clock){
+      var input = workInputs[clock.id];
+      input.time.value = workDraft[workDay.value][clock.id];
+      input.clear.disabled = !input.time.value;
+    });
+    renderWorkRollover();
+  }
+  function updateWorkForm(message){
+    var changed = JSON.stringify(workBase) !== JSON.stringify(workDraft);
+    $("workSave").disabled = !changed;
+    $("workExport").disabled = changed || !nextWorkReminder(new Date());
+    $("workStatus").textContent = message || "";
+    $("workStatus").hidden = !message || (!changed && message === "Unsaved changes");
+  }
+  function openWorkSchedule(){
+    workBase = readWorkSchedule();
+    workDraft = normalizeWorkSchedule(workBase);
+    workDay.value = new Date().getDay();
+    renderWorkDay();
+    updateWorkForm();
+  }
+  function saveWorkSchedule(schedule){
+    try { localStorage.setItem(WORK_KEY, JSON.stringify(schedule)); }
+    catch(e){ return false; }
+    workSchedule = schedule;
+    checkWorkReminders();
+    return true;
+  }
+  $("workScheduleBtn").onclick = function(){ openSheet(workSheet); workDay.focus(); };
+  workDay.onchange = renderWorkDay;
+  $("workCopy").onclick = function(){
+    var source = workDraft[workDay.value];
+    WORK_WEEKDAYS.forEach(function(day){ workDraft[day] = Object.assign({}, source); });
+    updateWorkForm("Unsaved changes");
+  };
+  $("workForm").onsubmit = function(e){
+    e.preventDefault();
+    var latest = readWorkSchedule();
+    workDraft.forEach(function(row, day){
+      WORK_CLOCKS.forEach(function(clock){
+        if (row[clock.id] !== workBase[day][clock.id]) latest[day][clock.id] = row[clock.id];
+      });
+    });
+    if (!saveWorkSchedule(latest)){ updateWorkForm("Couldn’t save the schedule on this device."); return; }
+    workBase = latest;
+    workDraft = normalizeWorkSchedule(latest);
+    renderWorkDay();
+    updateWorkForm("Schedule saved");
+  };
+
+  function workTimeOn(day, time){
+    var at = new Date(day);
+    var parts = time.split(":").map(Number);
+    at.setHours(parts[0], parts[1], 0, 0);
+    return at;
+  }
+  function workDayFrom(now, offset){
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+  }
+  function workRemindersOn(schedule, day){
+    var today = schedule[day];
+    var previous = schedule[(day + 6) % 7];
+    return WORK_CLOCKS.flatMap(function(clock){
+      var times = new Set();
+      if (today[clock.id] && !isNextWorkDay(today, today[clock.id])) times.add(today[clock.id]);
+      if (isNextWorkDay(previous, previous[clock.id])) times.add(previous[clock.id]);
+      return Array.from(times, function(time){ return { clock: clock, time: time }; });
+    });
+  }
+  function nextWorkReminder(now){
+    for (var offset = 0; offset <= 7; offset++){
+      var date = workDayFrom(now, offset);
+      var next = null;
+      workRemindersOn(workSchedule, date.getDay()).forEach(function(reminder){
+        var at = workTimeOn(date, reminder.time);
+        if (at > now && (!next || at < next.at)) next = { at: at, time: reminder.time, label: reminder.clock.label };
+      });
+      if (next) return next;
+    }
+    return null;
+  }
+  function renderNextWorkReminder(){
+    var next = nextWorkReminder(new Date());
+    $("workNext").textContent = next
+      ? next.label + " · " + chipDate(keyOf(next.at)) + " · " + fmtTime(next.time)
+      : "Set your clock-in and break reminders";
+  }
+  function checkWorkReminders(){
+    clearTimeout(workTimer);
+    if (document.hidden) return;
+    var now = new Date();
+    var time = pad(now.getHours()) + ":" + pad(now.getMinutes());
+    var stamp = keyOf(now) + "T" + time;
+    var due = workRemindersOn(workSchedule, now.getDay()).filter(function(reminder){ return reminder.time === time; });
+    if (due.length && stamp !== lastWorkNotice){
+      lastWorkNotice = stamp;
+      toast(due.map(function(reminder){ return reminder.clock.label; }).join(" / ") + " · Open your attendance app");
+    }
+    if (openEl === alertSheet) renderNextWorkReminder();
+    var next = nextWorkReminder(now);
+    if (next) workTimer = setTimeout(checkWorkReminders, Math.min(next.at - now, 60000));
+  }
+
+  function workCalendar(schedule, now){
+    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//CDDigital//Todo List Work Reminders//EN", "CALSCALE:GREGORIAN"];
+    var stamp = now.toISOString().replace(/[-:]|\.\d{3}/g, "");
+    var groups = new Map();
+    schedule.forEach(function(_, day){
+      workRemindersOn(schedule, day).forEach(function(reminder){
+        var key = reminder.clock.id + "-" + reminder.time.replace(":", "");
+        if (!groups.has(key)) groups.set(key, { clock: reminder.clock, time: reminder.time, days: [] });
+        groups.get(key).days.push(day);
+      });
+    });
+    groups.forEach(function(group, key){
+      var start;
+      for (var offset = 0; offset <= 7; offset++){
+        var date = workDayFrom(now, offset);
+        if (group.days.indexOf(date.getDay()) === -1) continue;
+        var at = workTimeOn(date, group.time);
+        if (at > now){ start = at; break; }
+      }
+      var localTime = group.time.replace(":", "");
+      lines.push("BEGIN:VEVENT", "UID:work-" + key + "@todo-calendar.cddigital",
+        "DTSTAMP:" + stamp, "DTSTART:" + keyOf(start).replace(/-/g, "") + "T" + localTime + "00",
+        "DURATION:PT5M", "RRULE:FREQ=WEEKLY;BYDAY=" + group.days.map(function(day){ return WORK_DAY_CODES[day]; }).join(","),
+        "SUMMARY:Work " + group.clock.label, "DESCRIPTION:Open your attendance app.", "TRANSP:TRANSPARENT",
+        "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0S", "DESCRIPTION:Work " + group.clock.label,
+        "END:VALARM", "END:VEVENT");
+    });
+    lines.push("END:VCALENDAR", "");
+    return lines.join("\r\n");
+  }
+  $("workExport").onclick = function(){
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([workCalendar(workSchedule, new Date())], { type: "text/calendar;charset=utf-8" }));
+    a.download = "work-reminders.ics";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 60000);
+    toast("Calendar file downloaded");
+  };
+  function restoreWorkSchedule(value){
+    var current = readWorkSchedule();
+    var added = 0;
+    normalizeWorkSchedule(value).forEach(function(row, day){
+      WORK_CLOCKS.forEach(function(clock){
+        if (!row[clock.id] || current[day][clock.id]) return;
+        current[day][clock.id] = row[clock.id];
+        added++;
+      });
+    });
+    if (!added) return "";
+    return saveWorkSchedule(current) ? plural(added, "work reminder") : "";
   }
 
   // ---------- Backup ----------
@@ -2443,7 +2717,7 @@
     ]).then(function(r){ downloadBackup(r[0], r[1], r[2]); });
   };
   function downloadBackup(photos, files, diary){
-    var data = JSON.stringify({ app: "todo-calendar", version: 4, exported: new Date().toISOString(), tasks: tasks, photos: photos, files: files || {}, diary: diary || null }, null, 1);
+    var data = JSON.stringify({ app: "todo-calendar", version: 5, exported: new Date().toISOString(), tasks: tasks, photos: photos, files: files || {}, diary: diary || null, workSchedule: workSchedule }, null, 1);
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
     a.download = "todo-backup-" + todayKey() + ".json";
@@ -2501,9 +2775,10 @@
       }))).then(function(){
         return importDiary(data && !Array.isArray(data) ? data.diary : null);
       }).then(function(dnote){
+        var workNote = restoreWorkSchedule(data && data.workSchedule);
         save(); render();
         closeSheet();
-        var parts = [n ? plural(n, "task") : "", dnote && dnote.indexOf("not imported") < 0 ? dnote : ""].filter(Boolean);
+        var parts = [n ? plural(n, "task") : "", dnote && dnote.indexOf("not imported") < 0 ? dnote : "", workNote].filter(Boolean);
         var msg = parts.length ? "Imported " + parts.join(" and ") : "No new tasks in that file";
         if (dnote && dnote.indexOf("not imported") >= 0) msg += "; " + dnote;
         toast(msg);
@@ -2968,18 +3243,23 @@
   // if the app stays open past midnight, follow the new day when it was showing "today"
   var shownToday = todayKey();
   document.addEventListener("visibilitychange", function(){
+    checkWorkReminders();
     if (document.hidden) return;
     var t = todayKey();
     if (t !== shownToday){ if (selected === shownToday) selected = t; shownToday = t; }
     render();
     checkNow();
   });
-  window.addEventListener("storage", function(e){ if (e.key === KEY){ tasks = load(); render(); } });
+  window.addEventListener("storage", function(e){
+    if (e.key === KEY){ tasks = load(); render(); }
+    if (e.key === WORK_KEY){ workSchedule = readWorkSchedule(); checkWorkReminders(); }
+  });
 
   paintComposer();
   render();
   syncAlerts();
   cleanupPhotos();
+  checkWorkReminders();
 
   if ("serviceWorker" in navigator){
     var hadController = !!navigator.serviceWorker.controller, reloaded = false;

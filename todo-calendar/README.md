@@ -53,6 +53,22 @@ date, grouped by date (Overdue, Today, Tomorrow, later), with finished ones unde
 - Works offline; an **Install** button appears when Chrome allows installing it (or Chrome ⋮ → *Add to Home screen*). It shows up as "Todo List" in your apps
 - ⋮ Settings: theme (Auto / Light / Dark), accent colour, export / import a JSON backup, and About
 
+## Weekly work schedule
+
+In **Alerts → Weekly work schedule**, choose each workday and set the times for **Check-in**, **Break-out**,
+**Break-in**, and **Check-out**. Leave a time blank to skip it. If your weekday hours match, fill in one day and
+tap **Copy these times to Mon–Fri**. Save the schedule. It stays on the device and is included in the JSON backup.
+
+For overnight shifts, select the day the shift starts and enter check-in first. Reminder times earlier than
+check-in are marked **Next day** and carry over in both Todo List and the calendar export. For example, a Friday
+shift with a 5:00 PM check-in and a 2:00 AM check-out sends the check-out reminder on Saturday morning.
+
+Todo List shows a reminder while it is open on screen. For timed phone alerts with Todo List closed, use
+**Export calendar alerts** to save the repeating events. Import the `.ics` into the calendar you use on your
+phone. [Google Calendar imports on a computer](https://support.google.com/calendar/answer/37118). Check that the
+imported events use your work hours and have a notification at the event time in your calendar. If your hours
+change, replace the old calendar events with a new export. Use the separate attendance app to record each punch.
+
 Tasks are stored in the browser's `localStorage`, so they stay on the device you use.
 No build step: it's plain HTML, CSS and JavaScript in `index.html`.
 
