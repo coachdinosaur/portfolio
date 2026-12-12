@@ -414,7 +414,11 @@
   .work-time{display:flex;align-items:center;gap:4px}
   .work-time .icon-btn{width:38px;height:42px;font-size:1.35rem}
   #workSave:disabled,#workExport:disabled{opacity:.5;cursor:default}
-  .work-sound{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .work-sound{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .work-sound .btn{flex:1;min-height:44px;height:auto;padding:8px}
+  #workNotify{min-height:40px}
+  #workTestStatus{margin-bottom:12px}
+  #workPlayback{font-size:.88rem;color:var(--muted)}
   .clock-guide{font-size:.86rem;margin:0 0 16px}
   .clock-guide summary{color:var(--accent);font-weight:650;cursor:pointer;padding:10px 0}
   .clock-guide a{color:var(--accent);font-weight:650}
@@ -437,6 +441,22 @@
   .toast.show{transform:none;opacity:1;pointer-events:auto}
   .toast button{background:none;border:none;color:#a5b4fc;font-weight:700;padding:0;white-space:nowrap}
   .toast button:empty{display:none}
+  /* Shiftbook is a separate view, not an outbound link. */
+  .toast.show{pointer-events:none}
+  .toast.show button:not(:empty){pointer-events:auto}
+  body.in-planner > :not(#shiftbook):not(#workAlarm):not(#toast){display:none!important}
+  body.selecting #openShiftbook{display:none}
+  #openShiftbook{display:flex;position:relative;isolation:isolate;width:100%;align-items:center;justify-content:space-between;
+    overflow:hidden;text-align:left;color:#123f3b;background:linear-gradient(107deg,#e1f5ef,#c5ebe6);
+    margin:0 0 15px;border:1px solid #c9e6de;border-radius:15px;padding:10px 14px;min-height:68px}
+  #openShiftbook b{font-size:1rem;display:flex;align-items:center;gap:6px;letter-spacing:-.02em}
+  #openShiftbook .go{height:7px;width:7px;border-right:2px solid #207569;border-top:2px solid #207569;transform:rotate(45deg)}
+  #shiftProgress{color:#35615c;display:block;font-size:.8rem;margin-top:2px}
+  #shiftPreview svg{position:absolute;right:0;bottom:0;width:min(59%,234px);z-index:-1;pointer-events:none}
+  [data-theme="dark"] #openShiftbook{background:linear-gradient(105deg,#163532,#1f514e);color:#ddfaf2;border-color:#24514a}
+  [data-theme="dark"] #shiftProgress{color:#b3e2d9}
+  [data-theme="dark"] #openShiftbook .go{border-color:#a8dccc}
+  @media (max-width:370px){#shiftPreview svg{width:56%} #shiftProgress{font-size:.76rem}}
 </style>
 </head>
 <body>
@@ -485,6 +505,10 @@
     <button type="button" data-f="personal" role="tab">Personal <span class="n" id="nPersonal"></span></button>
   </div>
 
+  <button type="button" id="openShiftbook">
+    <span><b>Shiftbook <i class="go" aria-hidden="true"></i></b><span id="shiftProgress"></span></span>
+    <span id="shiftPreview" aria-hidden="true"></span>
+  </button>
   <main>
     <div class="sec-head" id="todoHead"><span>To do · <span id="todoCount"></span></span><button type="button" class="head-btn" id="selectBtn">Select</button></div>
     <ul class="list card" id="list"></ul>
@@ -652,14 +676,14 @@
   <div class="swatches" id="swatches" role="radiogroup" aria-label="Accent colour"></div>
   <div class="menu-sep"></div>
   <p class="sec">Backup &amp; restore</p>
-  <p class="menu-note">Your tasks are saved on this phone only. Export a backup now and then (photos, files and diary included) so you can get them back if you clear your browser data or change phones.</p>
+  <p class="menu-note">Your tasks are saved on this phone only. Export a backup now and then (photos, files, diary and Shiftbook notes included) so you can get them back if you clear your browser data or change phones.</p>
   <button type="button" class="menu-item" id="exportBtn">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span>
     <span><b>Export backup</b><span class="sub" id="lastBackup"></span></span>
   </button>
   <label class="menu-item" for="importInput">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg></span>
-    <span><b>Import backup</b><span class="sub">Adds tasks and restores empty work reminder times.</span></span>
+    <span><b>Import backup</b><span class="sub">Adds tasks, fills empty work times and restores Shiftbook if blank.</span></span>
   </label>
   <input type="file" id="importInput" accept="application/json,.json" hidden>
   <div class="menu-sep"></div>
@@ -764,7 +788,7 @@
       <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M8.5 13.5l2.5 2.5 4.5-4.5"/></svg>
     </div>
     <h2 id="aboutTitle">Todo List</h2>
-    <p class="ver">Version <span id="appVersion">1.0</span></p>
+    <p class="ver">Version <span id="appVersion">1.1</span></p>
     <p class="about-desc">A simple todo list for work and personal tasks, with urgency levels, sub-tasks, repeating tasks, photo and file attachments, critical alerts, a pull-up calendar and a private diary. Everything is saved on this device.</p>
     <div class="about-card">
       <div class="row"><span>Made by</span><b>CDDigital</b></div>
@@ -812,12 +836,14 @@
   </div>
   <div class="work-sound">
     <button type="button" class="btn soft" id="workTest">Test alarm</button>
-    <button type="button" class="link-btn" id="workNotify" hidden>Allow notifications</button>
+    <button type="button" class="btn soft" id="workTestDelay">Test in 15 sec</button>
   </div>
+  <p class="menu-note" id="workTestStatus" role="status" hidden></p>
   <p class="status" id="workSoundStatus" role="status"></p>
-  <p class="menu-note">Keep Todo List on screen with media volume up. For alarms when locked or closed, use Clock.</p>
+  <button type="button" class="link-btn" id="workNotify" hidden>Allow notifications</button>
+  <p class="menu-note">Keep Todo List on screen with media volume up. Chrome can pause alarms when you switch apps or lock your phone.</p>
   <details class="clock-guide">
-    <summary>Set up alarms in Android Clock</summary>
+    <summary>Set up alarms in Android Clock for a locked phone</summary>
     <a href="morning-bells.wav" download="Morning Bells.wav">Download Morning Bells</a>
     <p>In Clock, tap Alarm → +. Set each time and its repeat days below. Tap the alarm sound, choose Add new and select Morning Bells.</p>
     <div id="workClockList"></div>
@@ -848,11 +874,550 @@
   <button type="button" class="btn delete" id="selDelete" disabled>Delete</button>
 </div>
 
+<div id="shiftbook" hidden></div>
+<template id="plannerTemplate">
+<style>
+:host{
+  color-scheme:light;
+  --ink:#142f32;--soft:#4d6267;--quiet:#65787b;--border:#dfe7e5;--line:#e7ecea;
+  --teal:#08796c;--deep:#086256;--pale:#e1f4ee;--gutter:24px;
+  --shadow:0 2px 4px rgba(25,66,52,.025),0 4px 14px rgba(25,66,52,.018)
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+h1,h2,h3,p,ol{margin:0}
+:host{background:var(--bg);font:15px/1.5 system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+button,a,summary,label,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,input,textarea{color:inherit;font:inherit}
+button,summary{border:0;background:none;cursor:pointer;padding:0}
+button:disabled{opacity:.3;cursor:default}
+a{text-decoration:none;color:inherit}
+button,a{transition:background-color .14s,color .14s,border-color .14s,box-shadow .14s}
+button:focus-visible,a:focus-visible,summary:focus-visible,.date:focus-within,input[type=checkbox]:focus-visible+.box{outline:3px solid #52b9b0;outline-offset:3px;border-radius:7px}
+main:focus{outline:0}
+::selection{background:#b4ebd9;color:#0e3c40}
+svg{display:block;flex:none}
+h1,h2,h3,.brand{font-weight:700;line-height:1.18}
+h1{font-size:clamp(32px,3.3vw,44px);letter-spacing:-.05em;color:#0c3737}
+h2{font-size:clamp(25px,2.15vw,30px);letter-spacing:-.04em}
+h3{font-size:20px;letter-spacing:-.036em;display:flex;align-items:center;gap:10px}
+h3 .icon{color:var(--teal)}
+strong{font-weight:700}
+small{font-size:13px}
+.wrap{max-width:1200px;margin-inline:auto;width:calc(100% - 96px)}
+.bar{background:white;border-bottom:1px solid var(--border)}
+.top,.brand,nav,nav a,.actions,#saveState,.row,.sectionTitle,.stage,.caps,.progress,.picker,.nums,.date,.buttons,.cta,.secondary,.link,.options,.practiced,.switch,.privacy{display:flex;align-items:center}
+.row,.sectionTitle,.top,.picker{justify-content:space-between}
+.top{height:73px;gap:24px}
+.brand{font-size:24px;letter-spacing:-1.15px;gap:9px}
+nav{height:100%;gap:clamp(13px,2.05vw,32px)}
+nav a{position:relative;color:#536769;gap:8px;height:100%;font-size:14.5px;font-weight:700;white-space:nowrap;padding-inline:3px}
+nav a[aria-current]{color:var(--teal)}
+nav a[aria-current]:after{content:"";display:block;position:absolute;bottom:-1px;left:0;right:0;height:3px;border-radius:4px 4px 0 0;background:var(--teal)}
+.actions{gap:18px}
+#saveState{font-size:13px;gap:6px;color:var(--quiet)}
+#saveState .icon{color:var(--teal)}
+.iconBtn{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;color:var(--soft);flex:none}
+.gear{border:1px solid var(--border);height:38px;width:38px;border-radius:50%}
+#main{padding-top:27px;padding-bottom:64px}
+#warn{padding:14px 18px;background:#fff4d4;margin-top:12px;border-left:4px solid #ecae36}
+.hero{isolation:isolate;position:relative;display:flex;align-items:center;min-height:clamp(184px,16vw,212px);overflow:hidden;border-radius:21px;background:linear-gradient(105deg,#e1f5ef 0%,#dcf3ec 37%,#c6eae7 94%)}
+.heroText{position:relative;padding:30px 3.4%;width:57%}
+.scene{width:57%;position:absolute;bottom:0;right:0;z-index:-1;pointer-events:none}
+.caps,.stage b{text-transform:uppercase;font-weight:700;letter-spacing:.105em;font-size:12px;color:var(--teal)}
+.caps{gap:10px;margin-bottom:10px}
+.caps i,.stage span{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.65}
+.progress{gap:15px;margin-top:22px;font-size:14px;color:#3e625f;white-space:nowrap}
+.progress b{color:#143e3c}
+.meter{display:flex;gap:4px;width:clamp(158px,16vw,233px)}
+.meter i{border-radius:3px;height:8px;background:rgba(24,120,104,.17);flex:1}
+.meter i.filled{background:#0a8776}
+.hero p{max-width:430px;margin-top:14px;font-size:16px;color:#335b5a}
+.layout{margin-top:var(--gutter);display:grid;grid-template-columns:minmax(0,1.87fr) minmax(365px,1fr);gap:var(--gutter);align-items:start}
+.layout>section{grid-column:1;min-width:0}
+aside{display:grid;gap:var(--gutter);grid-column:2;grid-row:1/span 2;min-width:0}
+.card{background:white;border:1px solid var(--border);border-radius:19px;box-shadow:var(--shadow);min-width:0}
+.pad{padding:27px 29px}
+aside .pad{padding:25px}
+.picker{gap:12px;padding:19px 22px;border-bottom:1px solid var(--line)}
+.nums{justify-content:space-between;gap:6px;flex:1}
+.num{height:40px;flex:1;max-width:51px;border-radius:10px;color:#53676a;font-size:15px;font-weight:bold;border:1px solid #e1e9e7;background:#fafcfc;position:relative}
+.num.done{background:#e2f5ee;border-color:#c0e2d7;color:#057362}
+.num.done .icon{background:#118471;border-radius:50%;padding:1px;color:white;position:absolute;right:-4px;top:-4px}
+.num.part:after{content:"";background:var(--teal);width:4px;height:4px;border-radius:50%;position:absolute;bottom:3px;left:calc(50% - 2px)}
+.num[aria-current]{color:white;background:var(--teal);border-color:var(--teal);box-shadow:0 2px 4px #08796c24}
+.num.part[aria-current]:after{background:white}
+.shiftBody{padding:24px 30px 29px}
+.stage{color:var(--quiet);font-size:14px;gap:10px}
+.stage b{letter-spacing:.08em;font-size:13px}
+.shiftTop{margin-bottom:6px}
+.date{position:relative;gap:8px;color:#3b5256;font-size:13.5px;font-weight:700;border:1px solid var(--border);border-radius:9px;height:35px;padding:0 11px;cursor:pointer;white-space:nowrap}
+.date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:none}
+.date input::-webkit-calendar-picker-indicator{cursor:pointer;position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0}
+.tasks{margin:6px 0 4px}
+.task,.quote{display:flex;gap:16px;position:relative}
+.task{cursor:pointer;padding:21px 0}
+.task+.task{border-top:1px solid var(--line)}
+.taskText{flex:1;line-height:1.5;display:grid;gap:3px}
+.taskText strong{font-size:17px;letter-spacing:-.025em}
+.taskText>span{font-size:15.5px;color:#43585f}
+.green{--color:#087e68;--tint:#ddf5ec;--dot:#29ad89}
+.blue{--color:#356aca;--tint:#e7efff;--dot:#5988e4}
+.amber{--color:#ba6c13;--tint:#fff1d9;--dot:#efa84b}
+.purple{--dot:#a396ce}
+.badge{color:var(--color);background:var(--tint);height:44px;width:44px;flex:none;border-radius:13px;display:grid;place-items:center;margin-top:1px}
+input[type=checkbox],.sr{width:1px;height:1px;opacity:0;position:absolute;overflow:hidden;clip-path:inset(50%)}
+.box{border:1.7px solid #98afae;width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:7px;color:transparent;background:white;align-self:center;margin-left:9px;transition:background .16s}
+input:checked+.box{background:var(--teal);color:white;border-color:var(--teal)}
+.task:has(input:checked) strong{color:var(--teal)}
+.task:has(input:checked) .taskText>span{color:var(--quiet)}
+.quote{border-radius:14px;padding:19px 19px 19px 20px;background:#eaf7f2;color:#1d5852;gap:13px}
+.quote>.icon{color:#199781}
+.quote strong{font-size:15px;letter-spacing:-.01em;color:var(--deep)}
+.quote p{font-size:15px;line-height:1.55;margin-top:4px;color:#244e4c}
+.quote button{color:var(--teal);margin-left:auto;margin-right:-6px;margin-top:-7px}
+.sectionTitle{gap:8px}
+.smallTag{font-size:12.5px;line-height:1.4;border-radius:7px;color:#52686b;padding:5px 9px;background:#f2f6f5;font-weight:bold;white-space:nowrap}
+.timeline{display:grid;list-style:none;padding:0;margin:25px 0 21px;font-size:14.5px;color:#40565a;line-height:1.46}
+.timeline li{display:grid;grid-template-columns:66px 10px 1fr;column-gap:14px}
+.timeline li:not(:last-child){padding-bottom:19px}
+.timeline time{font-size:13.5px;letter-spacing:-.01em;font-weight:700;white-space:nowrap;color:#294547;padding-top:1px}
+.timeline i{width:10px;margin-top:5px;position:relative}
+.timeline i:before{content:"";position:absolute;width:7px;height:7px;border:2px solid #269382;border-radius:50%;background:white;z-index:1}
+.timeline i:after{content:"";position:absolute;width:1.5px;left:4.75px;top:8px;bottom:-29px;background:#d1e7e1}
+.timeline li:last-child i:after{display:none}
+.timeline li:nth-child(5) i:before{border-color:#e8a542}
+.timeline li:nth-child(5) span{color:#687777}
+summary{list-style:none;color:var(--teal);font-weight:bold;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+summary::-webkit-details-marker{display:none}
+details[open] summary .icon{transform:rotate(180deg)}
+details p,.guide p,.muted,dialog p{font-size:15px;color:var(--soft);line-height:1.6;margin:12px 0 0}
+details{padding-top:16px;border-top:1px solid var(--line)}
+.handoff{padding:12px 14px;background:#f2f8f6;border:none;border-radius:10px;margin-top:15px}
+.handoff p,.printNote{white-space:pre-wrap;overflow-wrap:anywhere}
+.stack{margin:22px 0 18px;display:flex;gap:3px;border-radius:8px;height:11px;overflow:hidden}
+.stack i,.legend i{background:var(--dot)}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:12px 30px}
+.legend div{display:flex;align-items:center;gap:8px;color:var(--soft);font-size:14px}
+.legend i{border-radius:50%;width:9px;height:9px}
+.legend strong{margin-left:auto;color:var(--ink)}
+.link{display:inline-flex;align-items:center;gap:7px;color:var(--teal);font-weight:bold}
+.guide .link,.guide .quote{margin-top:18px}
+.field{display:block;margin-top:20px;font-weight:700;font-size:15px}
+.field small{display:block;color:var(--soft);font-size:14px;margin-top:3px;font-weight:400}
+textarea{display:block;width:100%;resize:vertical;min-height:78px;padding:12px 14px;margin-top:9px;border:1px solid #d3dfdd;border-radius:10px;background:#fcfefd;font-size:16px;font-weight:400;line-height:1.5}
+textarea:focus{outline:none;border-color:#239788;box-shadow:0 0 0 3px var(--pale)}
+textarea::placeholder{color:#80918f}
+.privacy{font-size:13px;color:var(--quiet);gap:6px;margin:16px 0}
+.buttons{margin-top:24px;justify-content:space-between;gap:12px}
+.cta,.secondary{border:1px solid var(--teal);justify-content:center;gap:9px;border-radius:10px;font-size:15px;font-weight:700;padding:11px 17px;min-height:44px}
+.cta{background:var(--teal);color:white}
+.secondary{background:white;color:var(--ink);border-color:#dae3e1}
+.options{align-items:stretch;flex-direction:column;gap:12px;margin:20px 0}
+.dayEntry,.rehearse{margin-top:22px}
+.dayEntry .field{margin-top:9px}
+.rehearse+.rehearse{border-top:1px solid var(--line);padding-top:20px}
+.practiced{gap:9px;margin-top:12px;font-size:14px;cursor:pointer;width:fit-content;min-height:32px}
+.practiced .box{width:21px;height:21px;margin:0}
+.switch{padding:4px;margin-top:23px;background:#f1f5f4;border-radius:12px}
+.switch button{flex:1;padding:9px;border-radius:9px;color:var(--soft);font-weight:bold;font-size:14px}
+.switch [aria-pressed=true]{background:white;color:var(--teal);box-shadow:0 2px 6px #0d302412}
+.time{text-align:center;font-size:64px;font-weight:700;line-height:1.1;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin:24px 0}
+.timer .buttons>*{flex:1}
+.timeSteps{list-style:none;padding:0;margin:20px 0 0}
+.timeSteps li{display:grid;grid-template-columns:51px 1fr;gap:10px;color:var(--soft);padding:13px;border-radius:10px}
+.timeSteps .current{background:var(--pale);color:var(--deep)}
+#timerMessage{color:var(--teal);font-size:16px}
+.jump{display:flex;gap:13px;text-align:left;width:100%;align-items:center;padding:13px 0;font-weight:bold;font-size:14px}
+.jump+.jump{border-top:1px solid var(--line)}
+.jump b{color:var(--teal)}
+.jump small{display:block;color:var(--quiet);font-weight:400}
+.jump svg{margin-left:auto}
+dialog{width:min(430px,92vw);border:none;border-radius:20px;box-shadow:0 12px 86px #113d3a29;padding:25px;color:inherit}
+dialog::backdrop{background:rgba(10,37,37,.44)}
+dialog textarea,dialog p+button{margin-top:18px}
+#toast{position:fixed;bottom:22px;left:50%;background:#113b38;color:white;border-radius:12px;box-shadow:0 8px 28px #16494221;transform:translate(-50%,18px);opacity:0;padding:12px 20px;pointer-events:none;transition:all .2s ease;max-width:90vw;width:max-content;z-index:5}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.printNote{display:none}
+@media(hover:hover){
+ nav a:hover,#saveState:hover,.link:hover,.jump:hover{color:var(--deep)}
+ .secondary:hover,.iconBtn:enabled:hover,.date:hover,.num:not([aria-current]):hover{background:#eff9f6;color:var(--teal);border-color:#9ecdc3}
+ .cta:hover{background:var(--deep)}
+ label:hover .box{border-color:var(--teal)}
+}
+@media(max-width:1160px){
+ .wrap{width:calc(100% - 56px)}
+ :host{--gutter:20px}
+ .picker{gap:6px;padding:16px 12px}
+ .num{font-size:14px}
+ .shiftBody,.pad,aside .pad{padding:22px}
+ .actions{gap:11px}
+ .timeline li{column-gap:11px}
+ .heroText{padding-left:3%}
+ .meter{width:17vw}
+ .scene{width:59%}
+}
+@media(max-width:1030px){
+ #saveState span{display:none}
+ #saveState{width:30px;height:38px;justify-content:center}
+ nav{gap:16px}
+ .layout{grid-template-columns:minmax(0,1.6fr) minmax(323px,1fr)}
+ .picker{padding-inline:10px;gap:4px}
+ .picker .iconBtn{width:26px}
+ .nums{gap:4px}
+ .num{border-radius:8px}
+ .timeline{font-size:14px}
+ .timeline li{column-gap:9px}
+ .task{gap:12px}
+ .taskText>span{font-size:15px}
+ h3{font-size:18px;gap:8px}
+ aside .pad{padding:20px}
+ .legend{gap:12px}
+ .legend div{font-size:13px;gap:6px}
+ .caps{font-size:11px}
+ .hero{min-height:168px}
+ .hero p{max-width:90%}
+}
+@media(max-width:900px){
+ :host{--gutter:16px}
+ .wrap{width:calc(100% - 36px)}
+ .layout{grid-template-columns:minmax(0,1.5fr) minmax(295px,1fr)}
+ .shiftBody,.pad,aside .pad{padding:18px}
+ .smallTag{font-size:11.5px;padding:4px 7px}
+ .brand{font-size:21px;gap:6px}
+ .brand svg{width:34px}
+ nav{gap:12px}
+ nav a{gap:5px;font-size:13.5px}
+ .top{height:65px;gap:12px}
+ .stage{font-size:12px;gap:6px}
+ .date{font-size:12.5px;padding-inline:8px;gap:6px}
+ .stage b{font-size:12px}
+ .picker{padding:14px}
+ .picker .iconBtn{display:none}
+ .nums{gap:5px}
+ .num{height:37px}
+ .num.done .icon{right:-2px;top:-4px}
+ .progress{font-size:13px;gap:11px;margin-top:15px}
+ .meter{gap:3px}
+ .heroText{width:56%;padding-block:23px}
+ .hero{min-height:155px}
+ .badge{width:36px;height:36px;border-radius:11px}
+ .badge svg{width:21px}
+ .box{margin-left:0}
+ .quote{padding:15px;gap:9px}
+ .timeline li{grid-template-columns:61px 10px 1fr}
+ .timeline time{font-size:12.5px}
+ .timeline,.legend{margin-top:16px}
+ aside .sectionTitle{flex-wrap:wrap}
+ .legend{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+ .wrap{width:calc(100% - 32px);max-width:625px}
+ .bar .wrap{max-width:none}
+ .top{height:62px}
+ .gear{width:35px;height:35px}
+ #saveState{width:auto;font-size:12px;gap:4px}
+ #saveState span{display:inline}
+ .brand{font-size:21px}
+ .brand svg{width:33px}
+ nav{position:fixed;bottom:0;left:0;width:100%;height:calc(67px + env(safe-area-inset-bottom));padding:0 5px env(safe-area-inset-bottom);background:white;border-top:1px solid var(--border);z-index:4;justify-content:space-evenly;gap:0;box-shadow:0 -4px 20px #0b3d3510}
+ nav a{flex:1;gap:4px;flex-direction:column;justify-content:center;font-size:12px;letter-spacing:-.02em}
+ nav .icon{width:21px;height:21px}
+ nav a[aria-current]:after{top:0;left:18%;right:18%;height:3px;border-radius:0 0 4px 4px}
+ #main{padding-top:16px;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+ .layout{grid-template-columns:100%}
+ .layout>section,aside{grid-column:1;grid-row:auto}
+ .evening{grid-row:2}
+ aside{grid-row:3}
+ .pair aside{grid-row:auto}
+ .journal{grid-row:2!important}
+ .hero{border-radius:17px;min-height:158px;align-items:flex-start}
+ .heroText{width:100%;padding:19px 20px}
+ .hero h1{font-size:30px}
+ .caps{font-size:10.5px;gap:7px;margin-bottom:5px}
+ .scene{width:63%}
+ .progress{flex-direction:column;gap:7px;align-items:start;margin-top:19px;font-size:13px}
+ .meter{width:31%;max-width:163px}
+ .meter i{height:7px}
+ .hero p{font-size:14px;max-width:46%;margin-top:10px}
+ .hero:has(p) .scene{width:59%;right:-4%}
+ .shiftBody,.pad,aside .pad{padding:21px}
+ .task{padding-block:18px}
+ .num{height:40px}
+ .picker{padding:15px}
+ .nums{gap:6px}
+ .stage,.stage b{font-size:13px}
+ .timeline li{grid-template-columns:64px 10px 1fr;gap:13px}
+ .timeline time{font-size:13px}
+ .timeline{font-size:15px}
+ .legend{grid-template-columns:1fr 1fr;column-gap:28px}
+ #toast{bottom:calc(78px + env(safe-area-inset-bottom))}
+ .time{font-size:54px;margin:17px 0}
+ .timeSteps li{padding:10px}
+ .sectionTitle{flex-wrap:wrap}
+ .privacy{font-size:12.5px}
+ .card{border-radius:16px}
+ .field,textarea,button,summary,.date,input{scroll-margin-block-end:5rem}
+ .shiftTop{margin-bottom:9px}
+}
+@media(max-width:520px){
+ :host{--gutter:14px}
+ .wrap{width:calc(100% - 26px)}
+ .top{height:59px}
+ .actions{gap:8px}
+ .hero{min-height:164px}
+ .heroText{padding:17px 16px 20px}
+ .caps{font-size:10px;gap:6px}
+ .hero h1{font-size:clamp(24px,7.2vw,30px)}
+ .hero p{font-size:13px;max-width:48%;margin-top:9px}
+ .scene{width:70%;right:-8%}
+ .progress{margin-top:22px;font-size:12px;gap:6px}
+ .meter{width:35%;gap:2px}
+ .nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+ .num{max-width:none;height:35px}
+ .picker{padding:12px 15px}
+ .shiftBody,.pad,aside .pad{padding:17px}
+ .stage,.stage b{font-size:12px;letter-spacing:0}
+ .stage b{text-transform:none}
+ .date{font-size:12px;gap:5px;padding:0 7px;height:34px;border-radius:8px}
+ .date svg:last-of-type{display:none}
+ .shiftTop{margin-bottom:9px}
+ h2{font-size:24px}
+ h3{font-size:18px}
+ .task{gap:10px;display:grid;grid-template-columns:34px 1fr 24px;grid-template-rows:34px auto;align-items:center;row-gap:8px;padding:16px 0}
+ .taskText{display:contents}
+ .taskText strong{grid-area:1 / 2;font-size:16px}
+ .taskText>span{grid-area:2 / 1 / 3 / 4;font-size:15px}
+ .task input{left:auto;right:10px}
+ .task .box{grid-area:1 / 3}
+ .task .badge{height:34px;width:34px;border-radius:10px}
+ .task .badge svg{width:19px}
+ .quote{padding:15px 13px;gap:8px;display:grid;grid-template-columns:20px minmax(0,1fr) 24px;align-items:center}
+ .quote>div{display:contents}
+ .quote>svg{width:18px}
+ .quote strong{font-size:14px}
+ .quote .iconBtn{height:32px;width:32px;margin:-3px}
+ .quote p{grid-area:2 / 1 / 3 / 4;margin:0;font-size:14.5px}
+ .muted,.guide p{font-size:14.5px}
+ .buttons{gap:8px}
+ .cta,.secondary{padding:10px 13px;font-size:14px;gap:6px}
+ .smallTag{font-size:11.5px}
+ .legend{column-gap:19px}
+ .hero:has(p) .scene{width:58%;right:-9%}
+ .hero:has(p) p{max-width:54%}
+ .hero:has(p){min-height:139px}
+}
+@media(max-width:370px){
+ .wrap{width:calc(100% - 20px)}
+ .brand{font-size:20px;gap:4px}
+ #saveState{font-size:11px}
+ .shiftBody,.pad,aside .pad{padding:14px}
+ .stage,.stage b,.date{font-size:11px}
+ .heroText{padding:16px 12px 19px}
+ .progress{font-size:11px}
+ .hero:not(:has(p)) .scene{width:67%;right:-10%}
+ .caps{font-size:9px}
+ .hero{min-height:147px}
+ .date{padding:0 5px}
+ nav a{font-size:11px}
+ .cta,.secondary{padding:10px;font-size:13px}
+ .timeline li{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+ @page{size:A4;margin:14mm}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .bar,.picker,.buttons,aside,.scene,.progress,.iconBtn,.gear,textarea,.hero p,#warn,#toast,dialog,.privacy{display:none!important}
+ #main,.wrap,.card,.layout,.hero,.heroText,.pad,.shiftBody{display:block;width:100%;max-width:none;background:white;padding:0;box-shadow:none;border:0;margin:0;min-height:0}
+ h1{font-size:22px}h2{font-size:21px}h3{font-size:18px}
+ .field,.task,.taskText>span,.quote p,.guide p,.muted,.printNote{font-size:13px}
+ .task{padding:12px 0}
+ .printNote{font-weight:400;display:block;margin:5px 0 12px}
+ .field{margin-top:12px}
+ .stage,.evening,.pair{margin-top:18px}
+ .task,.quote,.field{break-inside:avoid}
+ .quote{padding:12px}
+ .pair aside,.pair aside>.guide{display:block!important}
+ .pair aside>.guide{margin-top:20px}
+ .pair aside .guide+.card{display:none}
+}
+:host{display:block;min-height:100vh;--teal:var(--accent);--deep:var(--accent);--ink:var(--text);--bg-planner:#f5f8f7;background:var(--bg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);line-height:1.5}
+:host([hidden]){display:none}
+.brand{color:var(--ink);border:none;padding:5px 2px}
+.brand .icon{color:var(--accent)}
+.hero .caps,.hero .progress{color:#136b60}
+.hero h1{color:#0c3737}
+.num[aria-current],input:checked+.box,.cta{color:var(--on-accent);background:var(--accent)}
+.num.part[aria-current]:after{background:var(--on-accent)}
+.quote strong{color:#086256}
+.noticeTask{font-size:14px;min-height:38px;margin-top:5px}
+#stepDate{display:block;margin:6px 0 0;padding:10px;width:100%;min-height:45px;border:1px solid var(--border);border-radius:10px;background:var(--card);font-weight:400}
+@media screen{
+ :host-context([data-theme=dark]){color-scheme:dark;--border:#303644;--line:#2e3442;--soft:#c3cad7;--quiet:#acb6c7;--pale:#1c3937;--shadow:none}
+ :host-context([data-theme=dark]) :is(.card,.bar,nav,dialog,.secondary,textarea,.switch [aria-pressed=true]){background:var(--card);color:var(--text)}
+ :host-context([data-theme=dark]) :is(.num:not([aria-current]),.smallTag,.switch,.handoff){background:#232837;color:var(--text);border-color:var(--border)}
+ :host-context([data-theme=dark]) :is(.date,.timeline time,.timeline,.timeline li:nth-child(5) span,.taskText>span,nav a:not([aria-current]),.secondary){color:var(--soft)}
+ :host-context([data-theme=dark]) .timeSteps .current{color:#9ce6d7}
+ :host-context([data-theme=dark]) .quote .iconBtn{color:#076557}
+ :host-context([data-theme=dark]) .hero{background:linear-gradient(115deg,#c2e5df,#abd6d4)}
+}
+@media(max-width:420px){
+ .top{gap:6px}
+ .brand{font-size:19px}
+ .brand .icon{width:21px}
+ .caps{letter-spacing:.07em}
+ .progress{font-size:11.5px}
+ .stage,.stage b{font-size:11px}
+ .date{font-size:11.5px}
+ nav a{font-size:11px}
+}
+@media(max-width:370px){
+ #saveState span{display:none}
+ .progress{font-size:10.6px}
+ .stage,.stage b,.date{font-size:10.5px}
+}
+@media print{
+ :host{background:#fff;color:#142f32}
+}
+</style>
+<header class="bar">
+ <div class="wrap top">
+  <button class="brand" type="button" title="Back to Todo List" aria-label="Back to Todo List" data-act="leave">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" width="24" height="24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Shiftbook
+   </button>
+  <nav id="nav" aria-label="Main"></nav>
+  <div class="actions"><button id="saveState" data-act="settings"></button><button data-act="settings" class="iconBtn gear" aria-label="Settings and backups" title="Settings and backups"></button></div>
+ </div>
+</header>
+<div class="wrap" id="warn" role="alert" hidden></div>
+<main id="main" class="wrap" tabindex="-1"></main>
+<template id="art">
+<svg class="scene" viewBox="0 0 690 224" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs>
+  <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".25" stop-color="white"/></linearGradient>
+  <mask id="left"><path fill="url(#fade)" d="M0 0h690v224H0z"/></mask>
+  <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#fffefa"/><stop offset="1" stop-color="#c3e0d9"/></linearGradient>
+  <linearGradient id="lane" x2=".4" y2="1"><stop stop-color="#7ab8b0"/><stop offset="1" stop-color="#b4dcd0"/></linearGradient>
+  <linearGradient id="hill" x2="0" y2="1"><stop stop-color="#85c7bb"/><stop offset="1" stop-color="#3b9486"/></linearGradient>
+  <pattern id="siding" width="7" height="8" patternUnits="userSpaceOnUse"><path d="M1 0v8" stroke="#5f9e9f" stroke-width=".75"/></pattern>
+  <pattern id="door" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0h7" stroke="#44828c" stroke-width="1.5"/></pattern>
+  <g id="bay">
+   <rect x="-4" y="-4" width="50" height="56" rx="1" fill="#61999c"/>
+   <path d="M-3-4h49v5H-3z" fill="#326271"/>
+   <path fill="#174c5c" d="M0 0h42v52H0z"/>
+   <path fill="#8bc3c4" d="M5 2h32v45H5z"/>
+   <path fill="url(#door)" d="M5 2h32v45H5z"/>
+   <path fill="#133f4b" d="M5 42h32v8H5z"/>
+   <path stroke="#f7af41" stroke-width="3.8" stroke-linecap="round" d="M-3 55V40m48 15V40"/>
+   <path stroke="#164957" stroke-width="4" d="M-3 47v-3m48 3v-3"/>
+   <path d="M13-12h16v3H13z" fill="#468788"/>
+  </g>
+  <g id="bough">
+   <path d="M0 0Q-28-9-43 8Q-30-22 0 0M0 0Q-30-21-42-9Q-24-34 0 0M0 0Q-11-26-27-28Q-6-32 0 0M0 0Q-2-26 17-33Q6-22 0 0M0 0Q18-29 42-16Q22-18 0 0M0 0Q25-15 43 7Q23-3 0 0M0 0Q24-2 26 22Q14 3 0 0M0 0Q-19 3-20 24Q-27 2 0 0"/>
+   <path d="M-1 0Q4 31-8 79h6Q8 28 1-1Z"/>
+  </g>
+  <g id="crate">
+   <path fill="#da8639" d="M0 0h29v19H0z"/>
+   <path fill="#fcc167" d="M0 0h21v19H0z"/><path fill="#ffe4a6" d="M9 0h4v8H9z"/>
+   <path d="M2 14h6v3H2z" fill="#aa6433"/>
+  </g>
+  <g id="wheel">
+   <circle r="13.5" fill="#163943"/><circle r="8" fill="#658487"/><circle r="6.6" fill="#dce9df"/><circle r="4" fill="#2d5563"/>
+  </g>
+  <path id="arm" d="M0 0V-20m-5 5 5 5 5-5"/>
+  <g id="flake" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+    <use href="#arm"/><use href="#arm" transform="rotate(60)"/><use href="#arm" transform="rotate(120)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/>
+  </g>
+ </defs>
+ <g mask="url(#left)">
+  <circle cx="237" cy="81" r="42" fill="#ffcd72"/>
+  <g fill="#fff" opacity=".87">
+   <path d="M51 72q5-10 18-9a16 16 0 0 1 24-9q18-30 42 2 16-6 27 10h23l16 6zM271 44h95q-8-6-21-6-5-8-16-6-14-18-27 1-13-3-19 7zM461 27h114q-3-5-14-5-10-10-19-6-11-18-28-1-8-2-14 6h-23z"/>
+   <path d="M133 88h99l-25-4h-62zM291 63h46l-9-3h-30zM19 102h62l-8-4H40z"/>
+  </g>
+  <path stroke="#397b76" stroke-width="1.9" stroke-linecap="round" fill="none" d="M165 37q6 0 9 5 1-6 8-8m3 15q4-1 7 3 2-5 6-6m-53-19q4 0 7 3 1-4 5-5"/>
+  <path fill="#afdcd0" d="M0 136 70 88 88 96 119 79 172 114 219 94 231 98 262 86 280 89 342 60 402 83 492 79 690 89v97H0z"/>
+  <path fill="#8acbbd" d="m0 159 83-49 55 15 41-15 36 11 78-19 45-30 43 23 104-6 58 34 147 9v43H0z"/>
+  <path fill="url(#hill)" d="M0 151q38-27 105-14 55-33 99-6 36-3 75-18t138 12h273v55H0z"/>
+  <g fill="#3d9482"><use href="#bough" transform="translate(92 117) scale(.65)"/><use href="#bough" transform="translate(137 132) scale(.45)"/><use href="#bough" transform="translate(309 105) scale(.85)"/></g>
+  <path fill="#217666" d="M0 166q36-15 65-8c0-18 22-27 32-11q14-20 30 1 21-12 29 4 12-7 21 1 20-13 40 5 42-31 88 3h385v39H0z"/>
+  <path fill="url(#lane)" d="M0 175h690v49H0z"/>
+  <path fill="#599894" d="M232 202 344 172h346v7z"/>
+  <path d="M40 208h157l-19 5H0zm563 0h87v5H584zm-59-19h146v1H540z" fill="#f8ffed" opacity=".78"/>
+  <path fill="#276d65" d="M8 180h202l-35 5H8z"/>
+  <!-- Two elevations of the cold store -->
+  <path fill="#82bbb9" d="M328 90 426 51v123l-98-3z"/>
+  <path fill="url(#siding)" d="M328 90 426 51v123l-98-3z"/>
+  <path fill="#2e7079" d="M327 132 425 114v24l-98 10z"/>
+  <path fill="#194e5b" d="m322 85 106-42v10L322 95z"/>
+  <path fill="url(#wall)" d="m425 48 167 25v99l-167 2z"/>
+  <path fill="url(#siding)" opacity=".34" d="m425 48 167 25v99l-167 2z"/>
+  <path fill="#418e92" d="M425 52 594 75v6L425 59z"/>
+  <path fill="#226471" d="m425 43 174 25v10L425 53z"/>
+  <path fill="#07776e" d="M425 112h170v12H425z"/>
+  <path fill="#16505c" d="M425 163h180v10l-180 1z"/>
+  <g transform="translate(464 84) scale(.8)" color="#137d78"><use href="#flake"/></g>
+  <g transform="matrix(1 .075 0 1 493 77)" fill="#4a8d94">
+   <path d="M0 0h16v16H0zm19 0h16v16H19zm19 0h16v16H38zm19 0h16v16H57z"/>
+   <path d="M0 0h73v3H0z" fill="#156170"/>
+  </g>
+  <path d="M519 108h172v61H519z" fill="#c4e0da"/>
+  <path d="M519 108h172v61H519z" fill="url(#siding)" opacity=".5"/>
+  <path d="M517 108h174v9H517z" fill="#8ab8b6"/>
+  <path d="M509 101h182v9H509z" fill="#1c5862"/>
+  <path d="M505 99h186v5H505z" fill="#149082"/>
+  <path d="M506 167h185v6H506z" fill="#476e73"/>
+  <use href="#bay" x="531" y="121"/><use href="#bay" x="596" y="121"/><use href="#bay" x="661" y="121"/>
+  <path d="M495 178h55v4h-55zm32 0h6v7h-6zm-30 0h6v7h-6zm45 0h6v7h-6z" fill="#8c6037"/>
+  <use href="#crate" x="493" y="159"/><use href="#crate" x="523" y="159"/><use href="#crate" x="508" y="139"/>
+  <!-- Reefer truck -->
+  <ellipse cx="354" cy="201" rx="155" ry="6" fill="#326f6d" opacity=".55"/>
+  <g transform="translate(234 89)">
+   <path fill="#183e4c" d="M4 81h237v22H4z"/>
+   <rect x="79" y="3" width="160" height="87" rx="3.5" fill="#85b0b0"/>
+   <rect x="78" y="0" width="149" height="87" rx="3" fill="#fafdf6"/>
+   <path d="M80 77h146v9H80z" fill="#98d2c6"/>
+   <path d="M79 73h147v4H79z" fill="#118c78"/>
+   <path d="M228 5h9v78h-9z" fill="#6c9fa4"/>
+   <path d="M235 14v13m0 28v16" stroke="#f1f7f1" stroke-width="3"/>
+   <path d="M85 6h136V69H85z" stroke="#d3e9e4" fill="none"/>
+   <use href="#flake" color="#19887e" transform="translate(154 38) scale(1.21)"/>
+   <path d="M76 5H51q-5 0-7 6l-3 10h35z" fill="#f4fbf3"/>
+   <path d="M52 10h19m-20 4h20" stroke="#416b77" stroke-width="2"/>
+   <path d="M74 24H26q-6 0-8 7L5 61Q0 68 0 74V99h15Q21 80 41 85q10 3 14 14h19z" fill="#087c74"/>
+   <path d="M3 71h69v9H0z" fill="#0fa08b"/>
+   <path d="M14 56 25 31h38v25z" fill="#133f4c"/>
+   <path d="m17 53 10-20h7L24 53zm23 0V33h21v14l-15 6z" fill="#559da7"/>
+   <path d="M14 61V46H6m8 11h14m7-26L23 54m34 8h7" stroke="#173d49" stroke-width="3" fill="none" stroke-linecap="round"/>
+   <path d="M6 42v10" stroke="#173d49" stroke-width="5.5" stroke-linecap="round"/>
+   <path d="M1 74h10v8H0z" fill="#ffcc65"/><path d="M-3 89h18v10H-3z" fill="#305b68"/>
+   <rect x="83" y="93" width="55" height="12" rx="2" fill="#8eafb0"/><path d="M93 93v12m34-12v12" stroke="#537c86" stroke-width="3"/>
+   <path d="M237 90h6v8h-6z" fill="#fa9b51"/>
+   <use href="#wheel" x="34" y="99"/><use href="#wheel" x="177" y="99"/><use href="#wheel" x="208" y="99"/>
+  </g>
+  <path d="M0 224v-44q73 3 108 9l66 24 82 11z" fill="#78baa1"/>
+  <path d="M0 224v-32q43-24 76 6 17-7 28 4 29-1 40 17l79 5z" fill="#3d9480"/>
+  <g fill="#176659">
+   <path d="M690 224H515q17-11 53-10 16-21 37-14c-2-19 21-34 39-26 9-17 25-20 46-15z"/>
+   <use href="#bough" transform="translate(670 101) rotate(4) scale(1.28)"/>
+   <use href="#bough" transform="translate(619 146) rotate(-18) scale(.72)"/>
+  </g>
+  <path fill="#0d504c" d="M690 224H576q17-15 37-11 8-16 28-14 2-22 26-21l23-3z"/>
+  <path fill="#408b6b" d="M649 224q-4-23 18-44-10 25-10 38 7-18 31-21-24 13-24 27zm-26 0q-18-15-31-15 20-4 29 6-8-19-20-26 17 0 29 24 0-16 13-29l-8 40z"/>
+ </g>
+</svg>
+</template>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<input type="file" id="restore" hidden accept=".json,application/json">
+<div id="toast" role="status" aria-live="polite"></div>
+</template>
+
 <dialog id="workAlarm" aria-labelledby="workAlarmTitle" aria-describedby="workAlarmTime workAlarmMessage">
   <div class="sec">Employee Time Record</div>
   <h2 id="workAlarmTitle"></h2>
   <div id="workAlarmTime"></div>
   <p id="workAlarmMessage"></p>
+  <p id="workPlayback" role="status"></p>
   <button class="btn soft" id="workPlay" type="button" hidden>Play alarm sound</button>
   <button class="btn primary" id="workStop" type="button" autofocus>Stop alarm</button>
 </dialog>
@@ -1022,6 +1587,7 @@
 
   // ---------- Header ----------
   function renderHeader(){
+    shiftButton.hidden = filter === "personal";
     var t = todayKey();
     if (isAll()){
       var openN = tasks.filter(function(x){ return !x.done && matches(x); }).length;
@@ -2092,6 +2658,8 @@
   })();
   window.addEventListener("popstate", function(){
     if (skipPop > 0){ skipPop--; return; }     // a step back the app took itself, not the Back button
+    if (!shiftHost.hidden){ leavePlanner(true); return; }
+    if (history.state && history.state.shiftbook){ showPlanner(true); return; }
     if (!$("viewer").hidden) closeViewer(true);
     else if (openEl) closeSheet(true);
     else if (D.open && D.entryHist){ D.entryHist = false; closeEntry(true); }
@@ -2100,6 +2668,10 @@
   });
   document.addEventListener("keydown", function(e){
     if (e.key !== "Escape" || $("workAlarm").open) return;
+    if (!shiftHost.hidden){
+      if (!shiftbook.dialogOpen()) leavePlanner(false);
+      return;
+    }
     if (!$("viewer").hidden) closeViewer();
     else if (openEl) closeSheet();
     else if (D.open){ if (D.current) closeEntry(); else closeDiary(); }
@@ -2423,7 +2995,7 @@
     badge.hidden = !due;
     badge.textContent = due > 9 ? "9+" : String(due);
     $("alertBtn").setAttribute("aria-label", "Alerts" + (due ? ", " + due + " unfinished critical" : ""));
-    document.title = due ? "(" + due + ") Todo List" : "Todo List";
+    if (shiftHost.hidden) document.title = due ? "(" + due + ") Todo List" : "Todo List";
     if ("setAppBadge" in navigator){
       (due ? navigator.setAppBadge(due) : navigator.clearAppBadge()).catch(noop);
     }
@@ -2471,44 +3043,70 @@
   var SOUND_KEY = WORK_KEY + "-sound", NOTICE_KEY = WORK_KEY + "-last";
   var workSound = false, workAudio, workTone, workChime, workAlarmTag, workAudioError = "";
   var alarmDialog = $("workAlarm");
+  var workStamp = null, lastWorkRing, chimeTimer, usingFallback = false;
+  var delayedTestAt = 0, delayedTestTimer;
   try { workSound = localStorage.getItem(SOUND_KEY) === "on"; } catch(e){}
   function soundReady(){ return workAudio && workAudio.state === "running"; }
+  function isPlaying(){ return !!(workTone && workTone.buffer && soundReady()); }
+  function alreadyHandled(stamp){
+    if (stamp === lastWorkRing) return true;
+    try { return localStorage.getItem(NOTICE_KEY) === stamp; } catch(e){ return false; }
+  }
+  // A message, a suspended audio context or a pending download is not a ring.
+  // Acknowledge only a started source on a running context or an explicit stop.
+  function acknowledgeWorkAlarm(){
+    if (!workStamp || workStamp === "test" || workStamp === lastWorkRing) return;
+    lastWorkRing = workStamp;
+    try { localStorage.setItem(NOTICE_KEY, workStamp); } catch(e){}
+  }
   function renderWorkSound(){
+    var next = nextWorkReminder(new Date());
+    var playing = isPlaying();
+    if (playing) acknowledgeWorkAlarm();
     $("workSound").checked = workSound;
-    $("workUnlock").hidden = !workSound || soundReady() || !nextWorkReminder(new Date());
+    $("workUnlock").hidden = !workSound || soundReady() || !next;
     $("workNotify").hidden = !workSound || !canNotify || Notification.permission !== "default";
-    $("workPlay").hidden = !!(workTone && soundReady());
+    $("workPlay").hidden = playing;
+    $("workPlayback").textContent = playing
+      ? (usingFallback ? "Backup chime playing." : "Morning Bells playing.") + " If silent, turn up media volume."
+      : workAudioError || (!soundReady() ? "Tap Play alarm sound to enable audio." : "Starting sound…");
     var status = $("workSoundStatus");
-    var msg = "Sound off. Saved times show a message while you’re in Todo List.";
+    var msg = "Work alarm is off. Tests still play. Turn it on for scheduled sounds.";
     if (workSound){
-      msg = soundReady() ? "Alarm sound on." : "Tap Test alarm to activate sound.";
+      msg = !next ? "No alarm scheduled. Enter a time and save the schedule."
+        : "Next " + next.label.toLowerCase() + " · " + chipDate(keyOf(next.at)) + " · " + fmtTime(next.time) + ".";
+      msg += soundReady() ? " Sound ready." : " Tap Test alarm to activate sound.";
       if (permitted()) msg += " Notifications allowed.";
       else if (!canNotify) msg += " This browser can’t send notifications.";
-      else if (Notification.permission === "denied") msg += " Notifications blocked. Allow them in your app or site settings.";
-      else msg += " Allow notifications for a phone alert too.";
+      else if (Notification.permission === "denied") msg += " Notifications blocked. Check your app or site settings.";
     }
     status.textContent = workAudioError || msg;
-    status.classList.toggle("warn", !!workAudioError || (workSound && !soundReady()));
+    status.classList.toggle("warn", !!workAudioError || (workSound && (!soundReady() || !next)));
+    if (openEl === alertSheet) renderNextWorkReminder();
   }
   function activateWorkSound(){
     if (soundReady()) return;
     try {
       if (!workAudio || workAudio.state === "closed"){
         var Audio = window.AudioContext || window.webkitAudioContext;
-        workAudio = new Audio();
-        workAudio.onstatechange = renderWorkSound;
+        var ctx = workAudio = new Audio();
+        ctx.onstatechange = renderWorkSound;
         workChime = fetch("morning-bells.wav")
-          .then(function(response){ return response.arrayBuffer(); })
-          .then(function(bytes){ return workAudio.decodeAudioData(bytes); })
-          .catch(fallbackChime);
+          .then(function(response){
+            if (!response.ok) throw new Error("Chime unavailable");
+            return response.arrayBuffer();
+          })
+          .then(function(bytes){ return ctx.decodeAudioData(bytes); })
+          .catch(function(){ return null; });
       }
       workAudio.resume().then(renderWorkSound, renderWorkSound);
     } catch(e){ workAudioError = "Can’t play audio in this browser. Set an alarm in Clock."; }
     renderWorkSound();
   }
   function stopWorkTone(){
+    clearTimeout(chimeTimer);
     if (!workTone) return;
-    if (workTone.buffer) workTone.stop();
+    try { if (workTone.buffer) workTone.stop(); } catch(e){}
     workTone.disconnect();
     workTone = null;
   }
@@ -2530,17 +3128,32 @@
   function playWorkTone(){
     stopWorkTone();
     activateWorkSound();
-    if (!workAudio) return;
-    var tone = workAudio.createBufferSource();
-    workTone = tone;
-    workChime.then(function(buffer){
-      if (workTone !== tone) return; // stopped while decoding
-      tone.buffer = buffer;
-      tone.loop = true;
-      tone.connect(workAudio.destination);
-      tone.start();
+    if (!workAudio || !workChime) return;
+    var tone = workTone = workAudio.createBufferSource();
+    function start(buffer){
+      if (workTone !== tone || tone.buffer) return; // stopped, replaced or already playing
+      clearTimeout(chimeTimer);
+      if (workStamp !== "test" && workStamp !== lastWorkRing && alreadyHandled(workStamp)){
+        stopWorkAlarm();
+        return;
+      }
+      try {
+        usingFallback = !buffer;
+        tone.buffer = buffer || fallbackChime();
+        tone.loop = true;
+        tone.connect(workAudio.destination);
+        tone.start();
+      } catch(e){
+        stopWorkTone();
+        workAudioError = "Sound couldn’t start. Tap Play alarm sound to retry.";
+      }
       renderWorkSound();
-    });
+    }
+    // A fetch can hang indefinitely without rejecting. Never wait on it past
+    // this point. A late response remains available for the next alarm only.
+    chimeTimer = setTimeout(function(){ start(null); }, 800);
+    workChime.then(start);
+    renderWorkSound();
   }
   function closeWorkNotification(tag){
     if (!tag || !permitted()) return;
@@ -2551,13 +3164,16 @@
     stopWorkTone();
     closeWorkNotification(workAlarmTag);
     workAlarmTag = null;
+    workStamp = null;
     if (alarmDialog.open) alarmDialog.close();
   }
-  function ringWorkAlarm(label, time, stamp){
+  function ringWorkAlarm(label, time, stamp, testMessage){
+    cancelDelayedTest();
     stopWorkAlarm();
+    workStamp = stamp;
     var tag = "work-" + stamp;
     workAlarmTag = tag;
-    var message = stamp === "test" ? "This is a sound test. Check your media volume."
+    var message = stamp === "test" ? (testMessage || "This is a sound test.") + (workSound ? "" : " Scheduled sound is off.")
       : "Open Employee Time Record " + (label === "Check-in" ? "and log in." : "to record this punch.");
     $("workAlarmTitle").textContent = label;
     $("workAlarmTime").textContent = fmtTime(time);
@@ -2569,17 +3185,53 @@
       if (workAlarmTag !== tag) return;
       return reg.showNotification(label + " · " + fmtTime(time), {
         body: message, icon: "icon-192.png", badge: "badge-96.png", tag: tag,
-        silent: !document.hidden && !!soundReady(), requireInteraction: true
+        silent: !document.hidden && isPlaying(), requireInteraction: true
       }).then(function(){ if (workAlarmTag !== tag) closeWorkNotification(tag); });
     }).catch(function(){
       workAudioError = "Couldn’t show a phone notification. Check your app or site settings.";
       renderWorkSound();
     });
   }
-  $("workStop").onclick = stopWorkAlarm;
-  alarmDialog.oncancel = function(e){ e.preventDefault(); stopWorkAlarm(); };
+  function dismissWorkAlarm(){
+    acknowledgeWorkAlarm();
+    stopWorkAlarm();
+  }
+  $("workStop").onclick = dismissWorkAlarm;
+  alarmDialog.oncancel = function(e){ e.preventDefault(); dismissWorkAlarm(); };
   $("workPlay").onclick = playWorkTone;
   $("workUnlock").onclick = activateWorkSound;
+
+  // Simulate a work alarm without changing the saved schedule or deduplication key.
+  function cancelDelayedTest(){
+    clearTimeout(delayedTestTimer);
+    delayedTestAt = 0;
+    $("workTestDelay").textContent = "Test in 15 sec";
+    $("workTestStatus").hidden = true;
+  }
+  function checkDelayedTest(){
+    if (!delayedTestAt) return;
+    clearTimeout(delayedTestTimer);
+    var left = delayedTestAt - Date.now();
+    if (left > 0){
+      $("workTestDelay").textContent = "Cancel · " + Math.ceil(left / 1000) + "s";
+      delayedTestTimer = setTimeout(checkDelayedTest, Math.min(1000, left));
+      return;
+    }
+    if (alarmDialog.open) return cancelDelayedTest();
+    var due = new Date(delayedTestAt);
+    var message = left < -2000
+      ? "Test delayed by " + Math.round(-left / 1000) + " seconds. Use Clock for locked-screen alarms."
+      : "15-second test. Check that you can hear it.";
+    ringWorkAlarm("Test alarm", pad(due.getHours()) + ":" + pad(due.getMinutes()), "test", message);
+  }
+  $("workTestDelay").onclick = function(){
+    if (delayedTestAt) return cancelDelayedTest();
+    activateWorkSound();
+    delayedTestAt = Date.now() + 15000;
+    $("workTestStatus").textContent = "Keep the app open. Try once on screen, then repeat with the phone locked.";
+    $("workTestStatus").hidden = false;
+    checkDelayedTest();
+  };
   $("workTest").onclick = function(){
     var now = new Date();
     ringWorkAlarm("Test alarm", pad(now.getHours()) + ":" + pad(now.getMinutes()), "test");
@@ -2590,7 +3242,7 @@
     try { localStorage.setItem(SOUND_KEY, workSound ? "on" : "off"); }
     catch(e){ workAudioError = "Couldn’t save this setting. It only applies until you close Todo List."; }
     if (workSound) activateWorkSound();
-    else stopWorkAlarm();
+    else { cancelDelayedTest(); stopWorkAlarm(); }
     renderWorkSound();
     checkWorkReminders(true);
   };
@@ -2600,7 +3252,25 @@
   document.addEventListener("click", function(){
     if (workSound && !soundReady() && !alarmDialog.open) activateWorkSound();
   });
-  window.addEventListener("pagehide", stopWorkAlarm);
+  function resumeWorkAlarms(){
+    if (document.hidden) return;
+    checkWorkReminders();
+    checkDelayedTest();
+    if (alarmDialog.open && !isPlaying()){
+      if (workTone && workAudio.state !== "closed") activateWorkSound();
+      else playWorkTone();
+    } else if (workSound && workAudio && !soundReady()){
+      activateWorkSound();
+    }
+    renderWorkSound();
+  }
+  window.addEventListener("pageshow", resumeWorkAlarms);
+  window.addEventListener("focus", resumeWorkAlarms);
+  window.addEventListener("pagehide", function(){
+    clearTimeout(workTimer);
+    cancelDelayedTest();
+    stopWorkAlarm();
+  });
 
   [1, 2, 3, 4, 5, 6, 0].forEach(function(day){ workDay.add(new Option(WORK_DAYS[day], day)); });
   WORK_CLOCKS.forEach(function(clock){
@@ -2742,7 +3412,7 @@
   function renderNextWorkReminder(){
     var next = nextWorkReminder(new Date());
     $("workNext").textContent = next
-      ? next.label + " · " + chipDate(keyOf(next.at)) + " · " + fmtTime(next.time) + (workSound ? " · Alarm on" : " · Sound off")
+      ? next.label + " · " + chipDate(keyOf(next.at)) + " · " + fmtTime(next.time) + (workSound ? (soundReady() ? " · Sound ready" : " · Tap to activate sound") : " · Sound off")
       : "Set your clock-in and break reminders";
   }
   // Catch the most recent punch after a delayed timer or a short suspension.
@@ -2772,17 +3442,13 @@
       var stamp = keyOf(due.at) + "T" + due.time;
       var label = due.labels.join(" / ");
       if (workSound){
-        var alreadyRang = false;
-        try {
-          alreadyRang = localStorage.getItem(NOTICE_KEY) === stamp;
-          if (!alreadyRang) localStorage.setItem(NOTICE_KEY, stamp);
-        } catch(e){}
-        if (!alreadyRang && lastWorkNotice !== stamp) ringWorkAlarm(label, due.time, stamp);
+        if (workStamp !== stamp && !alreadyHandled(stamp)) ringWorkAlarm(label, due.time, stamp);
       } else if (lastWorkNotice !== stamp){
         toast(label + " · Open Employee Time Record");
+        lastWorkNotice = stamp;
       }
-      lastWorkNotice = stamp;
     }
+    if (openEl === workSheet) renderWorkSound();
     if (openEl === alertSheet) renderNextWorkReminder();
     var next = nextWorkReminder(now);
     if (next) workTimer = setTimeout(checkWorkReminders, Math.min(next.at - now, 60000));
@@ -2949,7 +3615,7 @@
     ]).then(function(r){ downloadBackup(r[0], r[1], r[2]); });
   };
   function downloadBackup(photos, files, diary){
-    var data = JSON.stringify({ app: "todo-calendar", version: 5, exported: new Date().toISOString(), tasks: tasks, photos: photos, files: files || {}, diary: diary || null, workSchedule: workSchedule }, null, 1);
+    var data = JSON.stringify({ app: "todo-calendar", version: 6, shiftbook: shiftbook.backup(), exported: new Date().toISOString(), tasks: tasks, photos: photos, files: files || {}, diary: diary || null, workSchedule: workSchedule }, null, 1);
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
     a.download = "todo-backup-" + todayKey() + ".json";
@@ -3008,10 +3674,12 @@
         return importDiary(data && !Array.isArray(data) ? data.diary : null);
       }).then(function(dnote){
         var workNote = restoreWorkSchedule(data && data.workSchedule);
+        var plannerNote = shiftbook.restore(data && data.shiftbook);
         save(); render();
         closeSheet();
         var parts = [n ? plural(n, "task") : "", dnote && dnote.indexOf("not imported") < 0 ? dnote : "", workNote].filter(Boolean);
         var msg = parts.length ? "Imported " + parts.join(" and ") : "No new tasks in that file";
+        if (plannerNote) msg = (parts.length ? msg + ". " : "") + plannerNote;
         if (dnote && dnote.indexOf("not imported") >= 0) msg += "; " + dnote;
         toast(msg);
       });
@@ -3475,9 +4143,8 @@
   // if the app stays open past midnight, follow the new day when it was showing "today"
   var shownToday = todayKey();
   document.addEventListener("visibilitychange", function(){
-    checkWorkReminders();
-    if (document.hidden) return;
-    renderWorkSound();
+    if (document.hidden){ checkWorkReminders(); return; }
+    resumeWorkAlarms();
     var t = todayKey();
     if (t !== shownToday){ if (selected === shownToday) selected = t; shownToday = t; }
     render();
@@ -3491,6 +4158,9 @@
       renderWorkSound();
       renderWorkClockList();
     }
+    if (e.key === NOTICE_KEY && e.newValue && e.newValue === workStamp && lastWorkRing !== workStamp){
+      stopWorkAlarm(); // another window started playback or dismissed this alarm
+    }
     if (e.key === SOUND_KEY){
       workSound = e.newValue === "on";
       if (!workSound) stopWorkAlarm();
@@ -3499,8 +4169,663 @@
     }
   });
 
+  // Shiftbook runs in this document so the work alarm, draft task and open
+  // calendar date survive the switch between Todo List and the planner.
+  var shiftHost = $("shiftbook"), shiftButton = $("openShiftbook"), listScroll = 0;
+  function leavePlanner(fromBack){
+    if (shiftHost.hidden) return;
+    shiftbook.closeDialog();
+    shiftHost.hidden = true;
+    document.body.classList.remove("in-planner");
+    if (!fromBack && history.state && history.state.shiftbook) goBack();
+    render();
+    window.scrollTo(0, listScroll);
+    shiftButton.focus({preventScroll:true});
+  }
+  function addPlannerTask(text, date){
+    var exists = tasks.some(function(t){ return t.date === date && t.cat === "work" && t.text === text && !t.done; });
+    if (exists) return "Already in Work for this date";
+    var task = { id:uid(), text:text, prio:3, cat:"work", date:date, done:false, created:Date.now() };
+    try { localStorage.setItem(KEY, JSON.stringify(tasks.concat(task))); }
+    catch(e){ return "Storage full. Your task could not be added."; }
+    tasks.push(task);
+    return "Added to Work for " + chipDate(date);
+  }
+  function showPlanner(fromHistory){
+    if (selecting || openEl || D.open || !shiftHost.hidden) return;
+    listScroll = window.scrollY;
+    $("toast").classList.remove("show");
+    if (!fromHistory) {
+      try { history.pushState({shiftbook:true}, ""); } catch(e){}
+    }
+    document.body.classList.add("in-planner");
+    shiftHost.hidden = false;
+    shiftbook.open();
+  }
+  shiftButton.onclick = function(){ showPlanner(false); };
+  var shiftbook = (function(host, preview, summary){
+    const root = host.attachShadow({mode:"open"});
+    root.append(document.getElementById("plannerTemplate").content.cloneNode(true));
+    let section = "plan";
+    function navigate(name){
+      section = name;
+      render();
+    }
+    function updateSummary(){
+      const index=state.selected, n=taskCount(state.shifts[index]);
+      summary.textContent="Shift "+pad(index+1)+" · "+n+" of 3 tasks"+(n===3?" ✓":"");
+    }
+    function newWorkTask(){
+      const note=state.shifts[state.selected].notes[2].trim();
+      openModal("Add a Work task",`<p>Copy your next step to Todo List. Editing the task later won’t change your review.</p>
+        <label class="field">Task<textarea maxlength="200" id="stepText" rows="3" placeholder="What will you do next?">${safe(note.slice(0,200))}</textarea></label>
+        ${note.length>200?'<small>Only the first 200 characters fit. Edit the task before adding it.</small>':''}
+        <label class="field">Work date<input type="date" id="stepDate" required value="${today()}" min="0001-01-01" max="9999-12-31"></label>
+        <div class="buttons"><button class="secondary" data-act="close">Cancel</button><button class="cta" data-act="addTask">Add to Work</button></div>`);
+      $("#stepText").focus();
+    }
+    function confirmWorkTask(){
+      const text=$("#stepText").value.trim(), date=$("#stepDate");
+      if(!text){$("#stepText").focus();return}
+      if(!date.reportValidity())return;
+      const message=addPlannerTask(text,date.value);
+      modal.close();
+      toast(message);
+    }
+    // Full Todo List imports are additive. Never replace existing progress.
+    function importPlanner(value){
+      if(value==null)return "";
+      let other;
+      try{other=validate(value)}catch{return "Shiftbook data skipped (invalid)"}
+      if(!hasEntries(other))return "";
+      if(locked || hasEntries(state))return "Existing Shiftbook progress kept";
+      state=other;
+      save();
+      return saved?"Shiftbook progress":"Shiftbook opened for this session only";
+    }
+    function hasEntries(value){
+      return JSON.stringify({...value,selected:0})!==JSON.stringify(blank());
+    }
+    const plan={
+      "shifts": [
+        {
+          "title": "Ask one clear question",
+          "tasks": [
+            "Pick the most urgent EMB item. Find its last record, confirm the next due date and list one missing input.",
+            "Ask your trainer to walk through one completed receiving file. Sketch who prepares, checks and approves it.",
+            "Watch the receiver compare one carton label with the documents. Note which fields they check first."
+          ],
+          "cue": "Start a conversation",
+          "line": "Pwede po bang makisabay sa next receiving? Gusto ko pong makita kung ano ang una ninyong chine-check.",
+          "review": "Name the first check and the person who verifies it."
+        },
+        {
+          "title": "Repeat back what you heard",
+          "tasks": [
+            "Advance one open permit item. If the discharge permit is active, list the missing document and who can supply it.",
+            "With a practice copy, rebuild yesterday’s receiving record. Ask your trainer to correct one step.",
+            "Trace a lot number from the label to the receiving record. Ask who handles a mismatch."
+          ],
+          "cue": "Check your understanding",
+          "line": "Tama po ba ang intindi ko? Ako ang maghahanda, kayo ang magre-review. Sino po ang final approver?",
+          "review": "Explain one check you can now do more accurately."
+        },
+        {
+          "title": "Raise a concern early",
+          "tasks": [
+            "Follow up on one missing record. Agree on a return time and write down what you can finish while waiting.",
+            "Ask for a past case with an inconsistent date or quantity. Explain the issue using only the available facts.",
+            "Practice reporting a discrepancy to the designated reviewer. Use a past example if the load is in order."
+          ],
+          "cue": "State facts without blame",
+          "line": "Magkaiba po ang petsa sa label at sa record. Hindi ko pa po ma-verify. Sino po ang magre-review nito ngayon?",
+          "review": "Say what you saw, who you told and what is still open."
+        },
+        {
+          "title": "Follow one lot through dispatch",
+          "tasks": [
+            "Check one environmental report entry against its source. Mark any gap for confirmation with the record keeper.",
+            "Trace a past shipment to its dispatch documents. Ask your trainer to show the COMI request, if applicable.",
+            "Follow one lot from the receiving record to its storage location. Check who entered and verified it."
+          ],
+          "cue": "Make a specific request",
+          "line": "Pwede po bang makita ang pinanggalingan ng quantity na ito? Gusto ko po itong i-check bago ko ipasa ang draft.",
+          "review": "Identify who prepared, checked and approved the file."
+        },
+        {
+          "title": "Give a short progress update",
+          "tasks": [
+            "List one completed item, the nearest confirmed deadline and the decision or document you still need.",
+            "Explain the receiving-to-dispatch process from memory. Compare with the approved procedure and fix one gap.",
+            "Ask the receiver which error causes the most rework and what check could catch it earlier."
+          ],
+          "cue": "Brief your trainer in 30 seconds",
+          "line": "Tapos na po ang ___. Hinihintay ko pa ang ___. Ang susunod kong gagawin ay ___. May dapat po ba akong unahin?",
+          "review": "Name one thing you can show and one that needs review."
+        },
+        {
+          "title": "Plan around a conflict",
+          "tasks": [
+            "Block time for the nearest PCO deadline. Identify the backup contact if a delivery or inspection overlaps.",
+            "Walk through JJF’s NMIS calendar with your trainer. Confirm the next filing, its reviewer and the backup.",
+            "Ask how you will learn about an unscheduled delivery. Agree on who covers a clash with a PCO deadline."
+          ],
+          "cue": "Offer a way forward",
+          "line": "May kasabay po akong deadline sa EMB. Pwede po bang si ___ muna sa receiving habang tinatapos ko ito?",
+          "review": "Explain which task had to come first and why."
+        },
+        {
+          "title": "Follow up on a commitment",
+          "tasks": [
+            "Follow up at the agreed time. Check proof that the EMB item was resolved or agree on a new action and time.",
+            "Review one past inspection finding. Trace the response, the person who acted and the evidence of completion.",
+            "Ask the warehouse lead how an incomplete entry gets corrected and who confirms the correction."
+          ],
+          "cue": "Agree on a person and a time",
+          "line": "Para malinaw po, sino ang magbibigay ng record at kailan ko po puwedeng balikan? Ako na po ang magfo-follow up.",
+          "review": "Identify the next person, action and follow-up time."
+        },
+        {
+          "title": "Give feedback privately",
+          "tasks": [
+            "Review one monitoring log with the person who keeps it. Ask about any blank field before drawing a conclusion.",
+            "Practice a private correction with your trainer using an old or fictional entry. Describe the fact and its effect.",
+            "Ask what made the record difficult to complete. Suggest one small change and listen to the response."
+          ],
+          "cue": "Correct respectfully",
+          "line": "May kulang po tayong lot number sa draft. Mahihirapan tayong i-trace ito. Pwede po ba nating i-check ang source?",
+          "review": "Recall one way the other person helped solve the issue."
+        },
+        {
+          "title": "Handle pressure to sign",
+          "tasks": [
+            "Review one EMB form. Identify what your signature confirms and which fields need another person’s evidence.",
+            "Rehearse a request to sign an incomplete document. Tell your trainer what you can verify and what is missing.",
+            "Ask who can accept or release a load, including after hours. Confirm how to reach the backup reviewer."
+          ],
+          "cue": "Set a clear boundary",
+          "line": "Na-check ko na po ang ___. Kulang pa ang ___ kaya hindi ko pa ito makumpirma. Ire-refer ko po ngayon sa ___.",
+          "review": "State what remains unverified and who can decide."
+        },
+        {
+          "title": "Lead a handover",
+          "tasks": [
+            "Prepare your January list of pending items, confirmed due dates, evidence and support needed. Flag uncertain dates.",
+            "Show a reviewed sample to your trainer. Ask which steps you can now do alone and which need further practice.",
+            "Explain one receiving exception and the handover route to your trainer. Ask what you missed."
+          ],
+          "cue": "Ask for a specific decision",
+          "line": "Ito po ang kaya ko nang gawin. Dito po kailangan ko pa ng review. Pwede po ba nating linawin ang sakop ko sa January?",
+          "review": "Identify one decision you need before taking on more."
+        }
+      ],
+      "lines": [
+        [
+          "Ask for a supervised turn",
+          "Pwede po bang ako muna ang gumawa ng draft? Paki-check na lang po kung may nakaligtaan ako."
+        ],
+        [
+          "Report a discrepancy",
+          "Hindi po tugma ang lot number. Na-check ko na po ang record. Sino po ang dapat mag-verify bago tayo magpatuloy?"
+        ],
+        [
+          "Follow up without blame",
+          "May kailangan pa po tayong document para matapos ito. Anong oras ko po puwedeng balikan?"
+        ],
+        [
+          "Speak when two priorities conflict",
+          "May inbound po habang ginagawa ko ang EMB report. Pwede po bang may mag-cover para maabot ang deadline?"
+        ],
+        [
+          "Give a short handover",
+          "Tapos na po ang ___. Ang pending ay ___. Si ___ ang magche-check. Babalikan ko po sa ___."
+        ]
+      ],
+      "ready": [
+        [
+          "What can I do independently?",
+          "Use one example your trainer has reviewed."
+        ],
+        [
+          "Where do I still need supervision?",
+          "Name the task, reviewer and next chance to practice."
+        ],
+        [
+          "What comes first for EMB?",
+          "Write the confirmed deadline, missing item and follow-up."
+        ],
+        [
+          "What do I need from management?",
+          "Confirm who reviews, who signs and who covers absences."
+        ],
+        [
+          "How have I shown leadership?",
+          "Name one issue you raised and how you followed up."
+        ]
+      ],
+      "closing": "Ito po ang kaya ko na at ito ang gusto ko pang ma-practice. Alin po rito ang puwede ko nang gawin nang mag-isa?",
+      "ai": "Give me one fictional cold storage issue. Wait for my answer. Then tell me one thing I did well and one thing to improve. Let me try again.",
+      "agenda": [
+        "Choose one deadline and one question.",
+        "Move one PCO task forward.",
+        "Watch a trainer, then repeat the steps.",
+        "Check inbound records with the receiver.",
+        "Lunch break.",
+        "Practice one NMIS task and get feedback.",
+        "Follow a delivery or trace a past lot.",
+        "Finish the PCO output or follow up.",
+        "Hand over open work. Pick the next step."
+      ],
+      "rest": [
+        "Recall one process from memory. Say it aloud.",
+        "Compare with your notes. Find one missing step.",
+        "Rehearse one question or a calm update.",
+        "Write the next question. Close the planner."
+      ],
+      "example": "I remember where to find the lot number. Who checks a mismatch if the usual reviewer is away?"
+    };
+    const $ = selector => root.querySelector(selector);
+    const main = $('#main'), modal = $('#modal');
+    const icons = {
+      plan:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M7 2v4m10-4v4M3 9h18m-12 6 2 2 4-4"/>',
+      coffee:'<path d="M3 9h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM17 10h2a3 3 0 0 1 0 6h-2M6 2v3m4-3v3m4-3v3"/>',
+      talk:'<path d="M5 17 2 20l.4-6.3A7 7 0 0 1 2 11a8 8 0 0 1 8-8h4a8 8 0 0 1 8 8 8 8 0 0 1-8 8h-4a8 8 0 0 1-5-2z"/><path d="M7 11h.01m5 0h.01m5 0h.01" stroke-width="3"/>',
+      flag:'<path d="M5 22V4c5-5 9 5 15-1v11c-6 5-10-5-15 0"/>',
+      phone:'<rect x="5" y="2" width="14" height="20" rx="3"/><path d="m9 11 2 2 4-4m-4 10h2"/>',
+      gear:'<path d="m9.6 3 .5-1h3.8l.7 2.6 2 .9L19 4.4l2.6 2.9-1.4 2.3.7 2 2.1 1-.6 3.8-2.6.3-1.3 1.6.2 2.3-3.6 1.7-1.6-2h-3l-1.6 2-3.6-1.7.2-2.3-1.3-1.6-2.6-.3L1 12.6l2.1-1 .7-2-1.4-2.3L5 4.4l2.4 1.1 2-.9Z" transform="translate(1.1 1.1) scale(.91)"/><circle cx="12" cy="12" r="3.3"/>',
+      date:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',
+      down:'<path d="m6 9 6 6 6-6"/>',
+      prev:'<path d="m15 6-6 6 6 6"/>',
+      next:'<path d="m9 6 6 6-6 6"/>',
+      leaf:'<path d="M20.5 2.8C18 6 6 2.6 4 11a7.3 7.3 0 0 0 10.2 8.3c6.4-2.6 6.8-9.4 6.3-16.5ZM2.5 21.5 14 10"/>',
+      clip:'<rect x="8" y="2" width="8" height="5" rx="2"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M8.5 14l2.5 2.5 4.5-5"/>',
+      box:'<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10m-4-17 9 5v3"/>',
+      check:'<path d="m5 12 4 4 10-10" stroke-width="2.7"/>',
+      clock:'<circle cx="12" cy="12" r="9.3"/><path d="M12 6v6l4 2"/>',
+      chart:'<path d="M21 14a9 9 0 1 1-11-11v11z"/><path d="M14 2a9 9 0 0 1 8 8h-8z"/>',
+      copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 4v9.5A1.5 1.5 0 0 0 4 15h1"/>',
+      moon:'<path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10z"/>',
+      close:'<path d="M5 5 19 19M5 19 19 5"/>',
+      arrow:'<path d="M4 12h16m-7-7 7 7-7 7"/>',
+      save:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
+      upload:'<path d="M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
+      print:'<path d="M6 8V3h12v5m0 9h3V8H3v9h3m0-4h12v8H6zM17 10.5h1"/>',
+      info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/>',
+      play:'<path d="m7 4 13 8-13 8z" fill="currentColor"/>',
+      pause:'<path d="M8 5v14m8-14v14" stroke-width="3"/>',
+      reset:'<path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/>',
+      quote:'<path d="M10 4c-6 2-8 6-8 12v3h8v-8H6q0-3 4-4zm12 0c-6 2-8 6-8 12v3h8v-8h-4q0-3 4-4z" fill="currentColor" stroke="none"/>'
+    };
+    function icon(id, size=20) {
+      return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${icons[id]}</svg>`;
+    }
+    const sections = [['plan','My plan','plan'],['day-off','Day off','coffee'],['practice','Practice lines','talk'],['readiness','Readiness','flag']];
+    const categories = [['PCO / EMB','leaf','green'],['NMIS training','clip','blue'],['Raw meat inbound','box','amber']];
+    const weekly = [['NMIS',50,'blue'],['PCO / EMB',30,'green'],['Inbound',15,'amber'],['Admin',5,'purple']];
+    const hours = ['8:00 AM','8:10 AM','9:30 AM','11:30 AM','12:00 PM','1:00 PM','3:00 PM','3:45 PM','4:45 PM'];
+    const pad = n => String(n).padStart(2,'0');
+    const safe = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const datePH = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Manila'});
+    const today = () => datePH.format(new Date());
+    const labelDate = date => new Date(date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    const KEY = 'jjf.shiftbook.v1';
+    const blank = () => ({
+      version:1,
+      selected:0,
+      shifts:plan.shifts.map(()=>({date:'',tasks:[false,false,false],notes:['','','']})),
+      days:Array.from({length:4},()=>({date:'',note:''})),
+      rehearsal:plan.lines.map(()=>false),
+      readiness:plan.ready.map(()=>'')
+    });
+    function validate(data) {
+      function check(value, model, key) {
+        if (Array.isArray(model)) {
+          if(!Array.isArray(value) || value.length!==model.length) throw Error();
+          return model.map((item,i)=>check(value[i],item,i));
+        }
+        if (model!==null && typeof model==='object') {
+          if (!value || typeof value!=='object' || Array.isArray(value)) throw Error();
+          return Object.fromEntries(Object.keys(model).map(k=>[k,check(value[k],model[k],k)]));
+        }
+        if (typeof value!==typeof model || (typeof value==='string' && value.length>3000)) throw Error();
+        if (key==='date' && value && (!/^\d{4}-\d\d-\d\d$/.test(value) || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString().slice(0,10)!==value)) throw Error();
+        return value;
+      }
+      if(data.version!==1 || !Number.isInteger(data.selected) || data.selected<0 || data.selected>9) throw Error();
+      return check(data,blank());
+    }
+    let state=blank(), saved=false, locked=false, page='', toastTimeout;
+    try {
+      const raw=localStorage.getItem(KEY);
+      if(raw!==null) {
+        locked=true;
+        state=validate(JSON.parse(raw));
+        locked=false;
+      }
+    } catch {}
+    function save() {
+      updateSummary();
+      try {
+        if(locked) throw Error();
+        localStorage.setItem(KEY,JSON.stringify(state));
+        saved=true;
+      } catch {saved=false}
+      $('#saveState').innerHTML = icon(saved?'phone':'info',18)+'<span>'+(saved?'Saved on device':'Unsaved changes')+'</span>';
+      $('#saveState').title=saved?'Stored in this browser. Open backups.':'Download a backup before closing.';
+      $('#warn').hidden=saved;
+      if(!saved) $('#warn').innerHTML=(locked?'Previous data could not be read. Automatic saving is paused.':'This browser cannot save your work.')+' <button class="link" data-act="backup">Download a backup</button> before you leave.';
+    }
+    function toast(message) {
+      const bar = $('#toast');
+      bar.textContent=message;
+      bar.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout=setTimeout(()=>bar.classList.remove('show'),2600);
+    }
+    function dateField(kind,index,date) {
+      return `<label class="date">${icon('date',16)}<span>${!date&&kind==="days"?"Set date":labelDate(date||today())}</span>${icon('down',15)}<input type="date" aria-label="${kind==='shifts'?'Shift':'Day off'} ${index+1} date" data-kind="${kind}" data-i="${index}" min="0001-01-01" max="9999-12-31" value="${date||(kind==="days"?"":today())}"></label>`;
+    }
+    function taskCount(shift) {return shift.tasks.filter(Boolean).length}
+    function completed() {return state.shifts.filter(s=>taskCount(s)===3).length}
+    function hero(kicker,title,detail) {
+      return `<div class="hero"><div class="heroText"><div class="caps">${kicker}</div><h1>${title}</h1>${detail}</div>${$('#art').innerHTML}</div>`;
+    }
+    function progress() {
+      const n=completed();
+      return `<div class="progress" role="progressbar" aria-label="Shifts complete" aria-valuenow="${n}" aria-valuemin="0" aria-valuemax="10"><div class="meter">${plan.shifts.map((_,i)=>`<i class="${i<n?'filled':''}"></i>`).join('')}</div><span><b>${n} of 10</b> shifts complete</span></div>`;
+    }
+    function shiftNav() {
+      const s=state.selected;
+      const arrow=(id,n)=>`<button data-shift="${s+n}" class="iconBtn" aria-label="${n===1?'Next':'Previous'} shift" ${s+n<0||s+n>9?'disabled':''}>${icon(id,19)}</button>`;
+      return `<div class="picker" role="group" aria-label="Choose a shift">${arrow('prev',-1)}<div class="nums">${state.shifts.map((record,i)=>{
+        const count=taskCount(record);
+        return `<button data-shift="${i}" class="num ${count===3?'done':count?'part':''}" aria-label="Shift ${i+1}, ${count} of 3 tasks" title="${plan.shifts[i].title}" ${s===i?'aria-current="step"':''}>${pad(i+1)}${count===3?icon('check',13):''}</button>`;
+      }).join('')}</div>${arrow('next',1)}</div>`;
+    }
+    function quote(heading,text,lang='fil') {
+      return `<div class="quote">${icon('quote',24)}<div><strong>${heading}</strong><p lang="${lang}">“${safe(text)}”</p></div><button class="iconBtn" data-act="copy" title="Copy to clipboard" aria-label="Copy ${heading}">${icon('copy',17)}</button></div>`;
+    }
+    function field(label,value,group,i,hint='',placeholder='Write a short note…') {
+      return `<label class="field">${label}${hint?`<small>${hint}</small>`:''}<textarea data-notes="${group}" data-i="${i}" maxlength="3000" rows="2" placeholder="${placeholder}">${safe(value)}</textarea></label>`;
+    }
+    function privacy() {return `<p class="privacy">${icon('phone',16)}Keep names and IDs out of your notes. Entries stay in this browser.</p>`}
+    function taskBox(i,checked,type='task') {
+      return `<input type="checkbox" data-check="${type}" data-i="${i}" ${checked?'checked':''}><span class="box">${icon('check',16)}</span>`;
+    }
+    function schedule() {
+      return `<section class="card schedule pad"><div class="sectionTitle"><h3>${icon('clock',22)}Daily schedule</h3><span class="smallTag">8 AM – 5 PM</span></div>
+        <ol class="timeline">${plan.agenda.map((event,i)=>`<li><time>${hours[i]}</time><i></i><span>${event}</span></li>`).join('')}</ol>
+        <details><summary>When deliveries overlap ${icon('down',16)}</summary><p>Move inbound practice when trucks arrive. Agree on coverage if a deadline overlaps. Use admin time for handovers and OSH committee work as needed.</p></details>
+      </section>`;
+    }
+    function targets() {
+      return `<section class="card pad"><h3>${icon('chart',21)}Weekly time targets</h3>
+        <div class="stack" aria-hidden="true">${weekly.map(([,n,color])=>`<i class="${color}" style="flex:${n}"></i>`).join('')}</div>
+        <div class="legend">${weekly.map(([name,n,color])=>`<div><i class="${color}"></i>${name}<strong>${n}%</strong></div>`).join('')}</div>
+        </section>`;
+    }
+    function myPlan() {
+      const s=state.selected, item=plan.shifts[s], record=state.shifts[s], last=s===9, prior=state.shifts[s-1]?.notes[2].trim();
+      return hero('JJF Urdaneta <i></i> Supervisor training','My daily work plan',progress())+
+      `<div class="layout">
+        <section class="card primary" id="shift">
+         ${shiftNav()}
+         <div class="shiftBody">
+          <div class="row shiftTop"><div class="stage"><b>Shift ${pad(s+1)}</b><span></span>${s<5?'Learn the work':'Practice leading'}</div>${dateField('shifts',s,record.date)}</div>
+          <h2>${item.title}</h2>
+          ${prior?`<details class="handoff"><summary>From Shift ${pad(s)} ${icon('down',16)}</summary><p>${safe(prior)}</p></details>`:''}
+          <div class="tasks">${categories.map(([title,id,color],i)=>`<label class="task">
+            <span class="badge ${color}">${icon(id,23)}</span><span class="taskText"><strong>${title}</strong><span>${item.tasks[i]}</span></span>${taskBox(i,record.tasks[i])}
+          </label>`).join('')}</div>
+          ${quote(item.cue,item.line)}
+         </div>
+        </section>
+        <section class="card pad evening"><div class="sectionTitle"><h3>${icon('moon',22)}Evening review</h3><span class="smallTag">5 min</span></div>
+         <p class="muted">Short notes are enough. If you’re tired, answer just the last question.</p>
+         ${['What moved forward on the PCO task? What is pending?',item.review,'What will I do or ask first next shift?'].map((q,i)=>field(q,record.notes[i],'shift',i)).join('')}
+         <button class="link noticeTask" data-act="newWork">${icon('plan',17)}Add next step to Work</button>
+         ${privacy()}
+         <div class="buttons"><button class="secondary" data-act="print">${icon('print',17)}Print shift</button><button class="cta" ${last?'data-act="ready"':'data-shift="'+(s+1)+'"'}>${last?'Readiness review':'Next shift'}${icon('arrow',18)}</button></div>
+        </section>
+        <aside>${schedule()}${targets()}<section class="card pad guide"><h3>${icon('flag',20)}January 1, 2027</h3><p>Use one shift per workday. Complete all three tasks to count a shift. If you finish early, repeat a skill with your trainer.</p><a href="#readiness" class="link">Readiness review ${icon('arrow',16)}</a></section></aside>
+      </div>`;
+    }
+    function dayOff(){
+      return hero('Optional practice','My day-off review','<p>Choose one lesson. Leave company tasks for your next shift.</p>')+
+      `<div class="layout pair"><section class="card pad journal"><h3>${icon('coffee',22)}One line per day off</h3>
+       <p class="muted">Use your own learning notes. Write one lesson and a question for your next shift.</p>
+       ${state.days.map((d,i)=>`<div class="dayEntry"><div class="row"><strong>Day off ${pad(i+1)}</strong>${dateField('days',i,d.date)}</div>${field('<span class="sr">Lesson and question for day off '+(i+1)+'</span>',d.note,'day',i,'','I remember… My next question is…')}</div>`).join('')}
+       ${privacy()}${quote('Example',plan.example,'en')}</section>
+       <aside><section class="card pad timer"><h3>${icon('clock',22)}Practice timer</h3>
+        <div class="switch">${[10,2].map(n=>`<button data-min="${n}" aria-pressed="${timer.duration===n*60}">${n} minutes</button>`).join('')}</div>
+        <div class="time" role="timer" id="time"></div><div class="buttons"><button class="cta" data-act="timer"></button><button class="secondary" data-act="resetTimer">${icon('reset',17)}Reset</button></div>
+        <ol class="timeSteps">${(timer.duration===120?['Say one thing you remember and write one question. Stop there.']:plan.rest).map((step,i)=>`<li><b>${timer.duration===120?2:i===3?1:3} min</b><span>${step}</span></li>`).join('')}</ol>
+        <small id="timerMessage" role="status"></small></section>
+       </aside></div>`;
+    }
+    function practice() {
+      return hero('Supervisor practice','How I can speak up','<p>Say one line in private, then use your own words with a colleague.</p>')+
+      `<div class="layout pair"><section class="card pad"><div class="sectionTitle"><h3>${icon('talk',22)}Practice lines</h3><span id="lineCount" class="smallTag">${state.rehearsal.filter(Boolean).length} of 5 practiced</span></div>
+       ${plan.lines.map(([label,text],i)=>`<div class="rehearse">${quote(label,text)}<label class="practiced">${taskBox(i,state.rehearsal[i],'line')}Practiced<span class="sr"> ${label}</span></label></div>`).join('')}</section>
+      <aside><section class="card pad guide"><h3>${icon('clip',21)}Rehearse with AI</h3><p>Copy this prompt into your preferred AI chat. Use fictional details.</p>${quote('Ask AI to play your trainer',plan.ai,'en')}<p>Confirm real decisions with your trainer and approved procedures. Leave final decisions to the authorized reviewer.</p></section></aside></div>`;
+    }
+    function readiness() {
+      return hero('Before January 1, 2027','Readiness review','<p>Discuss your answers with your trainer before January 1.</p>')+
+      `<div class="layout pair"><section class="card pad"><div class="sectionTitle"><h3>${icon('flag',20)}Am I ready for the next step?</h3><span id="readyCount" class="smallTag">${state.readiness.filter(n=>n.trim()).length} of 5</span></div>
+       ${plan.ready.map(([label,hint],i)=>field(label,state.readiness[i],'ready',i,hint)).join('')}${privacy()}
+       <div class="buttons"><a href="#plan" class="secondary">My plan</a><button class="cta" data-act="print">${icon('print',17)}Print review</button></div></section>
+       <aside><section class="card pad guide"><h3>${icon('clip',20)}Confirm your scope</h3><p>Ask for a written scope that excludes MTV renewals and keeps your OSH role to committee work.</p>${quote('Close the conversation',plan.closing)}</section>
+       <section class="card pad"><h3>${icon('plan',22)}Shift notes</h3><p class="muted">Revisit examples from your evening reviews.</p>
+       ${state.shifts.map((d,i)=>`<button class="jump" data-shift="${i}"><b>${pad(i+1)}</b><span>${plan.shifts[i].title}<small>${d.notes.filter(n=>n.trim()).length} of 3 notes${d.date?' · '+labelDate(d.date):''}</small></span>${icon('next',17)}</button>`).join('')}</section></aside></div>`;
+    }
+    function render(scroll=true) {
+      const index=Math.max(0,sections.findIndex(([hash])=>hash==section));
+      page=sections[index][0];
+      $('#nav').innerHTML=sections.map(([hash,title,id])=>`<a href="#${hash}" ${hash===page?'aria-current="page"':''}>${icon(id,19)}${title}</a>`).join('');
+      document.title=sections[index][1]+' · Shiftbook · Todo List';
+      main.innerHTML=[myPlan,dayOff,practice,readiness][index]();
+      if(page==='day-off') tick();
+      if(scroll){window.scrollTo(0,0);main.focus({preventScroll:true})}
+    }
+    function chooseShift(s) {
+      if(s<0||s>9) return;
+      state.selected=s;
+      save();
+      if(page!=='plan'){navigate('plan');return}
+      const top=$('#shift').getBoundingClientRect().top;
+      render(false);
+      if(top<0) $('#shift').scrollIntoView({block:'start'});
+      $('.num[aria-current]').focus({preventScroll:true});
+    }
+
+    // Keep elapsed time accurate when a phone puts this tab in the background.
+    let timer={duration:600,remaining:600,end:0};
+    let tickHandle;
+    function tick() {
+      clearTimeout(tickHandle);
+      if(timer.end) {
+        timer.remaining=Math.max(0,Math.ceil((timer.end-Date.now())/1000));
+        if(!timer.remaining){timer.end=0;toast('Practice complete. Time to rest.')}
+      }
+      if(timer.end) tickHandle=setTimeout(tick, 500);
+      if(page!=='day-off'||host.hidden) return;
+      const seconds=timer.remaining, elapsed=timer.duration-seconds;
+      $('#time').textContent=pad(Math.floor(seconds/60))+':'+pad(seconds%60);
+      const label=timer.end?'Pause':!seconds?'Start again':elapsed?'Resume':'Start';
+      const button=$('[data-act="timer"]');
+      if(label!==button.textContent) button.innerHTML=icon(timer.end?'pause':'play',17)+label;
+      root.querySelectorAll('.timeSteps li').forEach((el,i)=>{
+        el.classList.toggle('current',seconds>0&&Math.floor(elapsed/180)===i);
+      });
+      $('#timerMessage').textContent=seconds?'':'Practice complete. Time to rest.';
+    }
+    function resetTimer(minutes=timer.duration/60) {
+      timer={duration:minutes*60,remaining:minutes*60,end:0};
+      tick();
+    }
+    function openModal(title,html) {
+      modal.innerHTML=`<div class="sectionTitle"><h3 id="modalTitle">${title}</h3><button class="iconBtn" data-act="close" aria-label="Close">${icon('close')}</button></div>`+html;
+      if(!modal.open) modal.showModal();
+    }
+    function settings() {
+      openModal('Settings & backups',`<p>Your dates, notes and checkmarks stay in this browser. They don’t sync across devices. Clearing site data or closing a private session can erase them.</p>
+        <p>Your Todo List backup also includes Shiftbook. These buttons save or restore only your planner. The file contains your notes in plain text. Keep it private.</p>
+        <div class="options"><button data-act="backup" class="cta">${icon('save',18)}Download backup</button>
+        <button data-act="restore" class="secondary">${icon('upload',18)}Restore from backup</button></div>
+        <details><summary>How to use Shiftbook ${icon('down',16)}</summary><p>Start with Shift 01 on your next workday. Pick the correct shift date. Mark each task you practiced. Three checks complete a shift. Evening notes are optional. Use Day off for a short review between workdays.</p><p>Keep names and IDs out of your notes. This is a personal training plan. Check real decisions with your authorized reviewer.</p></details>`);
+    }
+    function backup() {
+      const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));
+      const link=document.createElement('a');
+      link.href=url; link.download='Shiftbook-'+today()+'.json';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),30000);
+    }
+    let pending=null;
+    $('#restore').addEventListener('change',async event=>{
+      const file=event.target.files[0];
+      if(!file) return;
+      event.target.value='';
+      try {
+        if(file.size>1500000) throw Error();
+        const content=JSON.parse(await file.text());
+        pending=validate(content.app==="todo-calendar"?content.shiftbook:content);
+        const n=pending.shifts.filter(d=>taskCount(d)===3).length;
+        openModal('Restore this backup?',`<p>This file has ${n} completed shifts. Restoring it replaces all the dates, notes and progress in this browser.</p><div class="buttons"><button class="secondary" data-act="settings">Cancel</button><button class="cta" data-act="confirmRestore">Restore backup</button></div>`);
+      } catch {
+        pending=null;
+        openModal('Unable to restore',`<p>Choose a valid Shiftbook JSON backup. Your current entries are unchanged.</p><button class="secondary" data-act="settings">Back to settings</button>`);
+      }
+    });
+    async function copyLine(button){
+      const text=button.closest('.quote').querySelector('p').textContent.slice(1,-1);
+      try {
+        await navigator.clipboard.writeText(text);
+        toast('Copied to clipboard');
+      } catch {
+        openModal('Copy this text','<p>Select and copy the line below.</p><textarea readonly rows="6" aria-label="Text to copy">'+safe(text)+'</textarea>');
+        modal.querySelector('textarea').select();
+      }
+    }
+    function printPage(){
+      window.print();
+    }
+    window.addEventListener('beforeprint',()=>{
+      if(host.hidden)return;
+      root.querySelectorAll('.field textarea').forEach(area=>{
+        const out=document.createElement('div');
+        out.className='printNote';
+        out.textContent=area.value||'______________________________';
+        area.after(out);
+      });
+    });
+    window.addEventListener('afterprint',()=>root.querySelectorAll('.printNote').forEach(el=>el.remove()));
+    root.addEventListener('click',event=>{
+      const link=event.target.closest('a[href^="#"]');
+      if(link){event.preventDefault();navigate(link.hash.slice(1));return}
+      const button=event.target.closest('button');
+      if(!button) return;
+      if(button.dataset.shift!==undefined) return chooseShift(Number(button.dataset.shift));
+      if(button.dataset.min){
+        const minutes=Number(button.dataset.min);
+        if(minutes!==timer.duration/60) {
+          resetTimer(minutes);
+          render(false);
+        }
+        return;
+      }
+      switch(button.dataset.act) {
+        case 'ready':navigate('readiness');break;
+        case 'leave':leavePlanner(false);break;
+        case 'newWork':newWorkTask();break;
+        case 'addTask':confirmWorkTask();break;
+        case 'settings':settings();break;
+        case 'close':modal.close();break;
+        case 'print':printPage();break;
+        case 'backup':backup();break;
+        case 'restore':$('#restore').click();break;
+        case 'confirmRestore':
+          if(pending){
+            state=pending; pending=null; locked=false;
+            save(); modal.close(); render(); toast(saved?'Backup restored':'Backup opened for this session only');
+          }
+          break;
+        case 'copy':copyLine(button);break;
+        case 'timer':
+          if(timer.end){tick();timer.end=0}
+          else {timer.end=Date.now()+1000*(timer.remaining||timer.duration)}
+          tick();break;
+        case 'resetTimer':resetTimer();break;
+      }
+    });
+    function recordDate(kind,i) {
+      const record=state[kind][i];
+      if(!record.date){
+        const input=$(`input[data-kind="${kind}"][data-i="${i}"]`);
+        record.date=input.value||today();
+        input.value=record.date;
+        input.parentElement.querySelector('span').textContent=labelDate(record.date);
+      }
+    }
+    main.addEventListener('input',event=>{
+      const el=event.target, i=Number(el.dataset.i);
+      if(el.dataset.notes==='shift'){
+        state.shifts[state.selected].notes[i]=el.value;
+        recordDate('shifts',state.selected);
+      } else if(el.dataset.notes==='day'){
+        state.days[i].note=el.value;
+        recordDate('days',i);
+      } else if(el.dataset.notes==='ready'){
+        state.readiness[i]=el.value;
+        $('#readyCount').textContent=state.readiness.filter(n=>n.trim()).length+' of 5';
+      } else return;
+      save();
+    });
+    main.addEventListener('change',event=>{
+      const el=event.target, i=Number(el.dataset.i), s=state.selected;
+      if(el.dataset.check==='task'){
+        state.shifts[s].tasks[i]=el.checked;
+        recordDate('shifts',s);
+        $('.progress').outerHTML=progress();
+        $('.picker').outerHTML=shiftNav();
+        if(taskCount(state.shifts[s])===3) toast(completed()===10?'All 10 shifts complete!':'Shift '+pad(s+1)+' complete');
+      } else if(el.dataset.check==='line') {
+        state.rehearsal[i]=el.checked;
+        $('#lineCount').textContent=state.rehearsal.filter(Boolean).length+' of 5 practiced';
+      } else if(el.type==='date') {
+        const record=state[el.dataset.kind][i];
+        if(el.value && el.validity.valid) record.date=el.value;
+        el.value=record.date||(el.dataset.kind==='days'?'':today());
+        el.parentElement.querySelector('span').textContent=el.value?labelDate(el.value):'Set date';
+      } else return;
+      save();
+    });
+
+    window.addEventListener('storage',event=>{
+      if(event.key!==KEY||!event.newValue) return;
+      try {
+        const next=validate(JSON.parse(event.newValue));
+        if(JSON.stringify(next)===JSON.stringify(state))return;
+        state=next; updateSummary(); if(!host.hidden){render(false);toast('Updated from another tab')}
+      } catch {}
+    });
+    $('.gear').innerHTML=icon('gear',21);
+    preview.append($("#art").content.cloneNode(true));
+    updateSummary();
+    return {
+      open(){save();render()},
+      closeDialog(){if(modal.open)modal.close()},
+      dialogOpen(){return modal.open},
+      summary:updateSummary,
+      backup(){return locked||!hasEntries(state)?null:state},
+      restore:importPlanner
+    };
+  })(shiftHost, $("shiftPreview"), $("shiftProgress"));
   paintComposer();
   render();
+  if (history.state && history.state.shiftbook) showPlanner(true);
   syncAlerts();
   cleanupPhotos();
   checkWorkReminders();
@@ -3508,9 +4833,12 @@
 
   if ("serviceWorker" in navigator){
     var hadController = !!navigator.serviceWorker.controller, reloaded = false;
-    // when an update installs, reload once so the new version shows right away
+    // Reload once on an idle screen. Defer during an alarm or an edit.
     navigator.serviceWorker.addEventListener("controllerchange", function(){
-      if (hadController && !reloaded){ reloaded = true; location.reload(); }
+      if (hadController && !reloaded && !alarmDialog.open && !delayedTestAt && shiftHost.hidden && !openEl && !D.open && !$("taskInput").value){
+        reloaded = true;
+        location.reload();
+      }
     });
     window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(noop); });
     if (settings.enabled && permitted()){

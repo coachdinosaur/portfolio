@@ -1,21 +1,21 @@
 // Offline support: always try the network first so updates show right away,
 // fall back to the cached copy when offline.
 // Also shows the daily "critical tasks" notification.
-const CACHE = "todo-calendar-v27";
+const CACHE = "todo-calendar-v28";
 const DATA = "todo-data"; // written by the page: alert settings + open Critical tasks
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./badge-96.png", "./morning-bells.wav"];
 const DATA_URL = new URL("__alerts.json", self.location.href).href;
 const LAST_URL = new URL("__alerts-last.json", self.location.href).href;
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map((url) => new Request(url, {cache:"reload"})))));
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== DATA).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => /^todo-calendar-v[0-9]+$/.test(k) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -92,7 +92,7 @@ self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   e.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
-      for (const c of list) if ("focus" in c) return c.focus();
+      for (const c of list) if (c.url.startsWith(self.registration.scope) && "focus" in c) return c.focus();
       return self.clients.openWindow("./");
     })
   );
