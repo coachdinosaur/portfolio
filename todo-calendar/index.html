@@ -452,11 +452,11 @@
   #openShiftbook b{font-size:1rem;display:flex;align-items:center;gap:6px;letter-spacing:-.02em}
   #openShiftbook .go{height:7px;width:7px;border-right:2px solid #207569;border-top:2px solid #207569;transform:rotate(45deg)}
   #shiftProgress{color:#35615c;display:block;font-size:.8rem;margin-top:2px}
-  #shiftPreview svg{position:absolute;right:0;bottom:0;width:min(59%,234px);z-index:-1;pointer-events:none}
+  #shiftPreview svg{position:absolute;right:0;bottom:0;width:min(53%,234px);mask-image:linear-gradient(to right,transparent 4%,#000 40%);z-index:-1;pointer-events:none}
   [data-theme="dark"] #openShiftbook{background:linear-gradient(105deg,#163532,#1f514e);color:#ddfaf2;border-color:#24514a}
   [data-theme="dark"] #shiftProgress{color:#b3e2d9}
   [data-theme="dark"] #openShiftbook .go{border-color:#a8dccc}
-  @media (max-width:370px){#shiftPreview svg{width:56%} #shiftProgress{font-size:.76rem}}
+  @media (max-width:370px){#shiftPreview svg{width:49%;mask-image:linear-gradient(to right,transparent 16%,#000 46%)} #shiftProgress{font-size:.76rem}}
 </style>
 </head>
 <body>
@@ -788,7 +788,7 @@
       <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M8.5 13.5l2.5 2.5 4.5-4.5"/></svg>
     </div>
     <h2 id="aboutTitle">Todo List</h2>
-    <p class="ver">Version <span id="appVersion">1.3</span></p>
+    <p class="ver">Version <span id="appVersion">1.4</span></p>
     <p class="about-desc">A simple todo list for work and personal tasks, with urgency levels, sub-tasks, repeating tasks, photo and file attachments, critical alerts, a pull-up calendar and a private diary. Everything is saved on this device.</p>
     <div class="about-card">
       <div class="row"><span>Made by</span><b>CDDigital</b></div>
@@ -1416,6 +1416,87 @@ dialog textarea,dialog p+button{margin-top:18px}
  .logLayout .pad{padding:12px}
  .logField input[type=date]{font-size:13px;padding-inline:3px}
  .logFilters select{font-size:13px}
+}
+/* The lesson track has its own progress, independent of the three shift tasks. */
+:host{--coach:#4f48a3;--coach-bg:#f1effe;--coach-rule:#dfdcfa}
+:host-context([data-theme=dark]){--coach:#c4c2ff;--coach-bg:#2a2845;--coach-rule:#454067}
+.leadLink{display:flex;align-items:center;gap:12px;padding:13px 15px;margin:15px 0 0;width:100%;border-radius:13px;background:var(--coach-bg);color:var(--coach);text-align:left;border:1px solid var(--coach-rule)}
+.leadLink:hover{border-color:var(--coach)}
+.leadLink b,.leadLink small{display:block}
+.leadLink b{color:var(--ink);font-size:15px;letter-spacing:-.02em}
+.leadLink small{font-size:12px;font-weight:700}
+.leadLink>.icon{margin-left:auto}
+.leadMark{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:11px;background:var(--card)}
+.courseTabs{display:flex;align-items:center;gap:4px;background:var(--card);width:fit-content;padding:4px;margin-top:var(--gutter);border-radius:14px;border:1px solid var(--border)}
+.courseTabs button{display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:700;min-height:42px;padding:8px 18px;color:var(--soft);border-radius:10px}
+.courseTabs [aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}
+.lessonGrid{grid-template-columns:minmax(0,1.6fr) minmax(340px,1fr);margin-top:15px;grid-template-rows:auto 1fr}
+.topicRow{margin-bottom:11px}
+.topicRow>b,.caseIntro>span{color:var(--coach);font-size:13px;letter-spacing:.065em;text-transform:uppercase}
+.caseIntro{margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
+.caseIntro>span{font-weight:700;display:flex;align-items:center;gap:7px;font-size:12px}
+.caseIntro p{font-size:16px;font-weight:650;line-height:1.55;margin:10px 0 15px}
+.decisions{display:grid;gap:10px}
+.decision{display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:13px;background:var(--card);border:1px solid var(--border);text-align:left;width:100%;font-size:15px;line-height:1.45}
+.decision span{display:grid;place-items:center;flex:none;background:var(--log-note);border:1px solid var(--border);border-radius:9px;width:30px;height:30px;font-size:13px;font-weight:bold;color:var(--soft)}
+.decision[aria-pressed=true]{background:var(--coach-bg);border-color:var(--coach)}
+.decision[aria-pressed=true] span{background:var(--coach);border-color:var(--coach);color:var(--card)}
+@media(hover:hover){.decision:hover{border-color:var(--coach)}}
+#coachResult{scroll-margin-block:15px 100px}
+.result{border-radius:12px;margin-top:13px;padding:13px 15px;font-size:14px}
+.result b{display:block;font-size:15px;margin-bottom:3px}
+.result.good{color:var(--log-green);background:var(--log-light)}
+.result.retry{color:var(--log-warm);background:var(--log-cream)}
+.exerciseBox .quote{margin:16px 0;font-size:14px;padding:14px;gap:8px}
+.exerciseBox .quote p{font-size:14px}
+.exerciseBox .practiced{min-height:44px}
+.courseHelp,#coachSaved{display:block;color:var(--soft);font-size:13px;margin:5px 0 0}
+#coachSaved{margin-top:10px}
+.coachNotes .field{margin-top:15px}
+.lessonActions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lessonActions .link{min-height:44px;font-size:14px}
+.coming{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;margin:9px 0 0;color:var(--log-green)}
+.initial .timeline li{grid-template-columns:5.2rem 10px 1fr}
+.initial .timeline li:nth-child(5) i:before{border-color:#269382}
+.initial .timeline li:nth-child(5) span{color:inherit}
+.initial .timeline li:first-child i:before{background:#269382}
+#leadCount{margin-top:14px}
+@media(max-width:930px){
+ .lessonGrid{grid-template-columns:minmax(0,1.35fr) minmax(287px,1fr)}
+ .exerciseBox .quote>svg{display:none}
+}
+@media(max-width:760px){
+ .lessonGrid{grid-template-columns:100%;grid-template-rows:auto}
+ .lessonGrid aside{grid-row:2}
+ .lessonGrid .lessonActions{grid-row:3}
+ .courseTabs{width:100%}
+ .courseTabs button{flex:1;padding:7px 4px;font-size:13.5px}
+ .leadLink{padding:11px;gap:10px}
+ .leadLink b{font-size:14.5px}
+ .exerciseBox .quote>svg{display:block}
+ .decision{padding:12px;gap:10px}
+ .caseIntro p{font-size:15px}
+ .caseIntro{margin-top:15px;padding-top:15px}
+ .shiftTop{gap:7px;flex-wrap:wrap}
+ .shiftTop .stage{flex-wrap:wrap}
+}
+@media(max-width:520px){
+ .exerciseBox .quote{padding:12px}
+ .decision{font-size:14px}
+ .leadLink .leadMark{width:33px;height:33px}
+ .shiftTop .stage{gap:5px}
+}
+@media(max-width:370px){
+ .lessonActions .link{font-size:12px}
+ .lessonActions .cta{font-size:12px;padding:8px}
+ .courseTabs button{font-size:12px;gap:5px}
+ .date.dayOne{gap:3px}
+ .leadLink small{font-size:11.5px}
+ .leadLink b{font-size:14px}
+}
+@media print{
+ .courseTabs,.lessonActions,.leadLink,.coachNotes button,#coachSaved{display:none!important}
+ .lessonGrid .decision{padding:7px}
 }
 </style>
 <header class="bar">
@@ -4346,19 +4427,22 @@ dialog textarea,dialog p+button{margin-top:18px}
     root.append(document.getElementById("plannerTemplate").content.cloneNode(true));
     let section = "plan";
     function navigate(name){
+      if(name==='practice'&&section!=='practice'){lessonIndex=state.selected;showingLines=false}
       section = name;
       render();
     }
     function updateSummary(){
       const index=state.selected, n=taskCount(state.shifts[index]);
-      summary.textContent="Shift "+pad(index+1)+" · "+n+" of 3 tasks"+(n===3?" ✓":"");
+      const date=state.shifts[index].date;
+      const stamp=date?' · '+new Date(date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
+      summary.textContent="Shift "+pad(index+1)+stamp+" · "+n+" of 3 tasks";
     }
     function newWorkTask(value,date){
       const note=value===undefined?state.shifts[state.selected].notes[2].trim():value;
       openModal("Add a Work task",`<p>Review the text before copying it to Work. You can edit the task independently later.</p>
         <label class="field">Task<textarea maxlength="200" id="stepText" rows="3" placeholder="What will you do next?">${safe(note.slice(0,200))}</textarea></label>
         ${note.length>200?'<small>Only the first 200 characters fit. Edit the task before adding it.</small>':''}
-        <label class="field">Work date<input type="date" id="stepDate" required value="${date||today()}" min="0001-01-01" max="9999-12-31"></label>
+        <label class="field">Work date<input type="date" id="stepDate" required value="${date||(state.shifts[state.selected].date>today()?state.shifts[state.selected].date:today())}" min="0001-01-01" max="9999-12-31"></label>
         <div class="buttons"><button class="secondary" data-act="close">Cancel</button><button class="cta" data-act="addTask">Add to Work</button></div>`);
       $("#stepText").focus();
     }
@@ -4399,14 +4483,14 @@ dialog textarea,dialog p+button{margin-top:18px}
     const plan={
       "shifts": [
         {
-          "title": "Ask one clear question",
+          "title": "Follow a full receiving",
           "tasks": [
             "Pick the most urgent EMB item. Find its last record, confirm the next due date and list one missing input.",
-            "Ask your trainer to walk through one completed receiving file. Sketch who prepares, checks and approves it.",
+            "Follow one delivery from preparation through unloading, receiving records and storage. Ask who prepares, checks and approves each step.",
             "Watch the receiver compare one carton label with the documents. Note which fields they check first."
           ],
           "cue": "Start a conversation",
-          "line": "Pwede po bang makisabay sa next receiving? Gusto ko pong makita kung ano ang una ninyong chine-check.",
+          "line": "Salamat po sa pagsama sa akin. Bago po dumating ang truck, ano muna ang inihahanda natin?",
           "review": "Name the first check and the person who verifies it."
         },
         {
@@ -4574,9 +4658,147 @@ dialog textarea,dialog p+button{margin-top:18px}
       ],
       "example": "I remember where to find the lot number. Who checks a mismatch if the usual reviewer is away?"
     };
+    const START_DAY='2026-12-14';
+    const lessons=[
+      {
+        title:'Listen before you lead',
+        idea:'Follow one delivery from preparation to handover. Watch the work first, then repeat the sequence in your own words so the receiver can correct you.',
+        situation:'At 6 AM the receiver is preparing for a delivery. How do you learn the whole process without slowing the team down?',
+        options:[
+          ['Ask for all the steps immediately so I can write them down.', 'That can interrupt a busy start. Ask where to observe, then choose a quiet moment for questions.'],
+          ['Agree where to observe, follow one load and check my summary during a pause.', 'You respect the receiver’s workload and give them a chance to correct anything you misunderstood.'],
+          ['Copy a completed form and work out the sequence later.', 'A form can show the result but omit who made a decision. Watch one actual handover.']
+        ],answer:1,
+        line:'Sir, saan po ako puwedeng pumuwesto para makita ko ang buong receiving? Kapag may oras na po, paki-check kung tama ang pagkaintindi ko.',
+        action:'Draw the steps from arrival to storage. For each handover, name the role doing the work and the role checking it. Ask your trainer to correct one gap.',
+        question:'Which step did your trainer clarify?'
+      },
+      {
+        title:'Make responsibilities clear',
+        idea:'People can agree on a task and still have different expectations. Check who prepares the work, who reviews it and who makes the final decision.',
+        situation:'Two colleagues each assume the other will update the receiving record. What do you do?',
+        options:[
+          ['Ask both to check with the lead, then repeat the agreed roles and deadline.', 'Now each person knows what to deliver and who will verify it.'],
+          ['Fill it in myself so the team can move on.', 'That may hide the gap or exceed your role. Establish the assigned owner first.'],
+          ['Remind everyone in the group chat to update records.', 'A general reminder still leaves the task without a named owner.']
+        ],answer:0,
+        line:'Para malinaw po, sino ang mag-e-encode, sino ang magche-check, at kailan po ito kailangan?',
+        action:'Ask your mentor to review a three-line responsibility map for one record. Confirm who covers an absence.',
+        question:'Which role needs a clearer handover?'
+      },
+      {
+        title:'Raise a concern calmly',
+        idea:'Separate what you saw, what you were told and what still needs checking. Tell the designated reviewer promptly and ask for a decision.',
+        situation:'A colleague reports an issue with a vehicle assigned to a pending load. You have not checked the vehicle. What do you say?',
+        options:[
+          ['Say the vehicle has failed and name the person at fault.', 'You cannot confirm the cause yet. Identify the report and request verification.'],
+          ['Wait until the evening review to mention it.', 'A pending decision needs attention now. Reach the designated reviewer directly.'],
+          ['Report the concern as unverified and ask the lead to pause and check before dispatch.', 'That gives the reviewer a clear request while keeping the report separate from verified facts.']
+        ],answer:2,
+        line:'May nai-report po tungkol sa unit. Hindi ko pa na-verify. Puwede po bang ipahinto muna ang loading habang pinapa-check natin?',
+        action:'Role-play a 20-second escalation. State the source, the pending decision and who needs to respond. Confirm who covers after hours.',
+        question:'What decision did you ask for?'
+      },
+      {
+        title:'Delegate with a clear result',
+        idea:'A good assignment states the expected result, the available resources and the check-in time. Practice with your mentor before assigning work independently.',
+        situation:'Your mentor asks you to coordinate a sample lot trace before a briefing. Which request is clearest?',
+        options:[
+          ['Please finish the trace as soon as you can.', 'The person still needs a scope and a time to check back.'],
+          ['Can you match this lot to its receiving and dispatch records by 10 and flag missing links to me?', 'You have defined the output, the deadline and what to do with exceptions.'],
+          ['Send me all the records. I’ll handle the rest.', 'That moves the whole task back to you. Agree on a specific piece your colleague can own.']
+        ],answer:1,
+        line:'Puwede mo bang i-match itong lot sa receiving at dispatch records bago mag-alas-diyes? Sabihan mo ako kung may kulang.',
+        action:'Rehearse one assignment. Ask the other person to explain the result they will bring back and when.',
+        question:'What did you agree to check together?'
+      },
+      {
+        title:'Run a one-minute huddle',
+        idea:'Give the team a shared picture of the next hour. State the priority, name the person handling each part and invite one question.',
+        situation:'An extra delivery is expected and the team is about to split up. How do you close the briefing?',
+        options:[
+          ['Confirm who covers each area, the next check-in and any blockers.', 'This gives the team a common plan and a chance to correct a misunderstanding.'],
+          ['Read the entire schedule a second time.', 'Repetition takes time and does not tell you whether anyone needs help.'],
+          ['Ask if everyone understands and end the briefing.', 'People may hesitate to speak. Ask each lead for the next action or blocker.']
+        ],answer:0,
+        line:'Ito ang priority natin. Sino ang sa receiving at sino ang sa records? Ano ang kailangan ninyo bago tayo magsimula?',
+        action:'Give your trainer a one-minute briefing. Ask them to repeat the priority and tell you what was unclear.',
+        question:'Which sentence made your briefing clearer?'
+      },
+      {
+        title:'Choose between competing tasks',
+        idea:'When commitments clash, compare urgency and consequences. Give your lead a workable coverage option and ask for confirmation.',
+        situation:'A report deadline overlaps with a request to observe an inbound delivery. Both are on your plan. What is your first move?',
+        options:[
+          ['Try to do both quietly, even if the report may be late.', 'Raise the conflict while there is still time to arrange coverage.'],
+          ['Skip the report because the delivery is happening now.', 'Check the actual deadline and the impact of delay before changing priorities.'],
+          ['Explain the deadline, propose coverage or another observation slot and agree on priorities.', 'You have made the trade-off visible and given your lead a practical choice.']
+        ],answer:2,
+        line:'Sabay po ang deadline at receiving. Puwede ko bang tapusin muna ang report at sumama sa susunod na delivery?',
+        action:'List two competing tasks, the consequence of delay and one backup. Ask your mentor what would change their decision.',
+        question:'What justified the priority you proposed?'
+      },
+      {
+        title:'Follow up without taking over',
+        idea:'Ask for the result at the agreed time. If it is missing, find the obstacle, agree on support and set a new check-in.',
+        situation:'A promised record is still missing. The reviewer needs it shortly. What do you do?',
+        options:[
+          ['Tell the reviewer it is done because someone promised it.', 'An agreement is not proof of completion. Share the actual status.'],
+          ['Ask what is blocking it, agree on help and alert the reviewer about the delay.', 'You protect the deadline and leave responsibility clear.'],
+          ['Wait for the owner to contact me.', 'Waiting removes time the team could use to resolve the problem.']
+        ],answer:1,
+        line:'Kumusta na ang record? May kailangan ka ba para matapos ito? Anong oras natin puwedeng balikan?',
+        action:'Follow up on one agreed item. Record the evidence of completion or the next check-in and responsible role.',
+        question:'What changed as a result of your follow-up?'
+      },
+      {
+        title:'Coach through a mistake',
+        idea:'Discuss a specific example privately. Explain its effect, listen to the other person and agree on a check they can repeat.',
+        situation:'A practice returns record counts three Kalas cartons twice. How do you help the encoder learn?',
+        options:[
+          ['Review one example together and ask the encoder to explain the corrected count.', 'Walking through one example checks understanding while preserving the person’s dignity.'],
+          ['Correct it silently so nobody feels embarrassed.', 'The record changes, but the same mistake can happen next time.'],
+          ['Name the encoder in the group chat as a warning.', 'Public blame can discourage questions. Focus on the counting rule in private.']
+        ],answer:0,
+        line:'Puwede nating balikan ang bilang? Sa sampung bumalik, kasama na ba rito ang tatlong Kalas?',
+        action:'With your mentor, practice a private correction. Use a fictional example and ask what made the original entry confusing.',
+        question:'What question helped the other person explain the mistake?'
+      },
+      {
+        title:'Speak up under pressure',
+        idea:'State what you can verify, identify what is missing and ask the authorized person for the next decision. Stay calm when someone is senior to you.',
+        situation:'Someone asks you to confirm a check you did not witness and cannot verify. What would you say?',
+        options:[
+          ['I’ll confirm it now and look for evidence tomorrow.', 'That turns an assumption into a recorded fact. Keep unverified items open.'],
+          ['I won’t do it. Someone else can take over.', 'Keep the boundary and offer a next step that gets the question to the right person.'],
+          ['I can confirm these fields. This check needs evidence, so I’ll ask the reviewer now.', 'You have explained the limit clearly and proposed a way to resolve it.']
+        ],answer:2,
+        line:'Ito lang po ang na-verify ko. Kailangan ko pa po ng supporting record para sa bahaging ito. Ipapacheck ko po muna.',
+        action:'Practice a respectful response with your mentor. Ask them to challenge your answer once, then repeat your request calmly.',
+        question:'Which words helped you hold your position?'
+      },
+      {
+        title:'Lead a complete handover',
+        idea:'Make it easy for the next person to take over. Separate completed work from open items, then agree on an owner and time for each follow-up.',
+        situation:'Your shift ends with one open discrepancy. What makes a handover complete?',
+        options:[
+          ['Forward the entire conversation to the next shift.', 'The next shift still has to work out the decision, the owner and the deadline.'],
+          ['Summarize the evidence, the open decision and the owner, then confirm the next check-in.', 'The receiving person can repeat what they need to do and when to escalate.'],
+          ['Mention only finished items to keep the update short.', 'An unresolved item can be lost. Lead with anything that still needs action.']
+        ],answer:1,
+        line:'Ito po ang tapos na. Ito ang pending at ito ang susunod na gagawin. Sino po ang magfo-follow up at anong oras?',
+        action:'Give a mock handover to your mentor. Ask them to identify one task you can lead independently and one that still needs supervision.',
+        question:'What can you lead now, and where do you still need coaching?'
+      }
+    ];
+    const emptyLesson=()=>({choice:-1,practiced:false,attempt:'',feedback:'',next:''});
+    const lessonDone=i=>state.shifts[i].leadership.practiced&&state.shifts[i].leadership.choice===lessons[i].answer;
+    const lessonTotal=()=>lessons.filter((_,i)=>lessonDone(i)).length;
+    let lessonIndex=0, showingLines=false;
     const $ = selector => root.querySelector(selector);
     const main = $('#main'), modal = $('#modal');
     const icons = {
+      team:'<circle cx="9" cy="7" r="3"/><path d="M2 20v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 4 5v2"/>',
       book:'<path d="M7 3h12a2 2 0 0 1 2 2v15H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm-3 14a3 3 0 0 1 3-3h14M9 7h7M9 10h4"/>',
       search:'<circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/>',
       plus:'<path d="M5 12h14M12 5v14"/>',
@@ -4615,7 +4837,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     function icon(id, size=20) {
       return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${icons[id]}</svg>`;
     }
-    const sections = [['plan','My plan','plan'],['day-off','Day off','coffee'],['practice','Practice','talk'],['readiness','Readiness','flag'],['logs','Logbook','book']];
+    const sections = [['plan','My plan','plan'],['day-off','Day off','coffee'],['practice','Leadership','team'],['readiness','Readiness','flag'],['logs','Logbook','book']];
     const categories = [['PCO / EMB','leaf','green'],['NMIS training','clip','blue'],['Raw meat inbound','box','amber']];
     const weekly = [['NMIS',50,'blue'],['PCO / EMB',30,'green'],['Inbound',15,'amber'],['Admin',5,'purple']];
     const hours = ['8:00 AM','8:10 AM','9:30 AM','11:30 AM','12:00 PM','1:00 PM','3:00 PM','3:45 PM','4:45 PM'];
@@ -4628,7 +4850,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     const blank = () => ({
       version:1,
       selected:0,
-      shifts:plan.shifts.map(()=>({date:'',tasks:[false,false,false],notes:['','',''],nmis:''})),
+      shifts:plan.shifts.map((_,i)=>({date:i===0?START_DAY:'',tasks:[false,false,false],notes:['','',''],nmis:'',leadership:emptyLesson()})),
       days:Array.from({length:4},()=>({date:'',note:''})),
       rehearsal:plan.lines.map(()=>false),
       readiness:plan.ready.map(()=>'')
@@ -4637,6 +4859,8 @@ dialog textarea,dialog p+button{margin-top:18px}
       function check(value, model, key) {
         // Shiftbook and Todo List backups created before 1.2 lack this optional field.
         if(key==='nmis' && value===undefined) return '';
+        if(key==='leadership' && value===undefined)return emptyLesson();
+        if(key==='choice'&&(!Number.isInteger(value)||value< -1||value>2))throw Error();
         if (Array.isArray(model)) {
           if(!Array.isArray(value) || value.length!==model.length) throw Error();
           return model.map((item,i)=>check(value[i],item,i));
@@ -4650,7 +4874,12 @@ dialog textarea,dialog p+button{margin-top:18px}
         return value;
       }
       if(data.version!==1 || !Number.isInteger(data.selected) || data.selected<0 || data.selected>9) throw Error();
-      return check(data,blank());
+      const result=check(data,blank());
+      // Earlier builds saved the preview date when the user typed or checked a task.
+      // Repair Day 1 once, then respect later date edits and every other record.
+      const first=result.shifts[0];
+      if(!first.date||(!data.shifts[0].leadership&&['2026-12-12','2026-12-13'].includes(first.date)))first.date=START_DAY;
+      return result;
     }
     let state=blank(), saved=false, locked=false, page='', toastTimeout;
     try {
@@ -4672,6 +4901,11 @@ dialog textarea,dialog p+button{margin-top:18px}
       $('#saveState').title=saved?'Stored in this browser. Open backups.':'Download a backup before closing.';
       $('#warn').hidden=saved;
       if($('#nmisStatus')) updateNoteStatus();
+      const msg=$('#coachSaved');
+      if(msg){
+        const text=saved?'Saved on this device':'Unsaved changes';
+        if(text!==msg.textContent)msg.textContent=text;
+      }
       if(!saved) $('#warn').innerHTML=(locked?'Previous data could not be read. Automatic saving is paused.':'This browser cannot save your work.')+' <button class="link" data-act="backup">Download a backup</button> before you leave.';
     }
     function toast(message) {
@@ -4884,7 +5118,7 @@ ${safe(value)}</textarea>`;
         if(damaged||!topics[k])return;
         const baseline=prior?JSON.stringify(prior):'';
         const defaults={date:today(),time:nowTime(),status:'Recorded',...seed};
-        if(k==='lead')defaults.exercise=exercise[Math.floor(Date.parse(today())/86400000)%exercise.length];
+        if(k==='lead'&&!defaults.exercise)defaults.exercise=exercise[Math.floor(Date.parse(today())/86400000)%exercise.length];
         if(k==='move'&&!defaults.stage)defaults.stage='Receiving';
         if(k==='emb'||k==='observe')defaults.status='Follow-up';
         const draftKey=STORE+'.draft.'+(prior?prior.id:k);
@@ -5046,7 +5280,7 @@ ${safe(value)}</textarea>`;
         if(e.key!==STORE)return;
         read();if(!host.hidden)refresh();
       });
-      return {home,feed,validateRows,snapshot:()=>damaged?null:rows,
+      return {home,feed,validateRows,coach:seed=>edit('lead',null,seed),snapshot:()=>damaged?null:rows,
         restore(list,replace=false){
           if(list===undefined)return '';
           if(!replace&&(!list.length||rows.length))return list.length?'Existing logbook kept':'';
@@ -5055,8 +5289,13 @@ ${safe(value)}</textarea>`;
         }};
     })();
 
+    function dateCaption(kind,index,date){
+      if(!date)return 'Set date';
+      if(kind!=='shifts'||index!==0)return labelDate(date);
+      return new Date(date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+    }
     function dateField(kind,index,date) {
-      return `<label class="date">${icon('date',16)}<span>${!date&&kind==="days"?"Set date":labelDate(date||today())}</span>${icon('down',15)}<input type="date" aria-label="${kind==='shifts'?'Shift':'Day off'} ${index+1} date" data-kind="${kind}" data-i="${index}" min="0001-01-01" max="9999-12-31" value="${date||(kind==="days"?"":today())}"></label>`;
+      return `<label class="date${kind==='shifts'&&index===0?' dayOne':''}">${icon('date',16)}<span>${dateCaption(kind,index,date)}</span>${icon('down',15)}<input type="date" aria-label="${kind==='shifts'?'Shift':'Day off'} ${index+1} date" data-kind="${kind}" data-i="${index}" min="0001-01-01" max="9999-12-31" value="${date}"></label>`;
     }
     function taskCount(shift) {return shift.tasks.filter(Boolean).length}
     function completed() {return state.shifts.filter(s=>taskCount(s)===3).length}
@@ -5067,19 +5306,22 @@ ${safe(value)}</textarea>`;
       const n=completed();
       return `<div class="progress" role="progressbar" aria-label="Shifts complete" aria-valuenow="${n}" aria-valuemin="0" aria-valuemax="10"><div class="meter">${plan.shifts.map((_,i)=>`<i class="${i<n?'filled':''}"></i>`).join('')}</div><span><b>${n} of 10</b> shifts complete</span></div>`;
     }
-    function shiftNav() {
-      const s=state.selected;
-      const arrow=(id,n)=>`<button data-shift="${s+n}" class="iconBtn" aria-label="${n===1?'Next':'Previous'} shift" ${s+n<0||s+n>9?'disabled':''}>${icon(id,19)}</button>`;
-      return `<div class="picker" role="group" aria-label="Choose a shift">${arrow('prev',-1)}<div class="nums">${state.shifts.map((record,i)=>{
-        const count=taskCount(record);
-        return `<button data-shift="${i}" class="num ${count===3?'done':count?'part':''}" aria-label="Shift ${i+1}, ${count} of 3 tasks" title="${plan.shifts[i].title}" ${s===i?'aria-current="step"':''}>${pad(i+1)}${count===3?icon('check',13):''}</button>`;
+    function shiftNav(training=false){
+      const s=training?lessonIndex:state.selected, attr=training?'data-lesson':'data-shift', label=training?'Lesson':'Shift';
+      const arrow=(id,n)=>`<button ${attr}="${s+n}" class="iconBtn" aria-label="${n===1?'Next':'Previous'} ${label.toLowerCase()}" ${s+n<0||s+n>9?'disabled':''}>${icon(id,19)}</button>`;
+      return `<div class="picker" role="group" aria-label="Choose a ${label.toLowerCase()}">${arrow('prev',-1)}<div class="nums">${state.shifts.map((record,i)=>{
+        const count=taskCount(record), r=record.leadership;
+        const done=training?lessonDone(i):count===3;
+        const part=training?r.choice>=0||r.practiced||r.attempt||r.feedback||r.next:count>0;
+        return `<button ${attr}="${i}" class="num ${done?'done':part?'part':''}" aria-label="${label} ${i+1}, ${training?trainingStatus(i):count+' of 3 tasks'}" title="${(training?lessons:plan.shifts)[i].title}" ${s===i?'aria-current="step"':''}>${pad(i+1)}${done?icon('check',13):''}</button>`;
       }).join('')}</div>${arrow('next',1)}</div>`;
     }
     function quote(heading,text,lang='fil') {
       return `<div class="quote">${icon('quote',24)}<div><strong>${heading}</strong><p lang="${lang}">“${safe(text)}”</p></div><button class="iconBtn" data-act="copy" title="Copy to clipboard" aria-label="Copy ${heading}">${icon('copy',17)}</button></div>`;
     }
     function field(label,value,group,i,hint='',placeholder='Write a short note…') {
-      return `<label class="field">${label}${hint?`<small>${hint}</small>`:''}<textarea data-notes="${group}" data-i="${i}" maxlength="3000" rows="2" placeholder="${placeholder}">${safe(value)}</textarea></label>`;
+      return `<label class="field">${label}${hint?`<small>${hint}</small>`:''}<textarea data-notes="${group}" data-i="${i}" maxlength="3000" rows="2" placeholder="${placeholder}">
+${safe(value)}</textarea></label>`;
     }
     function privacy() {return `<p class="privacy">${icon('phone',16)}Keep names and IDs out of your notes. Entries stay in this browser.</p>`}
     function taskBox(i,checked,type='task') {
@@ -5115,7 +5357,21 @@ ${safe(record.nmis)}</textarea>
         <button class="cta" data-edit-note="${state.selected}">Write a note</button>`);
       modal.scrollTop=0;
     }
-    function schedule() {
+    function schedule(){
+      if(state.selected===0){
+        const steps=[
+          ['6:00 AM','Meet the receiver. Ask where to stand and what is prepared before the truck arrives.'],
+          ['Arrival','Follow the first document and vehicle checks. Write down the roles involved.'],
+          ['Unloading','Watch how the team matches the product, lot and count to the documents.'],
+          ['Storage','Follow one lot to its location and identify who updates the inventory.'],
+          ['Handover','Ask who reviews exceptions and what confirms that receiving is complete.'],
+          ['Debrief','Repeat the steps to the receiver and ask what you missed.'],
+          ['Later','Follow up on one PCO item and record your leadership practice.']
+        ];
+        return `<section class="card schedule pad initial"><div class="sectionTitle"><h3>${icon('clock',22)}Receiving walkthrough</h3><span class="smallTag">6 AM start</span></div>
+          <ol class="timeline">${steps.map(([time,action])=>`<li><time>${time}</time><i></i><span>${action}</span></li>`).join('')}</ol>
+          <details><summary>If the truck is late ${icon('down',16)}</summary><p>Review a past receiving record with your trainer, then join the live process when the truck arrives.</p></details></section>`;
+      }
       return `<section class="card schedule pad"><div class="sectionTitle"><h3>${icon('clock',22)}Daily schedule</h3><span class="smallTag">8 AM – 5 PM</span></div>
         <ol class="timeline">${plan.agenda.map((event,i)=>`<li><time>${hours[i]}</time><i></i><span>${event}</span></li>`).join('')}</ol>
         <details><summary>When deliveries overlap ${icon('down',16)}</summary><p>Move inbound practice when trucks arrive. Agree on coverage if a deadline overlaps. Use admin time for handovers and OSH committee work as needed.</p></details>
@@ -5134,8 +5390,10 @@ ${safe(record.nmis)}</textarea>
         <section class="card primary" id="shift">
          ${shiftNav()}
          <div class="shiftBody">
-          <div class="row shiftTop"><div class="stage"><b>Shift ${pad(s+1)}</b><span></span>${s<5?'Learn the work':'Practice leading'}</div>${dateField('shifts',s,record.date)}</div>
+          <div class="row shiftTop"><div class="stage"><b>Shift ${pad(s+1)}</b><span></span>${s===0?'Day 1':s<5?'Learn the work':'Practice leading'}</div>${dateField('shifts',s,record.date)}</div>
           <h2>${item.title}</h2>
+          ${s===0?`<div class="coming">${icon('clock',16)}6:00 AM · Meet the receiver</div>`:''}
+          ${leadershipLink(s)}
           ${prior?`<details class="handoff"><summary>From Shift ${pad(s)} ${icon('down',16)}</summary><p>${safe(prior)}</p></details>`:''}
           <div class="tasks">${categories.map(([title,id,color],i)=>`<label class="task">
             <span class="badge ${color}">${icon(id,23)}</span><span class="taskText"><strong>${title}</strong><span>${item.tasks[i]}</span></span>${taskBox(i,record.tasks[i])}
@@ -5166,8 +5424,111 @@ ${safe(record.nmis)}</textarea>
         <small id="timerMessage" role="status"></small></section>
        </aside></div>`;
     }
+    function courseTabs(){
+      return `<div class="courseTabs" role="group" aria-label="Leadership practice">
+       <button data-act="lessons" aria-pressed="${!showingLines}">${icon('book',17)}Lessons</button>
+       <button data-act="lines" aria-pressed="${showingLines}">${icon('talk',17)}Practice lines</button></div>`;
+    }
+    function startLesson(index){
+      if(!Number.isInteger(index)||index<0||index>=lessons.length)return;
+      lessonIndex=index;
+      showingLines=false;
+      section='practice';
+      render();
+    }
+    function trainingStatus(i){
+      const rec=state.shifts[i].leadership;
+      if(lessonDone(i))return 'Complete';
+      if(rec.choice===lessons[i].answer)return 'Try the exercise';
+      if(rec.choice>=0)return 'Try again';
+      return rec.practiced?'Answer the scenario':'Start lesson';
+    }
+    function leadershipLink(s){
+      return `<button class="leadLink" data-lesson="${s}">
+        <span class="leadMark">${icon(lessonDone(s)?'check':'team',22)}</span>
+        <span><small>Leadership · Lesson ${pad(s+1)}</small><b>${lessons[s].title}</b></span>
+        ${icon('next',19)}</button>`;
+    }
+    function leadershipProgress(){
+      const n=lessonTotal();
+      return `<div class="progress leadProgress" role="progressbar" aria-valuenow="${n}" aria-label="Leadership lessons complete" aria-valuemin="0" aria-valuemax="10"><div class="meter">${lessons.map((_,i)=>`<i class="${lessonDone(i)?'filled':''}"></i>`).join('')}</div><span><b>${n} of 10</b> lessons complete</span></div>`;
+    }
+    function optionSet(){
+      const i=lessonIndex, unit=lessons[i], choice=state.shifts[i].leadership.choice;
+      return unit.options.map(([label],j)=>`<button type="button" class="decision" data-answer="${j}" aria-pressed="${j===choice}"><span>${String.fromCharCode(65+j)}</span>${safe(label)}</button>`).join('');
+    }
+    function coachResult(){
+      const i=lessonIndex, unit=lessons[i], choice=state.shifts[i].leadership.choice;
+      if(choice<0)return '';
+      const correct=choice===unit.answer;
+      return `<div class="result ${correct?'good':'retry'}"><b>${correct?'Good choice':'Try another approach'}</b>${safe(unit.options[choice][1])}</div>`;
+    }
+    function course(){
+      if(showingLines)return practice();
+      const i=lessonIndex, unit=lessons[i], record=state.shifts[i], lesson=record.leadership;
+      return hero('Leadership <i></i> Shiftbook','Supervisor training',leadershipProgress())+
+        courseTabs()+`<div class="layout pair lessonGrid">
+        <section class="card" id="lessonCard">${shiftNav(true)}
+         <div class="shiftBody">
+          <div class="row topicRow"><b>Lesson ${pad(i+1)}</b><span id="lessonBadge" class="smallTag">${trainingStatus(i)}</span></div>
+          <h2>${unit.title}</h2><p class="muted">${unit.idea}</p>
+          <div class="caseIntro"><span>${icon('talk',17)}What would you do?</span><p id="caseQuestion">${unit.situation}</p></div>
+          <div class="decisions" role="group" aria-labelledby="caseQuestion">${optionSet()}</div>
+          <div id="coachResult" aria-live="polite">${coachResult()}</div>
+         </div>
+        </section>
+        <aside>
+          <section class="card pad exerciseBox">
+           <h3>${icon('team',21)}Try it on Shift ${pad(i+1)}</h3>
+           <p class="muted">${unit.action}</p>
+           ${quote('Try saying this',unit.line)}
+           <label class="practiced">${taskBox(i,lesson.practiced,'lead')}I practiced this skill</label>
+           <p class="courseHelp" id="lessonHelp" role="status">${lessonHelp(i)}</p>
+          </section>
+          <section class="card pad coachNotes">
+           <h3>${icon('pen',19)}My coaching notes</h3>
+           ${field('What I tried',lesson.attempt,'attempt',i,'','Describe one action…')}
+           ${field(unit.question,lesson.feedback,'feedback',i,'','Add a lesson or feedback…')}
+           ${field('What I’ll try next',lesson.next,'next',i,'','One specific action…')}
+           <small id="coachSaved" role="status">${saved?'Notes save on this device.':'Unsaved changes'}</small>
+           <button class="link noticeTask" data-act="coachLog">${icon('book',17)}Copy to Supervisor log</button>
+          </section>
+        </aside>
+        <section class="card pad lessonActions">
+         <button class="link" data-shift="${i}">${icon('plan',17)}Shift ${pad(i+1)} plan</button>
+         ${i<9?`<button class="cta" data-lesson="${i+1}">Next lesson ${icon('arrow',17)}</button>`:`<button class="cta" data-act="ready">Readiness review ${icon('arrow',17)}</button>`}
+        </section>
+       </div>`;
+    }
+    function lessonHelp(i){
+      const rec=state.shifts[i].leadership;
+      if(lessonDone(i))return 'Lesson complete. Record what you learned below.';
+      if(rec.practiced)return 'Choose the best response in the scenario to complete this lesson.';
+      if(rec.choice===lessons[i].answer)return 'Mark the exercise after practicing it on shift or with a mentor.';
+      return 'Choose the best response and practice the skill to complete this lesson.';
+    }
+    function refreshCourse(){
+      $('.leadProgress').outerHTML=leadershipProgress();
+      $('#lessonCard .picker').outerHTML=shiftNav(true);
+      $('#lessonBadge').textContent=trainingStatus(lessonIndex);
+      $('#lessonHelp').textContent=lessonHelp(lessonIndex);
+    }
+    function respond(j){
+      const unit=lessons[lessonIndex];
+      if(!Number.isInteger(j)||!unit.options[j])return;
+      state.shifts[lessonIndex].leadership.choice=j;
+      save();
+      root.querySelectorAll('[data-answer]').forEach(btn=>btn.setAttribute('aria-pressed',String(+btn.dataset.answer===j)));
+      $('#coachResult').innerHTML=coachResult();
+      refreshCourse();
+      $('#coachResult').scrollIntoView({block:'nearest'});
+    }
+    function logLesson(){
+      const i=lessonIndex, unit=lessons[i], rec=state.shifts[i].leadership;
+      logbook.coach({exercise:'Lesson '+pad(i+1)+' · '+unit.title+'\n'+unit.action,attempt:rec.attempt,feedback:rec.feedback,next:rec.next});
+    }
     function practice() {
-      return hero('Supervisor practice','How I can speak up','<p>Say one line in private, then use your own words with a colleague.</p>')+
+      return hero('Supervisor practice','How I can speak up','<p>Say one line in private, then use your own words with a colleague.</p>')+courseTabs()+
       `<div class="layout pair"><section class="card pad"><div class="sectionTitle"><h3>${icon('talk',22)}Practice lines</h3><span id="lineCount" class="smallTag">${state.rehearsal.filter(Boolean).length} of 5 practiced</span></div>
        ${plan.lines.map(([label,text],i)=>`<div class="rehearse">${quote(label,text)}<label class="practiced">${taskBox(i,state.rehearsal[i],'line')}Practiced<span class="sr"> ${label}</span></label></div>`).join('')}</section>
       <aside><section class="card pad guide"><h3>${icon('clip',21)}Rehearse with AI</h3><p>Copy this prompt into your preferred AI chat. Use fictional details.</p>${quote('Ask AI to play your trainer',plan.ai,'en')}<p>Confirm real decisions with your trainer and approved procedures. Leave final decisions to the authorized reviewer.</p></section></aside></div>`;
@@ -5179,6 +5540,7 @@ ${safe(record.nmis)}</textarea>
        <div class="buttons"><a href="#plan" class="secondary">My plan</a><button class="cta" data-act="print">${icon('print',17)}Print review</button></div></section>
        <aside><section class="card pad guide"><h3>${icon('clip',20)}Confirm your scope</h3><p>Ask for a written scope that excludes MTV renewals and keeps your OSH role to committee work.</p>${quote('Close the conversation',plan.closing)}</section>
        <section class="card pad"><h3>${icon('plan',22)}Shift notes</h3><p class="muted">Revisit examples from your evening reviews.</p>
+       <button class="link" id="leadCount" data-lesson="${Math.max(0,lessons.findIndex((_,i)=>!lessonDone(i)))}">${icon('team',18)}Leadership · ${lessonTotal()} of 10 complete ${icon('next',16)}</button>
        ${state.shifts.map((d,i)=>`<button class="jump" data-shift="${i}"><b>${pad(i+1)}</b><span>${plan.shifts[i].title}<small>${d.notes.filter(n=>n.trim()).length} of 3 notes${d.date?' · '+labelDate(d.date):''}</small></span>${icon('next',17)}</button>`).join('')}</section></aside></div>`;
     }
     function render(scroll=true) {
@@ -5186,7 +5548,7 @@ ${safe(record.nmis)}</textarea>
       page=sections[index][0];
       $('#nav').innerHTML=sections.map(([hash,title,id])=>`<a href="#${hash}" ${hash===page?'aria-current="page"':''}>${icon(id,19)}${title}</a>`).join('');
       document.title=sections[index][1]+' · Shiftbook · Todo List';
-      main.innerHTML=[myPlan,dayOff,practice,readiness,logbook.home][index]();
+      main.innerHTML=[myPlan,dayOff,course,readiness,logbook.home][index]();
       if(page==="logs")logbook.feed();
       if(page==='plan') updateNoteStatus();
       if(page==='day-off') tick();
@@ -5237,7 +5599,7 @@ ${safe(record.nmis)}</textarea>
         <p>Your Todo List and Shiftbook backups both include saved logbook entries. Drafts stay in this tab. These buttons save or restore only your planner. The file contains your notes in plain text. Keep it private.</p>
         <div class="options"><button data-act="backup" class="cta">${icon('save',18)}Download backup</button>
         <button data-act="restore" class="secondary">${icon('upload',18)}Restore from backup</button></div>
-        <details><summary>How to use Shiftbook ${icon('down',16)}</summary><p>Start with Shift 01 on your next workday. Pick the correct shift date. Mark each task you practiced. Three checks complete a shift. Evening notes are optional. Open Logbook to follow a lot, track a permit or practice a supervisory skill. Use the same account and lot reference to link movements. Use Day off for a short review between workdays.</p><p>Keep names and IDs out of your notes. This is a personal training plan. Check real decisions with your authorized reviewer.</p></details>`);
+        <details><summary>How to use Shiftbook ${icon('down',16)}</summary><p>Day 1 starts on December 14, 2026. Set your next shifts as your workdays are confirmed. Open Leadership for one scenario and a supervised exercise per shift. Leadership progress is tracked separately. Mark each task you practiced. Three checks complete a shift. Evening notes are optional. Open Logbook to follow a lot, track a permit or practice a supervisory skill. Use the same account and lot reference to link movements. Use Day off for a short review between workdays.</p><p>Keep names and IDs out of your notes. This is a personal training plan. Check real decisions with your authorized reviewer.</p></details>`);
     }
     function backup() {
       const url=URL.createObjectURL(new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'}));
@@ -5294,6 +5656,8 @@ ${safe(record.nmis)}</textarea>
       if(link){event.preventDefault();navigate(link.hash.slice(1));return}
       const button=event.target.closest('button');
       if(!button) return;
+      if(button.dataset.lesson!==undefined)return startLesson(Number(button.dataset.lesson));
+      if(button.dataset.answer!==undefined)return respond(Number(button.dataset.answer));
       if(button.dataset.editNote!==undefined) {
         modal.close();
         chooseShift(Number(button.dataset.editNote));
@@ -5311,6 +5675,9 @@ ${safe(record.nmis)}</textarea>
         return;
       }
       switch(button.dataset.act) {
+        case 'lessons':startLesson(lessonIndex);break;
+        case 'lines':showingLines=true;render();break;
+        case 'coachLog':logLesson();break;
         case 'allNotes':allNotes();break;
         case 'ready':navigate('readiness');break;
         case 'leave':leavePlanner(false);break;
@@ -5342,14 +5709,23 @@ ${safe(record.nmis)}</textarea>
       const record=state[kind][i];
       if(!record.date){
         const input=$(`input[data-kind="${kind}"][data-i="${i}"]`);
+        if(kind==='shifts'&&!input.value){
+          const prev=state.shifts.slice(0,i).map(r=>r.date).filter(Boolean).sort().pop();
+          // Previewing a future shift must never assign it today's pre-start date.
+          if(prev && today()<=prev)return;
+        }
         record.date=input.value||today();
         input.value=record.date;
-        input.parentElement.querySelector('span').textContent=labelDate(record.date);
+        input.parentElement.querySelector('span').textContent=dateCaption(kind,i,record.date);
       }
     }
     main.addEventListener('input',event=>{
       const el=event.target, i=Number(el.dataset.i);
-      if(el.dataset.notes==='nmis'){
+      if(['attempt','feedback','next'].includes(el.dataset.notes)){
+        const rec=state.shifts[i].leadership;
+        rec[el.dataset.notes]=el.value;
+        if(rec.choice<0&&!rec.practiced)$('#lessonCard .num[aria-current]').classList.toggle('part',!!(rec.attempt||rec.feedback||rec.next));
+      } else if(el.dataset.notes==='nmis'){
         state.shifts[state.selected].nmis=el.value;
         recordDate('shifts',state.selected);
       } else if(el.dataset.notes==='shift'){
@@ -5372,14 +5748,17 @@ ${safe(record.nmis)}</textarea>
         $('.progress').outerHTML=progress();
         $('.picker').outerHTML=shiftNav();
         if(taskCount(state.shifts[s])===3) toast(completed()===10?'All 10 shifts complete!':'Shift '+pad(s+1)+' complete');
+      } else if(el.dataset.check==='lead'){
+        state.shifts[i].leadership.practiced=el.checked;
+        refreshCourse();
       } else if(el.dataset.check==='line') {
         state.rehearsal[i]=el.checked;
         $('#lineCount').textContent=state.rehearsal.filter(Boolean).length+' of 5 practiced';
       } else if(el.type==='date') {
         const record=state[el.dataset.kind][i];
-        if(el.value && el.validity.valid) record.date=el.value;
-        el.value=record.date||(el.dataset.kind==='days'?'':today());
-        el.parentElement.querySelector('span').textContent=el.value?labelDate(el.value):'Set date';
+        if(el.validity.valid)record.date=el.value||(el.dataset.kind==='shifts'&&i===0?START_DAY:'');
+        el.value=record.date;
+        el.parentElement.querySelector('span').textContent=dateCaption(el.dataset.kind,i,record.date);
       } else return;
       save();
     });
