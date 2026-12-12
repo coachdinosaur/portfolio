@@ -676,7 +676,7 @@
   <div class="swatches" id="swatches" role="radiogroup" aria-label="Accent colour"></div>
   <div class="menu-sep"></div>
   <p class="sec">Backup &amp; restore</p>
-  <p class="menu-note">Your tasks are saved on this phone only. Export a backup now and then (photos, files, diary and Shiftbook notes included) so you can get them back if you clear your browser data or change phones.</p>
+  <p class="menu-note">Your tasks are saved on this phone only. Export a backup now and then (photos, files, diary and Shiftbook notes and logbook included) so you can get them back if you clear your browser data or change phones.</p>
   <button type="button" class="menu-item" id="exportBtn">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span>
     <span><b>Export backup</b><span class="sub" id="lastBackup"></span></span>
@@ -788,7 +788,7 @@
       <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M8.5 13.5l2.5 2.5 4.5-4.5"/></svg>
     </div>
     <h2 id="aboutTitle">Todo List</h2>
-    <p class="ver">Version <span id="appVersion">1.1</span></p>
+    <p class="ver">Version <span id="appVersion">1.3</span></p>
     <p class="about-desc">A simple todo list for work and personal tasks, with urgency levels, sub-tasks, repeating tasks, photo and file attachments, critical alerts, a pull-up calendar and a private diary. Everything is saved on this device.</p>
     <div class="about-card">
       <div class="row"><span>Made by</span><b>CDDigital</b></div>
@@ -957,7 +957,7 @@ aside .pad{padding:25px}
 .tasks{margin:6px 0 4px}
 .task,.quote{display:flex;gap:16px;position:relative}
 .task{cursor:pointer;padding:21px 0}
-.task+.task{border-top:1px solid var(--line)}
+.tasks>.task:not(:first-child){border-top:1px solid var(--line)}
 .taskText{flex:1;line-height:1.5;display:grid;gap:3px}
 .taskText strong{font-size:17px;letter-spacing:-.025em}
 .taskText>span{font-size:15.5px;color:#43585f}
@@ -1005,6 +1005,19 @@ details{padding-top:16px;border-top:1px solid var(--line)}
 .guide .link,.guide .quote{margin-top:18px}
 .field{display:block;margin-top:20px;font-weight:700;font-size:15px}
 .field small{display:block;color:var(--soft);font-size:14px;margin-top:3px;font-weight:400}
+.trainingNotes{margin:-6px 0 18px;padding:0 13px 10px;border-radius:13px;background:#f1f6ff;--note-ink:#2755a4}
+.trainingNotes .row{gap:8px;flex-wrap:wrap}
+.trainingNotes .field{margin:0;display:flex;align-items:center;gap:6px;color:var(--note-ink);font-size:14px;cursor:text}
+.trainingNotes .link,.trainingEntry .link{min-height:44px;font-size:13px;gap:3px}
+.trainingNotes textarea{margin:0;background:#fff;border-color:#cddcf1;field-sizing:content;min-height:6.1em;max-height:45vh;padding:10px 12px}
+.trainingNotes textarea::placeholder{color:#677788}
+.trainingMeta{font-size:12px;color:var(--soft);margin-top:7px;font-variant-numeric:tabular-nums}
+.trainingMeta .unsaved{color:#b93727;font-weight:bold}
+.trainingEntry+.trainingEntry{border-top:1px solid var(--border);margin-top:16px;padding-top:8px}
+.trainingEntry p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.trainingEntry .row{gap:6px;flex-wrap:wrap;font-size:14px}
+.trainingEntry .row small{font-weight:400;color:var(--soft)}
+@media(max-width:370px){.trainingNotes{padding-inline:10px}.trainingNotes .field{font-size:13px}}
 textarea{display:block;width:100%;resize:vertical;min-height:78px;padding:12px 14px;margin-top:9px;border:1px solid #d3dfdd;border-radius:10px;background:#fcfefd;font-size:16px;font-weight:400;line-height:1.5}
 textarea:focus{outline:none;border-color:#239788;box-shadow:0 0 0 3px var(--pale)}
 textarea::placeholder{color:#80918f}
@@ -1231,6 +1244,8 @@ dialog textarea,dialog p+button{margin-top:18px}
  #main,.wrap,.card,.layout,.hero,.heroText,.pad,.shiftBody{display:block;width:100%;max-width:none;background:white;padding:0;box-shadow:none;border:0;margin:0;min-height:0}
  h1{font-size:22px}h2{font-size:21px}h3{font-size:18px}
  .field,.task,.taskText>span,.quote p,.guide p,.muted,.printNote{font-size:13px}
+ .trainingNotes{padding:0;background:none}
+ .trainingNotes :is(.link,.trainingMeta),.trainingNotes:has(textarea:placeholder-shown){display:none}
  .task{padding:12px 0}
  .printNote{font-weight:400;display:block;margin:5px 0 12px}
  .field{margin-top:12px}
@@ -1256,6 +1271,10 @@ dialog textarea,dialog p+button{margin-top:18px}
  :host-context([data-theme=dark]){color-scheme:dark;--border:#303644;--line:#2e3442;--soft:#c3cad7;--quiet:#acb6c7;--pale:#1c3937;--shadow:none}
  :host-context([data-theme=dark]) :is(.card,.bar,nav,dialog,.secondary,textarea,.switch [aria-pressed=true]){background:var(--card);color:var(--text)}
  :host-context([data-theme=dark]) :is(.num:not([aria-current]),.smallTag,.switch,.handoff){background:#232837;color:var(--text);border-color:var(--border)}
+ :host-context([data-theme=dark]) .trainingNotes{background:#222e43;--note-ink:#abc9ff}
+ :host-context([data-theme=dark]) .trainingNotes textarea{border-color:#475874}
+ :host-context([data-theme=dark]) .trainingNotes textarea::placeholder{color:var(--quiet)}
+ :host-context([data-theme=dark]) .trainingMeta .unsaved{color:#ffafa3}
  :host-context([data-theme=dark]) :is(.date,.timeline time,.timeline,.timeline li:nth-child(5) span,.taskText>span,nav a:not([aria-current]),.secondary){color:var(--soft)}
  :host-context([data-theme=dark]) .timeSteps .current{color:#9ce6d7}
  :host-context([data-theme=dark]) .quote .iconBtn{color:#076557}
@@ -1278,6 +1297,125 @@ dialog textarea,dialog p+button{margin-top:18px}
 }
 @media print{
  :host{background:#fff;color:#142f32}
+}
+/* Shiftbook logbook */
+@media (min-width:761px) and (max-width:1160px) {
+ #saveState span{display:none}
+ .top{gap:12px}
+ nav{gap:10px}
+ nav a{gap:4px;padding:0}
+}
+@media (min-width:761px) and (max-width:930px) {
+ nav a{flex-direction:column;justify-content:center;font-size:12px}
+ nav{gap:14px}
+ .brand{font-size:19px}
+}
+@media (max-width:390px) {
+ nav a{font-size:10.5px;letter-spacing:-.03em;padding:0}
+}
+:host{--log-green:#096959;--log-light:#e6f6ef;--log-warm:#964714;--log-cream:#fff2e5;--log-note:#f5f8fa}
+:host-context([data-theme=dark]){--log-green:#8cddc6;--log-light:#183732;--log-warm:#ffc48c;--log-cream:#422e1b;--log-note:#212735}
+.logsHero{border-radius:20px;position:relative;overflow:hidden;background:linear-gradient(110deg,#123a40,#13575b);color:white;isolation:isolate;padding:26px 32px}
+.logsHero h1{font-size:34px;color:white;letter-spacing:-.04em}
+.logsHero .caps{color:#b8e6d9;margin:0 0 6px}
+.logsHero .scene{width:44%;max-height:100%;right:-2%;opacity:.9}
+.logsHero p{display:flex;align-items:center;gap:6px;font-size:14px;color:#dbefec;margin-top:10px}
+.logLayout{display:grid;grid-template-columns:minmax(350px,1fr) minmax(0,1.4fr);align-items:start;gap:var(--gutter);margin-top:var(--gutter)}
+.logLayout h2{font-size:21px;letter-spacing:-.025em}
+.logLayout .pad{padding:22px}
+.logLaunch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:17px 0}
+.logLaunch button{padding:14px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;border-radius:14px;border:1px solid var(--border);min-width:0}
+.logLaunch button:hover,.logOpen:hover{background:var(--log-note)}
+.logLaunch .badge{height:34px;width:34px;margin:0 0 10px;border-radius:10px}
+.logLaunch .row{width:100%;color:var(--quiet)}
+.logLaunch .row>.icon{margin-bottom:10px}
+.logLaunch b{font-size:15px;letter-spacing:-.02em;line-height:1.3}
+.logLaunch small,.logLine{display:block;font-size:12.5px;color:var(--soft);margin-top:4px;line-height:1.4;font-weight:400}
+.logHelp{padding:1px 0 0;border-top:0}
+.logHelp summary{min-height:42px}
+.logHelp p{margin:4px 0 12px;font-size:14px}
+.logHelp .secondary{width:100%;margin:12px 0}
+.logReminder{display:flex;text-align:left;align-items:center;color:var(--log-warm);background:var(--log-cream);padding:10px 14px;border-radius:11px;gap:9px;margin-top:13px;width:100%;font-size:14px;font-weight:700}
+.logReminder .icon:last-child{margin-left:auto}
+.logFilters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin:16px 0 9px}
+.logFilters label{display:flex;align-items:center;gap:9px;grid-column:1/-1}
+.logFilters select,.logFilters label,.logField :is(input,select,textarea){width:100%;min-width:0;min-height:44px;border:1px solid var(--border);background:var(--card);border-radius:10px;padding:9px 11px;font:inherit;font-size:16px;color:var(--ink);font-weight:400}
+.logFilters label input{min-width:0;width:100%;padding:0;background:transparent;border:0;color:var(--ink);font-size:16px;outline:none}
+.logFilters select{font-size:14px;padding:8px}
+.logField :is(input,select,textarea):focus,.logFilters label:focus-within,.logFilters select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.logFilters label>.icon{color:var(--quiet)}
+.logEmpty{padding:26px 5px 15px;text-align:center;font-size:14px;color:var(--soft)}
+.logEmpty .icon{margin:0 auto 12px;color:var(--quiet)}
+.logEmpty b{color:var(--ink);display:block;font-size:16px}
+.logEmpty p{margin:5px auto;max-width:30ch}
+.logEmpty .link{min-height:44px}
+.logOpen{display:block;text-align:left;width:100%;padding:15px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.logOpen .row{gap:6px;color:var(--soft);font-size:12px;flex-wrap:wrap;margin-bottom:5px}
+.logOpen .row strong{display:flex;align-items:center;gap:6px;color:var(--log-green)}
+.logOpen>strong{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:16px}
+.logOpen .logLine{font-size:14px}
+.logPill{padding:4px 8px;border-radius:7px;background:var(--log-light);color:var(--log-green);font-size:12px;font-weight:bold;display:inline-block;margin-top:8px}
+.logPill.attention{background:var(--log-cream);color:var(--log-warm)}
+.logLayout .privacy{align-items:flex-start;margin-bottom:0}
+#modal:has(.logDetail),#modal:has(#entryForm){background:var(--card);padding:0;width:min(570px,95vw);max-height:90vh;max-height:90dvh;overscroll-behavior:contain;scrollbar-width:thin}
+#modal:has(.logDetail)>.sectionTitle,#modal:has(#entryForm)>.sectionTitle{padding:16px 21px 12px;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line);background:var(--card)}
+.logBody,.logDetail{padding:18px 22px}
+.logFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+.logField{display:flex;flex-direction:column;justify-content:flex-end;gap:5px;font-weight:700;font-size:14px;min-width:0}
+.logField.wide,.logFields>.logInfo{grid-column:1/-1}
+.logField textarea{margin:0;min-height:80px;resize:vertical}
+.logField :is(input,select,textarea)::placeholder,.logFilters input::placeholder{color:var(--quiet)}
+.logField input[type=date],.logField input[type=time]{appearance:none;display:block;padding:7px 5px;min-width:0;text-align:left;font-size:14px}
+.logField select{text-overflow:ellipsis}
+.logInfo,#modal .logInfo{font-size:13.5px;background:var(--log-light);color:var(--log-green);border-radius:10px;padding:11px 13px;margin:0;line-height:1.5}
+#modal .logFoot{padding:12px 22px;position:sticky;bottom:0;margin:0;background:var(--card);border-top:1px solid var(--border);z-index:1;flex-wrap:wrap}
+.logFoot .link{font-size:14px;min-height:44px}
+.logSection{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+#modal .logError{background:var(--p1-soft);color:var(--p1);font-size:14px;padding:10px 12px;border-radius:9px;margin-bottom:10px}
+.logDetail{overflow-wrap:anywhere}
+.logDetail h2{font-size:23px}
+.logDetail dl{display:grid;gap:12px;margin:15px 0}
+.logDetail dt{font-size:12.5px;color:var(--soft);font-weight:bold}
+.logDetail dd{font-size:15px;white-space:pre-wrap;margin:3px 0 0}
+.logDetail .buttons{margin:12px 0;flex-wrap:wrap;gap:10px}
+.logDetail .secondary{font-size:14px}
+.logDanger{color:var(--p1);font-size:14px;font-weight:700;min-height:42px}
+.logTrace{padding:13px 15px;background:var(--log-note);border-radius:12px;margin:15px 0}
+.logTrace button{display:block;text-align:left;min-height:44px;padding:9px 0;font-size:14px;width:100%;overflow-wrap:anywhere;color:var(--ink)}
+.logTrace button+button{border-top:1px solid var(--border)}
+.logTrace button[aria-current]{color:var(--log-green);font-weight:700}
+.logTrace small{display:block;color:var(--soft)}
+.logMore{margin:15px auto 0}
+@media(max-width:900px){
+ .logLayout{grid-template-columns:minmax(288px,1fr) minmax(0,1.25fr)}
+ .logLayout .pad{padding:15px}
+ .logLaunch button{padding:11px}
+}
+@media(max-width:760px){
+ .logLayout{grid-template-columns:minmax(0,1fr)}
+ .logsHero{padding:17px 18px;border-radius:16px}
+ .logsHero .scene{width:60%;right:-6%}
+ .logsHero h1{font-size:28px}
+ .logsHero .caps{font-size:10px;letter-spacing:.09em}
+ .logsHero p{font-size:12px;display:block;margin:6px 0 0;width:48%}
+ .logLayout h2{font-size:19px}
+ .logLaunch{margin:12px 0 8px;gap:8px}
+ .logLaunch .badge{height:29px;width:29px;margin-bottom:7px}
+ .logLaunch .row>.icon{margin-bottom:7px}
+ .logLaunch small{font-size:12px}
+ .logLaunch b{font-size:14px}
+ .logLaunch button{padding:10px}
+ .logBody,.logDetail{padding:15px}
+ #modal:has(.logDetail)>.sectionTitle,#modal:has(#entryForm)>.sectionTitle{padding:10px 15px}
+ #modal .logFoot{padding:8px 15px}
+ .logFields{gap:13px 9px}
+}
+@media(max-width:370px){
+ .logLaunch button{padding:9px}
+ .logLaunch b{font-size:13px}
+ .logLayout .pad{padding:12px}
+ .logField input[type=date]{font-size:13px;padding-inline:3px}
+ .logFilters select{font-size:13px}
 }
 </style>
 <header class="bar">
@@ -4215,12 +4353,12 @@ dialog textarea,dialog p+button{margin-top:18px}
       const index=state.selected, n=taskCount(state.shifts[index]);
       summary.textContent="Shift "+pad(index+1)+" · "+n+" of 3 tasks"+(n===3?" ✓":"");
     }
-    function newWorkTask(){
-      const note=state.shifts[state.selected].notes[2].trim();
-      openModal("Add a Work task",`<p>Copy your next step to Todo List. Editing the task later won’t change your review.</p>
+    function newWorkTask(value,date){
+      const note=value===undefined?state.shifts[state.selected].notes[2].trim():value;
+      openModal("Add a Work task",`<p>Review the text before copying it to Work. You can edit the task independently later.</p>
         <label class="field">Task<textarea maxlength="200" id="stepText" rows="3" placeholder="What will you do next?">${safe(note.slice(0,200))}</textarea></label>
         ${note.length>200?'<small>Only the first 200 characters fit. Edit the task before adding it.</small>':''}
-        <label class="field">Work date<input type="date" id="stepDate" required value="${today()}" min="0001-01-01" max="9999-12-31"></label>
+        <label class="field">Work date<input type="date" id="stepDate" required value="${date||today()}" min="0001-01-01" max="9999-12-31"></label>
         <div class="buttons"><button class="secondary" data-act="close">Cancel</button><button class="cta" data-act="addTask">Add to Work</button></div>`);
       $("#stepText").focus();
     }
@@ -4232,16 +4370,28 @@ dialog textarea,dialog p+button{margin-top:18px}
       modal.close();
       toast(message);
     }
+    function snapshot(){
+      const list=logbook.snapshot();
+      return list?{...state,logbook:list}:state;
+    }
     // Full Todo List imports are additive. Never replace existing progress.
     function importPlanner(value){
       if(value==null)return "";
-      let other;
-      try{other=validate(value)}catch{return "Shiftbook data skipped (invalid)"}
-      if(!hasEntries(other))return "";
-      if(locked || hasEntries(state))return "Existing Shiftbook progress kept";
-      state=other;
-      save();
-      return saved?"Shiftbook progress":"Shiftbook opened for this session only";
+      let other, list;
+      try{
+        other=validate(value);
+        if(value.logbook!==undefined)list=logbook.validateRows(value.logbook);
+      }catch{return "Shiftbook data skipped (invalid)"}
+      const results=[];
+      try{results.push(logbook.restore(list))}catch(e){results.push("Logbook could not be restored")}
+      if(hasEntries(other)){
+        if(locked || hasEntries(state))results.push("Existing Shiftbook progress kept");
+        else{
+          state=other; save();
+          results.push(saved?"Shiftbook progress":"Shiftbook opened for this session only");
+        }
+      }
+      return results.filter(Boolean).join(". ");
     }
     function hasEntries(value){
       return JSON.stringify({...value,selected:0})!==JSON.stringify(blank());
@@ -4427,6 +4577,11 @@ dialog textarea,dialog p+button{margin-top:18px}
     const $ = selector => root.querySelector(selector);
     const main = $('#main'), modal = $('#modal');
     const icons = {
+      book:'<path d="M7 3h12a2 2 0 0 1 2 2v15H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm-3 14a3 3 0 0 1 3-3h14M9 7h7M9 10h4"/>',
+      search:'<circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/>',
+      plus:'<path d="M5 12h14M12 5v14"/>',
+      thermo:'<path d="M14 14V5a3 3 0 0 0-6 0v9a5 5 0 1 0 6 0ZM11 9v8M18 6h3M18 10h2"/><circle cx="11" cy="17.5" r="1.2"/>',
+      eye:'<path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>',
       plan:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M7 2v4m10-4v4M3 9h18m-12 6 2 2 4-4"/>',
       coffee:'<path d="M3 9h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM17 10h2a3 3 0 0 1 0 6h-2M6 2v3m4-3v3m4-3v3"/>',
       talk:'<path d="M5 17 2 20l.4-6.3A7 7 0 0 1 2 11a8 8 0 0 1 8-8h4a8 8 0 0 1 8 8 8 8 0 0 1-8 8h-4a8 8 0 0 1-5-2z"/><path d="M7 11h.01m5 0h.01m5 0h.01" stroke-width="3"/>',
@@ -4439,6 +4594,7 @@ dialog textarea,dialog p+button{margin-top:18px}
       next:'<path d="m9 6 6 6-6 6"/>',
       leaf:'<path d="M20.5 2.8C18 6 6 2.6 4 11a7.3 7.3 0 0 0 10.2 8.3c6.4-2.6 6.8-9.4 6.3-16.5ZM2.5 21.5 14 10"/>',
       clip:'<rect x="8" y="2" width="8" height="5" rx="2"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M8.5 14l2.5 2.5 4.5-5"/>',
+      pen:'<path d="m16 4 4 4M4 20l4-1L21 6a1.4 1.4 0 0 0 0-2l-1-1a1.4 1.4 0 0 0-2 0L5 16zM13 20h8"/>',
       box:'<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10m-4-17 9 5v3"/>',
       check:'<path d="m5 12 4 4 10-10" stroke-width="2.7"/>',
       clock:'<circle cx="12" cy="12" r="9.3"/><path d="M12 6v6l4 2"/>',
@@ -4459,7 +4615,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     function icon(id, size=20) {
       return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${icons[id]}</svg>`;
     }
-    const sections = [['plan','My plan','plan'],['day-off','Day off','coffee'],['practice','Practice lines','talk'],['readiness','Readiness','flag']];
+    const sections = [['plan','My plan','plan'],['day-off','Day off','coffee'],['practice','Practice','talk'],['readiness','Readiness','flag'],['logs','Logbook','book']];
     const categories = [['PCO / EMB','leaf','green'],['NMIS training','clip','blue'],['Raw meat inbound','box','amber']];
     const weekly = [['NMIS',50,'blue'],['PCO / EMB',30,'green'],['Inbound',15,'amber'],['Admin',5,'purple']];
     const hours = ['8:00 AM','8:10 AM','9:30 AM','11:30 AM','12:00 PM','1:00 PM','3:00 PM','3:45 PM','4:45 PM'];
@@ -4472,13 +4628,15 @@ dialog textarea,dialog p+button{margin-top:18px}
     const blank = () => ({
       version:1,
       selected:0,
-      shifts:plan.shifts.map(()=>({date:'',tasks:[false,false,false],notes:['','','']})),
+      shifts:plan.shifts.map(()=>({date:'',tasks:[false,false,false],notes:['','',''],nmis:''})),
       days:Array.from({length:4},()=>({date:'',note:''})),
       rehearsal:plan.lines.map(()=>false),
       readiness:plan.ready.map(()=>'')
     });
     function validate(data) {
       function check(value, model, key) {
+        // Shiftbook and Todo List backups created before 1.2 lack this optional field.
+        if(key==='nmis' && value===undefined) return '';
         if (Array.isArray(model)) {
           if(!Array.isArray(value) || value.length!==model.length) throw Error();
           return model.map((item,i)=>check(value[i],item,i));
@@ -4513,6 +4671,7 @@ dialog textarea,dialog p+button{margin-top:18px}
       $('#saveState').innerHTML = icon(saved?'phone':'info',18)+'<span>'+(saved?'Saved on device':'Unsaved changes')+'</span>';
       $('#saveState').title=saved?'Stored in this browser. Open backups.':'Download a backup before closing.';
       $('#warn').hidden=saved;
+      if($('#nmisStatus')) updateNoteStatus();
       if(!saved) $('#warn').innerHTML=(locked?'Previous data could not be read. Automatic saving is paused.':'This browser cannot save your work.')+' <button class="link" data-act="backup">Download a backup</button> before you leave.';
     }
     function toast(message) {
@@ -4522,6 +4681,380 @@ dialog textarea,dialog p+button{margin-top:18px}
       clearTimeout(toastTimeout);
       toastTimeout=setTimeout(()=>bar.classList.remove('show'),2600);
     }
+    // Use a separate key so an older offline copy of the planner can't strip the log.
+    const logbook = (function(){
+      const STORE='jjf.shiftbook.logbook.v1';
+      const stages=['Receiving','Storage','Picking','Dispatch','Delivery','Return'];
+      const exercise=[
+        'Ask one clear question about a handover. Repeat the answer back for confirmation.',
+        'Trace a sample lot with your trainer. Identify who records each transfer.',
+        'Separate what you observed from what someone reported. Find a record to check.',
+        'Practice explaining one discrepancy in two sentences. Ask for a specific decision.',
+        'Compare one routine task with its written procedure. Discuss a difference with your mentor.',
+        'Give a short handover with a next action, an owner and a time to follow up.',
+        'Ask your mentor to review one decision. Write down what you would do differently.'
+      ];
+      const topics={
+        move:['Meat movement','box','blue','Lots, returns & Kalas'],
+        cold:['Cold chain','thermo','green','Readings & reefers'],
+        observe:['Observations','eye','amber','Evidence & follow-up'],
+        emb:['EMB','leaf','green','Permits & deadlines'],
+        mentor:['Mentorship','talk','blue','Lessons & questions'],
+        lead:['Supervisor','flag','amber','Daily practice']
+      };
+      const kalas='Kalas (nakalas) is a local term for a returned carton whose outer box opened, came apart or was damaged. Record the inner packaging separately.';
+      const statuses=['Recorded','Follow-up','Escalated','Closed'];
+      // Fields use the same labels in the editor, record detail and backup validator.
+      const day=[['date','Date','date',true],['time','Time','time',true]];
+      const lot=['lot','Lot or trace reference','text',true,'Use the same code at each stage'];
+      const origin=['source','Source',['Personally observed','Reported to me','Document review','Mixed sources','To check'],true];
+      const temperature=['temp','Reading (°C)','temp'];
+      const method=['method','Reading type',['Room air','Vehicle air','Product','Between cartons','Set point','Other']];
+      const conditions=['equipment','Reefer condition',['Not checked','Reported issue','Running','Not running','Tested by maintenance','Not applicable']];
+      const returned=[
+        ['kalas','Kalas cartons','count',false,'Leave blank if unknown'],
+        ['inner','Inner packaging',['Not checked','Intact','Damaged','Mixed','Unknown']],
+        ['reason','Reason for return','text'],
+        ['disposition','Recorded disposition or decision pending','area',false,'What happened next? Who reviewed it?']
+      ];
+      const fields={
+        move:[['stage','Movement stage',stages,true],['account','Account or route','text',true,'Customer or route alias'],lot,
+          ['product','Product or cut','text'],['place','Location or handover','text',false,'Room, rack, truck or destination'],
+          ['qty','Cartons','count',true],['kg','Weight (kg)','weight'],['reference','Document reference','text'],
+          ['notes','Handover notes','area',false,'Who handed it over? Who checked it?']],
+        cold:[['place','Room, vehicle or load','text',true],origin,['lot','Lot or trip reference','text'],
+          ['point','Check point',['Storage','Loading','In transit','Receiving','Return','Other']],method,
+          temperature,['target','Target (°C)','temp'],['meter','Instrument and accuracy','text',false,'Meter code, calibration or unknown'],
+          conditions,['notes','Conditions and follow-up','area',false,'Door opening, defrost, location or second reading']],
+        observe:[['subject','Subject','text',true,'What needs checking?'],origin,
+          ['observed','What I saw or measured','area'],['reported','What someone reported','area'],
+          ['verified','What I verified and how','area',false,'Supporting record or independent check'],
+          ['standard','Procedure or requirement to compare','area']],
+        emb:[['subject','Permit, report or issue','text',true],['category','Record type',['Permit','Submission','Monitoring','Potential issue','Notice received','Other'],true],
+          ['reference','Document reference','text'],['evidence','Current position and supporting records','area'],
+          ['notes','Corrective action or missing document','area']],
+        mentor:[['subject','Topic','text',true],['lesson','What my mentor explained','area',true],
+          ['verified','What I checked independently','area'],['question','Question for our next review','area']],
+        lead:[['exercise','Practice exercise','area',true],['attempt','How I handled it','area',true],
+          ['feedback','Feedback or result','area'],['lesson','What I will change next time','area']]
+      };
+      const follow=[['status','Status',statuses,true],['due','Due date','date'],
+        ['owner','Responsible role','text',false,'Use a role instead of a name'],['next','Next step','area',false,'What needs to happen and who should know?']];
+      const schema=k=>[...day,...fields[k],...(k==='move'?returned:[]),...follow];
+      const validDate=v=>/^(\d{4})-\d\d-\d\d$/.test(v)&&!v.startsWith('0000')&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+      const numeric={temp:true,count:true,weight:true};
+      function issue(f,v){
+        const [key,label,type,required]=f;
+        if(typeof v!=='string'||v.length>(type==='area'?3000:180))return 'Invalid '+label.toLowerCase()+'.';
+        if(!v.trim())return required?'Enter '+label.toLowerCase()+'.':'';
+        if(Array.isArray(type)&&!type.includes(v))return 'Choose a listed option.';
+        if(type==='date'&&!validDate(v))return 'Use a valid date.';
+        if(type==='time'&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(v))return 'Use a valid time.';
+        if(type==='count'&&(!/^\d+$/.test(v)||!Number.isSafeInteger(+v)||+v<(key==='qty'?1:0)))return key==='qty'?'Enter at least one whole carton.':'Enter a whole number of cartons, including zero.';
+        if((type==='weight'||type==='temp')&&(!/^-?(?:\d+\.?\d*|\.\d+)$/.test(v)||!Number.isFinite(+v)||(type==='weight'&&+v<=0)))return 'Check the number entered.';
+        return '';
+      }
+      function checkRow(r){
+        if(!r||typeof r.kind!=='string'||!Object.prototype.hasOwnProperty.call(topics,r.kind)||typeof r.id!=='string'||!/^[a-zA-Z0-9_-]{1,90}$/.test(r.id))throw Error('Invalid entry');
+        const out={id:r.id,kind:r.kind};
+        for(const f of schema(r.kind)){
+          const k=f[0];
+          if(returned.includes(f)&&r.stage!=='Return')continue;
+          const v=r[k]===undefined?'':r[k];
+          if(issue(f,v))throw Error('Invalid entry data');
+          if(v)out[k]=v;
+        }
+        if(r.kind==='move'&&out.kalas&&+out.kalas>+out.qty)throw Error('Invalid return');
+        if(r.kind==='cold'&&((!!out.temp!==!!out.method)||(!out.temp&&!out.equipment&&!out.notes)))throw Error('Incomplete check');
+        return out;
+      }
+      function validateRows(list){
+        if(!Array.isArray(list))throw Error('Invalid logbook');
+        const clean=list.map(checkRow);
+        if(new Set(clean.map(r=>r.id)).size!==clean.length)throw Error('Duplicate entries');
+        return clean;
+      }
+      let rows=[], damaged=false, raw=null;
+      function read(){
+        try {
+          raw=localStorage.getItem(STORE);
+          rows=raw===null?[]:validateRows(JSON.parse(raw));
+          damaged=false;
+        } catch {damaged=true}
+      }
+      read();
+      function write(next){
+        if(damaged)throw Error('The existing log could not be read. It has been preserved.');
+        let updated;
+        try{
+          if(localStorage.getItem(STORE)!==raw)throw Error('conflict');
+          updated=JSON.stringify(next);
+          localStorage.setItem(STORE,updated);
+        }catch(e){
+          if(e.message==='conflict')throw Error('Another tab changed the log. Close this form and check the latest entries.');
+          throw Error('Your browser could not save this entry. Check the available storage.');
+        }
+        raw=updated;
+        rows=next;
+      }
+      const sorted=()=>rows.slice().sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+      const due=r=>r.status!=='Closed'&&(!!r.due||['Follow-up','Escalated'].includes(r.status));
+      const dueToday=r=>due(r)&&r.due&&r.due<=today();
+      const title=r=>r.kind==='move'?r.stage+' · '+r.lot:r.subject||r.place||r.exercise;
+      function summaryLine(r){
+        if(r.kind==='move')return [r.account,r.qty+(r.qty==='1'?' carton':' cartons'),r.kalas!==undefined?r.kalas+' Kalas':'',r.place].filter(Boolean).join(' · ');
+        if(r.kind==='cold')return [r.method,r.temp?r.temp+' °C':'',r.equipment,r.lot].filter(Boolean).join(' · ')||r.notes;
+        return r.verified||r.observed||r.reported||r.lesson||r.attempt||r.evidence||r.notes||r.source||r.category;
+      }
+      function badge(r){
+        const label=r.status+(r.due&&r.status!=='Closed'?' · '+(r.due<today()?'Overdue':r.due===today()?'Due today':'Due')+' '+labelDate(r.due):'');
+        return `<span class="logPill ${due(r)?'attention':''}">${safe(label)}</span>`;
+      }
+      const clip=s=>s&&s.length>110?s.slice(0,110)+'…':s||'';
+      let search='',kind='',filter='',limit=20;
+      function home(){
+        const n=rows.filter(dueToday).length;
+        return `<div class="logsHero"><div class="caps">Shiftbook <i></i> ${safe(labelDate(today()))}</div><h1>My logbook</h1>
+          <p>${rows.length} ${rows.length===1?'entry':'entries'} · ${rows.filter(due).length} to follow up</p>${$('#art').innerHTML}</div>
+          ${damaged?'<p class="logInfo" role="alert">Your logbook could not be read. Changes are paused to protect the existing entries.</p>':''}
+          <div class="logLayout">
+           <section class="card pad"><h2>New entry</h2>
+            ${n?`<button class="logReminder" data-log="due">${icon('clock',17)}${n} due or overdue${icon('next',17)}</button>`:''}
+            <div class="logLaunch">${Object.entries(topics).map(([k,[label,id,color,sub]])=>`<button data-log="new" data-key="${k}" ${damaged?'disabled':''}>
+            <span class="row"><span class="badge ${color}">${icon(id,19)}</span>${icon('plus',16)}</span><b>${label}</b><small>${sub}</small></button>`).join('')}</div>
+            <details class="logHelp"><summary>Returns & Kalas ${icon('down',18)}</summary><p>${kalas}</p>
+            <p>Count each carton once. If 3 of 10 returned cartons are Kalas, enter 10 returned and 3 Kalas.</p>
+            <button class="secondary" data-log="return">Log a return ${icon('arrow',16)}</button></details>
+            <p class="privacy">${icon('phone',16)}Stored in this browser. Use aliases and keep backups private. For urgent concerns, contact the person in charge directly.</p>
+           </section>
+           <section class="card pad" id="historyPanel"><div class="sectionTitle"><h2>Entries</h2><span id="resultCount" class="smallTag"></span></div>
+            <div class="logFilters"><label>${icon('search',18)}<input type="search" id="logSearch" placeholder="Search lot, account or notes" aria-label="Search logbook" value="${safe(search)}" maxlength="180"></label>
+            <select id="logKind" aria-label="Filter by category"><option value="">All categories</option>${Object.entries(topics).map(([k,[name]])=>`<option value="${k}" ${k===kind?'selected':''}>${name}</option>`).join('')}</select>
+            <select id="logFilter" aria-label="Filter by status">${[['','All entries'],['open','Follow-up'],['due','Due or overdue'],['closed','Closed'],['kalas','With Kalas']].map(([k,name])=>`<option value="${k}" ${k===filter?'selected':''}>${name}</option>`).join('')}</select></div>
+            <div id="logFeed"></div></section></div>`;
+      }
+      function feed(){
+        if(page!=='logs')return;
+        const query=search.trim().toLowerCase();
+        const match=sorted().filter(r=>(!kind||r.kind===kind)&&
+          (!filter||({open:due(r),due:dueToday(r),closed:r.status==='Closed',kalas:+r.kalas>0})[filter])&&
+          (!query||[topics[r.kind][0],...Object.values(r)].join(' ').toLowerCase().includes(query)));
+        if(filter==='open'||filter==='due')match.sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+        $('#resultCount').textContent=match.length+' of '+rows.length;
+        const list=match.slice(0,limit).map(r=>`<button class="logOpen" data-log="view" data-key="${r.id}">
+         <span class="row"><strong>${icon(topics[r.kind][1],16)}${topics[r.kind][0]}</strong><span>${labelDate(r.date)} · ${r.time}</span></span>
+         <strong>${safe(clip(title(r)))}${icon('next',17)}</strong>
+         <span class="logLine">${safe(clip(summaryLine(r)))}</span>${badge(r)}</button>`).join('');
+        $('#logFeed').innerHTML=list?list+(match.length>limit?'<button class="secondary logMore" data-log="more">Show more</button>':''):
+         `<div class="logEmpty">${icon('book',32)}${rows.length?'<b>No matching entries</b><button class="link" data-log="clear">Clear filters</button>':'<b>Your first entry starts here</b><p>Choose a category to record a check, movement or lesson.</p>'}</div>`;
+      }
+      main.addEventListener('input',e=>{
+        if(e.target.id!=='logSearch')return;
+        search=e.target.value;limit=20;feed();
+      });
+      main.addEventListener('change',e=>{
+        if(e.target.id==='logKind')kind=e.target.value;
+        else if(e.target.id==='logFilter')filter=e.target.value;
+        else return;
+        limit=20;feed();
+      });
+      function fieldHTML(f,data){
+        const [key,name,type,required,hint]=f, value=data[key]||'';
+        const attrs=`name="${key}" ${required?'required':''} ${hint?`placeholder="${safe(hint)}"`:''}`;
+        const full=!['date','time','due','status','qty','kg','temp','target'].includes(key);
+        let control;
+        if(Array.isArray(type))control=`<select ${attrs}><option value="">Choose…</option>${type.map(v=>`<option ${value===v?'selected':''}>${safe(v)}</option>`).join('')}</select>`;
+        else if(type==='area')control=`<textarea ${attrs} maxlength="3000" rows="2">
+${safe(value)}</textarea>`;
+        else control=`<input ${attrs} type="${numeric[type]?'text':type}" value="${safe(value)}" maxlength="180"
+          ${type==='date'?'min="0001-01-01" max="9999-12-31"':''}
+          ${type==='count'?'inputmode="numeric"':type==='weight'?'inputmode="decimal"':''}
+          ${key==='account'?'list="accounts"':''}>`;
+        return `<label class="logField ${full?'wide':''}">${safe(name)}${required?' *':''}${control}</label>`;
+      }
+      const nowTime=()=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Manila',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
+      function show(title,body){
+        openModal(title,body);
+        modal.scrollTop=0;
+      }
+      function refresh(){
+        if(page==='logs')render(false);
+      }
+      function edit(k,prior=null,seed={}){
+        if(damaged||!topics[k])return;
+        const baseline=prior?JSON.stringify(prior):'';
+        const defaults={date:today(),time:nowTime(),status:'Recorded',...seed};
+        if(k==='lead')defaults.exercise=exercise[Math.floor(Date.parse(today())/86400000)%exercise.length];
+        if(k==='move'&&!defaults.stage)defaults.stage='Receiving';
+        if(k==='emb'||k==='observe')defaults.status='Follow-up';
+        const draftKey=STORE+'.draft.'+(prior?prior.id:k);
+        let draft=null;
+        try {
+          const d=JSON.parse(sessionStorage.getItem(draftKey));
+          if(d&&d.base===baseline&&d.kind===k&&d.values&&Object.values(d.values).every(v=>typeof v==='string'))draft=d.values;
+        }catch{}
+        if(draft&&Object.keys(seed).some(key=>seed[key]!==draft[key])){
+          if(!confirm('There’s another unfinished draft here. Replace it with this new entry?'))return;
+          draft=null;
+          try{sessionStorage.removeItem(draftKey)}catch{}
+        }
+        const data=draft||prior||defaults;
+        const renderField=f=>fieldHTML(f,data);
+        const advice={
+          move:'Use the same account and lot reference across stages to see the whole movement.',
+          cold:'Record the reading as displayed. Keep air, product and set point readings separate.',
+          observe:'Keep reports separate from direct observations. Leave evidence blank until you have checked it.',
+          emb:'Choose “Notice received” only for an actual notice. Copy any stated deadline into Due date.',
+          mentor:'Capture one lesson in your own words and decide how to check it.',
+          lead:'Try today’s exercise or replace it with your own. Record what you tried and what you learned.'
+        };
+        const accounts=[...new Set(sorted().filter(r=>r.kind==='move').map(r=>r.account))];
+        const first=fields[k].map(f=>{
+          let h=renderField(f);
+          if(k==='move'&&f[0]==='kg')h+=`<div class="logFields logSection" id="returnInfo" style="grid-column:1/-1;margin-top:0"><p class="logInfo">${kalas}</p>${returned.map(renderField).join('')}<p class="logInfo" id="returnSum" hidden></p></div>`;
+          if(k==='cold'&&f[0]==='target')h+='<p class="logInfo" id="delta" hidden></p>';
+          return h;
+        }).join('');
+        show((prior?'Edit · ':'')+topics[k][0],`<form id="entryForm" autocomplete="off">
+          <div class="logBody"><div class="logFields">
+           <p class="logInfo">${advice[k]} <br><small>* Required · Philippine time</small></p>
+           ${day.map(renderField).join('')}${first}
+          </div>
+          <datalist id="accounts">${accounts.map(a=>`<option value="${safe(a)}"></option>`).join('')}</datalist>
+          <div class="logFields logSection">${follow.map(renderField).join('')}</div>
+          </div>
+          <div class="logFoot"><div class="logError" role="alert" id="entryError" hidden></div>
+           <div class="row"><button type="button" class="link" id="dropDraft">${draft?'Discard draft':'Cancel'}</button>
+           <button type="submit" class="cta">${icon('check',18)}${prior?'Save changes':'Save entry'}</button></div>
+           <small id="draftInfo" role="status">${draft?'Unfinished draft restored.':''}</small></div>
+        </form>`);
+        const form=$('#entryForm'), input=name=>form.elements.namedItem(name);
+        const values=()=>Object.fromEntries(new FormData(form));
+        function extra(){
+          if(k==='move'){
+            const isReturn=input('stage').value==='Return';
+            input('qty').parentNode.firstChild.nodeValue=isReturn?'Returned cartons *':'Cartons *';
+            $('#returnInfo').hidden=!isReturn;
+            $('#returnInfo').querySelectorAll('input,select,textarea').forEach(el=>el.disabled=!isReturn);
+            const q=input('qty').value, c=input('kalas').value, sum=$('#returnSum');
+            sum.hidden=!isReturn||!q||!c||!/^\d+$/.test(q)||!/^\d+$/.test(c);
+            sum.textContent=+c>+q?'Kalas cartons cannot exceed returns.':q+' returned · '+c+' Kalas · '+(+q- +c)+(+q- +c===1?' other carton':' other cartons');
+          }
+          if(k==='cold'){
+            const a=input('temp').value,b=input('target').value,delta=$('#delta');
+            delta.hidden=!a||!b||!Number.isFinite(+a)||!Number.isFinite(+b);
+            const d=+(+a- +b).toFixed(3);
+            delta.textContent=d?Math.abs(d)+' °C '+(d>0?'above':'below')+' target. Original reading retained.':'Reading matches the entered target.';
+          }
+        }
+        extra();
+        let dirty=!!draft;
+        form.addEventListener('input',()=>{
+          extra();dirty=true;
+          $('#dropDraft').textContent='Discard draft';
+          $('#entryError').hidden=true;
+          try{
+            sessionStorage.setItem(draftKey,JSON.stringify({base:baseline,kind:k,values:values()}));
+            $('#draftInfo').textContent='Draft in this tab until saved.';
+          }catch{$('#draftInfo').textContent='Draft unavailable. Save before closing.'}
+        });
+        function clear(){try{sessionStorage.removeItem(draftKey)}catch{}}
+        $('#dropDraft').onclick=()=>{
+          if(dirty&&!confirm('Discard this unsaved draft?'))return;
+          clear();
+          if(prior&&rows.find(r=>r.id===prior.id))view(rows.find(r=>r.id===prior.id));
+          else modal.close();
+        };
+        function invalid(message,key){
+          const error=$('#entryError');
+          error.hidden=false;error.textContent=message;
+          if(key){input(key).focus();input(key).scrollIntoView({block:'center'})}
+        }
+        form.onsubmit=e=>{
+          e.preventDefault();
+          const v=values();
+          for(const f of schema(k)){
+            if(returned.includes(f)&&v.stage!=='Return')continue;
+            const key=f[0];
+            v[key]=(v[key]||'').trim();
+            if(f[2]==='temp')v[key]=v[key].replace(/^−/,'-');
+            const message=issue(f,v[key]);
+            if(message)return invalid(message,key);
+          }
+          if(k==='move'&&+v.kalas>+v.qty)return invalid('Kalas cartons are part of the return. Enter no more than '+v.qty+'.','kalas');
+          if(k==='cold'){
+            if(v.temp&&!v.method)return invalid('Select what you measured.','method');
+            if(v.method&&!v.temp)return invalid('Enter the reading or leave the reading type blank.','temp');
+            if(!v.temp&&!v.equipment&&!v.notes)return invalid('Enter a reading, reefer condition or note.','temp');
+          }
+          if(prior&&JSON.stringify(rows.find(r=>r.id===prior.id))!==baseline)return invalid('This entry changed elsewhere. Review the latest entry before editing.');
+          try{
+            const record=checkRow({id:prior?prior.id:uid(),kind:k,...v});
+            write([record,...rows.filter(r=>r.id!==record.id)]);
+            clear();resetFilters();refresh();view(record,true);
+          }catch(err){invalid(err.message)}
+        };
+      }
+      function view(r,justSaved=false){
+        const line=(label,v)=>`<div><dt>${safe(label)}</dt><dd>${safe(v)}</dd></div>`;
+        const detail=schema(r.kind).filter(([key])=>r[key]&&!['date','time','status','subject','exercise'].includes(key)&&!(key==='place'&&r.kind==='cold')).map(([key,label])=>line(label,r[key])).join('');
+        let trace='';
+        if(r.kind==='move'){
+          const same=sorted().reverse().filter(t=>t.kind==='move'&&t.lot.toLowerCase()===r.lot.toLowerCase()&&t.account.toLowerCase()===r.account.toLowerCase());
+          trace=`<div class="logTrace"><b>Lot history · ${safe(r.lot)}</b>${same.map(t=>
+             `<button data-log="view" data-key="${t.id}" ${t.id===r.id?'aria-current="true"':''}>${t.stage} · ${t.qty} ctn${t.kalas?' · '+safe(t.kalas)+' Kalas':''}<small>${labelDate(t.date)} · ${t.time}</small></button>`).join('')}</div>`;
+        }
+        const action=(id,name,sym,css='secondary')=>`<button class="${css}" data-log="${id}" data-key="${r.id}">${icon(sym,16)}${name}</button>`;
+        show((justSaved?'Saved · ':'')+topics[r.kind][0],`<div class="logDetail">
+         <h2>${safe(title(r))}</h2><span class="logLine">${labelDate(r.date)} · ${r.time} PHT</span>${badge(r)}
+         <div class="buttons">${action('edit','Edit','pen')}
+         ${r.kind==='move'?action('advance','Add stage','plus','cta'):''}
+         ${r.kind==='cold'?action('recheck','New check','plus','cta'):''}
+         ${(r.next||due(r))?action('work','Add to Work','plan'):''}</div>
+         ${trace}<dl>${detail}</dl>
+         <div class="row logSection"><button class="logDanger" data-log="delete" data-key="${r.id}">Delete entry</button><button class="secondary" data-act="close">Done</button></div>
+         <p class="logError" id="detailError" hidden role="alert"></p></div>`);
+        const snapshot=JSON.stringify(r);
+        modal.querySelector('.logDetail').dataset.snapshot=snapshot;
+      }
+      function resetFilters(){search='';kind='';filter='';limit=20}
+      root.addEventListener('click',e=>{
+        const btn=e.target.closest('[data-log]');
+        if(!btn)return;
+        const {log,key}=btn.dataset;
+        if(log==='new')return edit(key);
+        if(log==='return')return edit('move',null,{stage:'Return'});
+        if(log==='more'){limit+=20;feed();return}
+        if(log==='clear'||log==='due'){
+          resetFilters();if(log==='due')filter='due';
+          refresh();$('#historyPanel').scrollIntoView({block:'start'});return;
+        }
+        const r=rows.find(t=>t.id===key);
+        if(!r){modal.close();toast('This entry is no longer available.');return}
+        if(log==='view')return view(r);
+        if($('.logDetail')?.dataset.snapshot!==JSON.stringify(r))return view(r);
+        if(log==='edit')return edit(r.kind,r);
+        if(log==='advance')return edit('move',null,{stage:stages[stages.indexOf(r.stage)+1]||'Return',lot:r.lot,account:r.account,product:r.product||''});
+        if(log==='recheck')return edit('cold',null,{place:r.place,lot:r.lot||'',point:r.point||'',method:r.method||'',target:r.target||''});
+        if(log==='work')return newWorkTask(r.next||('Review '+topics[r.kind][0].toLowerCase()+' entry'),r.due||today());
+        if(log==='delete'&&confirm('Delete this logbook entry? Other entries and Work tasks will stay.')){
+          try{write(rows.filter(t=>t.id!==key));modal.close();refresh();toast('Entry deleted')}
+          catch(err){$('#detailError').hidden=false;$('#detailError').textContent=err.message}
+        }
+      });
+      window.addEventListener('storage',e=>{
+        if(e.key!==STORE)return;
+        read();if(!host.hidden)refresh();
+      });
+      return {home,feed,validateRows,snapshot:()=>damaged?null:rows,
+        restore(list,replace=false){
+          if(list===undefined)return '';
+          if(!replace&&(!list.length||rows.length))return list.length?'Existing logbook kept':'';
+          write(list);
+          return 'Logbook restored';
+        }};
+    })();
+
     function dateField(kind,index,date) {
       return `<label class="date">${icon('date',16)}<span>${!date&&kind==="days"?"Set date":labelDate(date||today())}</span>${icon('down',15)}<input type="date" aria-label="${kind==='shifts'?'Shift':'Day off'} ${index+1} date" data-kind="${kind}" data-i="${index}" min="0001-01-01" max="9999-12-31" value="${date||(kind==="days"?"":today())}"></label>`;
     }
@@ -4552,6 +5085,36 @@ dialog textarea,dialog p+button{margin-top:18px}
     function taskBox(i,checked,type='task') {
       return `<input type="checkbox" data-check="${type}" data-i="${i}" ${checked?'checked':''}><span class="box">${icon('check',16)}</span>`;
     }
+    function trainingNotes(record) {
+      return `<section class="trainingNotes" aria-labelledby="nmisLabel">
+        <div class="row">
+          <label id="nmisLabel" class="field" for="nmisNote">${icon('pen',16)}NMIS training notes</label>
+          <button class="link" data-act="allNotes" aria-haspopup="dialog">All notes ${icon('next',15)}</button>
+        </div>
+        <textarea id="nmisNote" data-notes="nmis" rows="3" maxlength="3000" aria-describedby="nmisStatus" placeholder="What did I learn? What should I ask my trainer?">
+${safe(record.nmis)}</textarea>
+        <div class="row trainingMeta"><span id="nmisStatus" role="status"></span><span id="nmisLength"></span></div>
+      </section>`;
+    }
+    function updateNoteStatus(){
+      const area=$('#nmisNote'), status=$('#nmisStatus');
+      const message=saved?(area.value?'Saved on this device':'Saves as you type'):'Unsaved changes';
+      if(status.textContent!==message) status.textContent=message;
+      status.classList.toggle('unsaved',!saved);
+      $('#nmisLength').textContent=area.value.length+' / '+area.maxLength;
+    }
+    function allNotes(){
+      const entries=state.shifts.map(({nmis,date},i)=>nmis.trim()?`
+        <article class="trainingEntry">
+          <div class="row"><strong>Shift ${pad(i+1)}${date?' <small>· '+labelDate(date)+'</small>':''}</strong>
+            <button class="link" data-edit-note="${i}" aria-label="Edit Shift ${i+1} notes">${icon('pen',15)} Edit</button>
+          </div>
+          <p>${safe(nmis)}</p>
+        </article>`:'').join('');
+      openModal('NMIS training notes',entries||`<p>Your notes from all 10 shifts will appear here.</p>
+        <button class="cta" data-edit-note="${state.selected}">Write a note</button>`);
+      modal.scrollTop=0;
+    }
     function schedule() {
       return `<section class="card schedule pad"><div class="sectionTitle"><h3>${icon('clock',22)}Daily schedule</h3><span class="smallTag">8 AM – 5 PM</span></div>
         <ol class="timeline">${plan.agenda.map((event,i)=>`<li><time>${hours[i]}</time><i></i><span>${event}</span></li>`).join('')}</ol>
@@ -4576,7 +5139,7 @@ dialog textarea,dialog p+button{margin-top:18px}
           ${prior?`<details class="handoff"><summary>From Shift ${pad(s)} ${icon('down',16)}</summary><p>${safe(prior)}</p></details>`:''}
           <div class="tasks">${categories.map(([title,id,color],i)=>`<label class="task">
             <span class="badge ${color}">${icon(id,23)}</span><span class="taskText"><strong>${title}</strong><span>${item.tasks[i]}</span></span>${taskBox(i,record.tasks[i])}
-          </label>`).join('')}</div>
+          </label>${i===1?trainingNotes(record):''}`).join('')}</div>
           ${quote(item.cue,item.line)}
          </div>
         </section>
@@ -4623,7 +5186,9 @@ dialog textarea,dialog p+button{margin-top:18px}
       page=sections[index][0];
       $('#nav').innerHTML=sections.map(([hash,title,id])=>`<a href="#${hash}" ${hash===page?'aria-current="page"':''}>${icon(id,19)}${title}</a>`).join('');
       document.title=sections[index][1]+' · Shiftbook · Todo List';
-      main.innerHTML=[myPlan,dayOff,practice,readiness][index]();
+      main.innerHTML=[myPlan,dayOff,practice,readiness,logbook.home][index]();
+      if(page==="logs")logbook.feed();
+      if(page==='plan') updateNoteStatus();
       if(page==='day-off') tick();
       if(scroll){window.scrollTo(0,0);main.focus({preventScroll:true})}
     }
@@ -4669,13 +5234,13 @@ dialog textarea,dialog p+button{margin-top:18px}
     }
     function settings() {
       openModal('Settings & backups',`<p>Your dates, notes and checkmarks stay in this browser. They don’t sync across devices. Clearing site data or closing a private session can erase them.</p>
-        <p>Your Todo List backup also includes Shiftbook. These buttons save or restore only your planner. The file contains your notes in plain text. Keep it private.</p>
+        <p>Your Todo List and Shiftbook backups both include saved logbook entries. Drafts stay in this tab. These buttons save or restore only your planner. The file contains your notes in plain text. Keep it private.</p>
         <div class="options"><button data-act="backup" class="cta">${icon('save',18)}Download backup</button>
         <button data-act="restore" class="secondary">${icon('upload',18)}Restore from backup</button></div>
-        <details><summary>How to use Shiftbook ${icon('down',16)}</summary><p>Start with Shift 01 on your next workday. Pick the correct shift date. Mark each task you practiced. Three checks complete a shift. Evening notes are optional. Use Day off for a short review between workdays.</p><p>Keep names and IDs out of your notes. This is a personal training plan. Check real decisions with your authorized reviewer.</p></details>`);
+        <details><summary>How to use Shiftbook ${icon('down',16)}</summary><p>Start with Shift 01 on your next workday. Pick the correct shift date. Mark each task you practiced. Three checks complete a shift. Evening notes are optional. Open Logbook to follow a lot, track a permit or practice a supervisory skill. Use the same account and lot reference to link movements. Use Day off for a short review between workdays.</p><p>Keep names and IDs out of your notes. This is a personal training plan. Check real decisions with your authorized reviewer.</p></details>`);
     }
     function backup() {
-      const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));
+      const url=URL.createObjectURL(new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'}));
       const link=document.createElement('a');
       link.href=url; link.download='Shiftbook-'+today()+'.json';
       document.body.append(link);
@@ -4683,17 +5248,19 @@ dialog textarea,dialog p+button{margin-top:18px}
       link.remove();
       setTimeout(()=>URL.revokeObjectURL(url),30000);
     }
-    let pending=null;
+    let pending=null,pendingLogs;
     $('#restore').addEventListener('change',async event=>{
       const file=event.target.files[0];
       if(!file) return;
       event.target.value='';
       try {
-        if(file.size>1500000) throw Error();
+        if(file.size>30000000) throw Error();
         const content=JSON.parse(await file.text());
-        pending=validate(content.app==="todo-calendar"?content.shiftbook:content);
+        const candidate=content.app==="todo-calendar"?content.shiftbook:content;
+        pending=validate(candidate);
+        pendingLogs=candidate.logbook===undefined?undefined:logbook.validateRows(candidate.logbook);
         const n=pending.shifts.filter(d=>taskCount(d)===3).length;
-        openModal('Restore this backup?',`<p>This file has ${n} completed shifts. Restoring it replaces all the dates, notes and progress in this browser.</p><div class="buttons"><button class="secondary" data-act="settings">Cancel</button><button class="cta" data-act="confirmRestore">Restore backup</button></div>`);
+        openModal('Restore this backup?',`<p>This file has ${n} completed shifts. Restoring replaces your Shiftbook dates, notes and progress. ${pendingLogs===undefined?"This older backup leaves the logbook unchanged.":"It replaces your logbook with "+pendingLogs.length+" saved entries."}</p><div class="buttons"><button class="secondary" data-act="settings">Cancel</button><button class="cta" data-act="confirmRestore">Restore backup</button></div>`);
       } catch {
         pending=null;
         openModal('Unable to restore',`<p>Choose a valid Shiftbook JSON backup. Your current entries are unchanged.</p><button class="secondary" data-act="settings">Back to settings</button>`);
@@ -4714,7 +5281,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     }
     window.addEventListener('beforeprint',()=>{
       if(host.hidden)return;
-      root.querySelectorAll('.field textarea').forEach(area=>{
+      root.querySelectorAll('.field textarea, #nmisNote').forEach(area=>{
         const out=document.createElement('div');
         out.className='printNote';
         out.textContent=area.value||'______________________________';
@@ -4727,6 +5294,13 @@ dialog textarea,dialog p+button{margin-top:18px}
       if(link){event.preventDefault();navigate(link.hash.slice(1));return}
       const button=event.target.closest('button');
       if(!button) return;
+      if(button.dataset.editNote!==undefined) {
+        modal.close();
+        chooseShift(Number(button.dataset.editNote));
+        $('#nmisNote').focus({preventScroll:true});
+        $('#nmisNote').scrollIntoView({block:'center'});
+        return;
+      }
       if(button.dataset.shift!==undefined) return chooseShift(Number(button.dataset.shift));
       if(button.dataset.min){
         const minutes=Number(button.dataset.min);
@@ -4737,6 +5311,7 @@ dialog textarea,dialog p+button{margin-top:18px}
         return;
       }
       switch(button.dataset.act) {
+        case 'allNotes':allNotes();break;
         case 'ready':navigate('readiness');break;
         case 'leave':leavePlanner(false);break;
         case 'newWork':newWorkTask();break;
@@ -4748,7 +5323,10 @@ dialog textarea,dialog p+button{margin-top:18px}
         case 'restore':$('#restore').click();break;
         case 'confirmRestore':
           if(pending){
-            state=pending; pending=null; locked=false;
+            try{logbook.restore(pendingLogs,true)}catch(e){
+              openModal('Unable to restore','<p>The logbook could not be saved. Existing entries have been kept.</p>');break;
+            }
+            state=pending; pending=null; pendingLogs=undefined; locked=false;
             save(); modal.close(); render(); toast(saved?'Backup restored':'Backup opened for this session only');
           }
           break;
@@ -4771,7 +5349,10 @@ dialog textarea,dialog p+button{margin-top:18px}
     }
     main.addEventListener('input',event=>{
       const el=event.target, i=Number(el.dataset.i);
-      if(el.dataset.notes==='shift'){
+      if(el.dataset.notes==='nmis'){
+        state.shifts[state.selected].nmis=el.value;
+        recordDate('shifts',state.selected);
+      } else if(el.dataset.notes==='shift'){
         state.shifts[state.selected].notes[i]=el.value;
         recordDate('shifts',state.selected);
       } else if(el.dataset.notes==='day'){
@@ -4819,7 +5400,7 @@ dialog textarea,dialog p+button{margin-top:18px}
       closeDialog(){if(modal.open)modal.close()},
       dialogOpen(){return modal.open},
       summary:updateSummary,
-      backup(){return locked||!hasEntries(state)?null:state},
+      backup(){return locked||(!hasEntries(state)&&!logbook.snapshot()?.length)?null:snapshot()},
       restore:importPlanner
     };
   })(shiftHost, $("shiftPreview"), $("shiftProgress"));
