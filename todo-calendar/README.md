@@ -63,11 +63,27 @@ For overnight shifts, select the day the shift starts and enter check-in first. 
 check-in are marked **Next day** and carry over in both Todo List and the calendar export. For example, a Friday
 shift with a 5:00 PM check-in and a 2:00 AM check-out sends the check-out reminder on Saturday morning.
 
-Todo List shows a reminder while it is open on screen. For timed phone alerts with Todo List closed, use
-**Export calendar alerts** to save the repeating events. Import the `.ics` into the calendar you use on your
+### Work alarms
+
+Turn on **Work alarm** in the weekly schedule and tap **Test alarm** with your media volume up.
+The Morning Bells melody repeats until you tap **Stop alarm**. The alarm shows the scheduled time and the
+punch to record in Employee Time Record. You still need to open that app and record the punch yourself.
+The sound switch is saved on this device, independently of the daily Critical reminder. With sound off,
+you only get a brief on-screen message.
+
+Keep Todo List open on screen. After reopening it, tap to activate sound if prompted. **Allow notifications**
+adds a system notification on supported devices. A browser can pause the timer when you switch apps or
+lock the screen. If it resumes within ten minutes, Todo List checks for the latest missed alarm.
+
+**For alarms with your phone locked or Todo List closed**, expand **Set up alarms in Android Clock**.
+Download [Morning Bells](morning-bells.wav) and use the listed times and repeat days to create alarms in
+[Clock](https://support.google.com/clock/answer/2840926). Select the downloaded file as the alarm sound.
+The list includes next-day times for overnight shifts. Changes in Todo List don't update Clock automatically.
+
+For calendar notifications, use **Export calendar alerts** to save the repeating events. Import the `.ics` into the calendar you use on your
 phone. [Google Calendar imports on a computer](https://support.google.com/calendar/answer/37118). Check that the
 imported events use your work hours and have a notification at the event time in your calendar. If your hours
-change, replace the old calendar events with a new export. Use the separate attendance app to record each punch.
+change, replace the old calendar events with a new export.
 
 Tasks are stored in the browser's `localStorage`, so they stay on the device you use.
 No build step: it's plain HTML, CSS and JavaScript in `index.html`.

@@ -414,6 +414,21 @@
   .work-time{display:flex;align-items:center;gap:4px}
   .work-time .icon-btn{width:38px;height:42px;font-size:1.35rem}
   #workSave:disabled,#workExport:disabled{opacity:.5;cursor:default}
+  .work-sound{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .clock-guide{font-size:.86rem;margin:0 0 16px}
+  .clock-guide summary{color:var(--accent);font-weight:650;cursor:pointer;padding:10px 0}
+  .clock-guide a{color:var(--accent);font-weight:650}
+  .clock-guide .setting{padding:8px 0}
+  .clock-guide .setting b{white-space:nowrap}
+  #workUnlock{width:100%;margin:4px 0 10px;min-height:44px;height:auto}
+  #workAlarm{width:min(360px,calc(100% - 32px));border:0;border-radius:24px;padding:26px 22px;
+             color:var(--text);background:var(--card);text-align:center;box-shadow:0 20px 65px #0003}
+  #workAlarm::backdrop{background:rgba(10,12,20,.65)}
+  #workAlarm .sec{color:var(--accent);margin:0 0 8px}
+  #workAlarm h2{margin:0;font-size:1.35rem}
+  #workAlarmTime{font-size:2.25rem;font-weight:750;font-variant-numeric:tabular-nums}
+  #workAlarm p{margin:8px 0 18px}
+  #workAlarm button{width:100%;margin-top:6px}
 
   .toast{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));margin:0 auto;width:fit-content;max-width:520px;
          transform:translateY(-16px);opacity:0;pointer-events:none;
@@ -447,6 +462,7 @@
       <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
     </button>
   </header>
+  <button type="button" id="workUnlock" class="btn soft" hidden>Tap to activate work alarm sound</button>
 
   <div class="progress" id="progress">
     <div class="bar"><i id="bar"></i></div>
@@ -790,7 +806,24 @@
     <div class="grab" aria-hidden="true"><span></span></div>
     <h2 class="sheet-title" id="workTitle">Weekly work schedule</h2>
   </div>
-  <p class="menu-note" id="workHelp">Choose the day your shift starts. For an overnight shift, enter check-in first. Times earlier than check-in are scheduled the next day. Leave a time blank to skip it.</p>
+  <div class="setting">
+    <label for="workSound"><b>Work alarm</b><span class="sub">Morning Bells · Employee Time Record</span></label>
+    <input type="checkbox" class="switch" id="workSound" aria-label="Work alarm">
+  </div>
+  <div class="work-sound">
+    <button type="button" class="btn soft" id="workTest">Test alarm</button>
+    <button type="button" class="link-btn" id="workNotify" hidden>Allow notifications</button>
+  </div>
+  <p class="status" id="workSoundStatus" role="status"></p>
+  <p class="menu-note">Keep Todo List on screen with media volume up. For alarms when locked or closed, use Clock.</p>
+  <details class="clock-guide">
+    <summary>Set up alarms in Android Clock</summary>
+    <a href="morning-bells.wav" download="Morning Bells.wav">Download Morning Bells</a>
+    <p>In Clock, tap Alarm → +. Set each time and its repeat days below. Tap the alarm sound, choose Add new and select Morning Bells.</p>
+    <div id="workClockList"></div>
+    <p class="menu-note">These are your saved times. Update Clock separately when your schedule changes.</p>
+  </details>
+  <p class="menu-note" id="workHelp">Choose the day your shift starts. Enter check-in first. Earlier times fall on the next day. Leave a time blank to skip it.</p>
   <form id="workForm" aria-describedby="workHelp">
     <label class="sec" for="workDay">Shift day</label>
     <select class="field" id="workDay"></select>
@@ -815,6 +848,14 @@
   <button type="button" class="btn delete" id="selDelete" disabled>Delete</button>
 </div>
 
+<dialog id="workAlarm" aria-labelledby="workAlarmTitle" aria-describedby="workAlarmTime workAlarmMessage">
+  <div class="sec">Employee Time Record</div>
+  <h2 id="workAlarmTitle"></h2>
+  <div id="workAlarmTime"></div>
+  <p id="workAlarmMessage"></p>
+  <button class="btn soft" id="workPlay" type="button" hidden>Play alarm sound</button>
+  <button class="btn primary" id="workStop" type="button" autofocus>Stop alarm</button>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastBtn"></button></div>
 
 <script>
@@ -2058,7 +2099,7 @@
     else if (selecting) exitSelect(true);
   });
   document.addEventListener("keydown", function(e){
-    if (e.key !== "Escape") return;
+    if (e.key !== "Escape" || $("workAlarm").open) return;
     if (!$("viewer").hidden) closeViewer();
     else if (openEl) closeSheet();
     else if (D.open){ if (D.current) closeEntry(); else closeDiary(); }
@@ -2421,9 +2462,145 @@
     catch(e){ return normalizeWorkSchedule(null); }
   }
   var workSchedule = readWorkSchedule();
-  var workBase, workDraft, workTimer, lastWorkNotice;
+  var workBase, workDraft, workTimer, lastWorkNotice, workCheckedAt;
   var workDay = $("workDay");
   var workInputs = {};
+
+  // Work alarms are independent of the daily Critical reminder. Audio must be
+  // unlocked by a gesture in each new browser session, even for a saved schedule.
+  var SOUND_KEY = WORK_KEY + "-sound", NOTICE_KEY = WORK_KEY + "-last";
+  var workSound = false, workAudio, workTone, workChime, workAlarmTag, workAudioError = "";
+  var alarmDialog = $("workAlarm");
+  try { workSound = localStorage.getItem(SOUND_KEY) === "on"; } catch(e){}
+  function soundReady(){ return workAudio && workAudio.state === "running"; }
+  function renderWorkSound(){
+    $("workSound").checked = workSound;
+    $("workUnlock").hidden = !workSound || soundReady() || !nextWorkReminder(new Date());
+    $("workNotify").hidden = !workSound || !canNotify || Notification.permission !== "default";
+    $("workPlay").hidden = !!(workTone && soundReady());
+    var status = $("workSoundStatus");
+    var msg = "Sound off. Saved times show a message while you’re in Todo List.";
+    if (workSound){
+      msg = soundReady() ? "Alarm sound on." : "Tap Test alarm to activate sound.";
+      if (permitted()) msg += " Notifications allowed.";
+      else if (!canNotify) msg += " This browser can’t send notifications.";
+      else if (Notification.permission === "denied") msg += " Notifications blocked. Allow them in your app or site settings.";
+      else msg += " Allow notifications for a phone alert too.";
+    }
+    status.textContent = workAudioError || msg;
+    status.classList.toggle("warn", !!workAudioError || (workSound && !soundReady()));
+  }
+  function activateWorkSound(){
+    if (soundReady()) return;
+    try {
+      if (!workAudio || workAudio.state === "closed"){
+        var Audio = window.AudioContext || window.webkitAudioContext;
+        workAudio = new Audio();
+        workAudio.onstatechange = renderWorkSound;
+        workChime = fetch("morning-bells.wav")
+          .then(function(response){ return response.arrayBuffer(); })
+          .then(function(bytes){ return workAudio.decodeAudioData(bytes); })
+          .catch(fallbackChime);
+      }
+      workAudio.resume().then(renderWorkSound, renderWorkSound);
+    } catch(e){ workAudioError = "Can’t play audio in this browser. Set an alarm in Clock."; }
+    renderWorkSound();
+  }
+  function stopWorkTone(){
+    if (!workTone) return;
+    if (workTone.buffer) workTone.stop();
+    workTone.disconnect();
+    workTone = null;
+  }
+  // Keep a short built-in chime for offline upgrades or a failed audio download.
+  function fallbackChime(){
+    var rate = workAudio.sampleRate;
+    var buffer = workAudio.createBuffer(1, Math.round(rate * 1.8), rate);
+    var samples = buffer.getChannelData(0);
+    [659, 880, 1047].forEach(function(hz, n){
+      var offset = Math.round(n * 0.27 * rate);
+      for (var i = 0; i < rate * 0.55; i++){
+        var t = i / rate, phase = 2 * Math.PI * hz * t;
+        var gain = 0.4 * Math.min(1, t * 100, (0.55 - t) * 15) * Math.exp(-4 * t);
+        samples[offset + i] += gain * (Math.sin(phase) + 0.22 * Math.sin(phase * 2));
+      }
+    });
+    return buffer;
+  }
+  function playWorkTone(){
+    stopWorkTone();
+    activateWorkSound();
+    if (!workAudio) return;
+    var tone = workAudio.createBufferSource();
+    workTone = tone;
+    workChime.then(function(buffer){
+      if (workTone !== tone) return; // stopped while decoding
+      tone.buffer = buffer;
+      tone.loop = true;
+      tone.connect(workAudio.destination);
+      tone.start();
+      renderWorkSound();
+    });
+  }
+  function closeWorkNotification(tag){
+    if (!tag || !permitted()) return;
+    navigator.serviceWorker.ready.then(function(reg){ return reg.getNotifications({ tag: tag }); })
+      .then(function(list){ list.forEach(function(n){ n.close(); }); }).catch(noop);
+  }
+  function stopWorkAlarm(){
+    stopWorkTone();
+    closeWorkNotification(workAlarmTag);
+    workAlarmTag = null;
+    if (alarmDialog.open) alarmDialog.close();
+  }
+  function ringWorkAlarm(label, time, stamp){
+    stopWorkAlarm();
+    var tag = "work-" + stamp;
+    workAlarmTag = tag;
+    var message = stamp === "test" ? "This is a sound test. Check your media volume."
+      : "Open Employee Time Record " + (label === "Check-in" ? "and log in." : "to record this punch.");
+    $("workAlarmTitle").textContent = label;
+    $("workAlarmTime").textContent = fmtTime(time);
+    $("workAlarmMessage").textContent = message;
+    alarmDialog.showModal();
+    playWorkTone();
+    if (!permitted()) return;
+    navigator.serviceWorker.ready.then(function(reg){
+      if (workAlarmTag !== tag) return;
+      return reg.showNotification(label + " · " + fmtTime(time), {
+        body: message, icon: "icon-192.png", badge: "badge-96.png", tag: tag,
+        silent: !document.hidden && !!soundReady(), requireInteraction: true
+      }).then(function(){ if (workAlarmTag !== tag) closeWorkNotification(tag); });
+    }).catch(function(){
+      workAudioError = "Couldn’t show a phone notification. Check your app or site settings.";
+      renderWorkSound();
+    });
+  }
+  $("workStop").onclick = stopWorkAlarm;
+  alarmDialog.oncancel = function(e){ e.preventDefault(); stopWorkAlarm(); };
+  $("workPlay").onclick = playWorkTone;
+  $("workUnlock").onclick = activateWorkSound;
+  $("workTest").onclick = function(){
+    var now = new Date();
+    ringWorkAlarm("Test alarm", pad(now.getHours()) + ":" + pad(now.getMinutes()), "test");
+  };
+  $("workSound").onchange = function(){
+    workSound = this.checked;
+    workAudioError = "";
+    try { localStorage.setItem(SOUND_KEY, workSound ? "on" : "off"); }
+    catch(e){ workAudioError = "Couldn’t save this setting. It only applies until you close Todo List."; }
+    if (workSound) activateWorkSound();
+    else stopWorkAlarm();
+    renderWorkSound();
+    checkWorkReminders(true);
+  };
+  $("workNotify").onclick = function(){
+    Notification.requestPermission().then(renderWorkSound, renderWorkSound);
+  };
+  document.addEventListener("click", function(){
+    if (workSound && !soundReady() && !alarmDialog.open) activateWorkSound();
+  });
+  window.addEventListener("pagehide", stopWorkAlarm);
 
   [1, 2, 3, 4, 5, 6, 0].forEach(function(day){ workDay.add(new Option(WORK_DAYS[day], day)); });
   WORK_CLOCKS.forEach(function(clock){
@@ -2497,12 +2674,16 @@
     workDay.value = new Date().getDay();
     renderWorkDay();
     updateWorkForm();
+    renderWorkSound();
+    renderWorkClockList();
   }
   function saveWorkSchedule(schedule){
     try { localStorage.setItem(WORK_KEY, JSON.stringify(schedule)); }
     catch(e){ return false; }
     workSchedule = schedule;
-    checkWorkReminders();
+    renderWorkClockList();
+    checkWorkReminders(true);
+    renderWorkSound();
     return true;
   }
   $("workScheduleBtn").onclick = function(){ openSheet(workSheet); workDay.focus(); };
@@ -2561,28 +2742,53 @@
   function renderNextWorkReminder(){
     var next = nextWorkReminder(new Date());
     $("workNext").textContent = next
-      ? next.label + " · " + chipDate(keyOf(next.at)) + " · " + fmtTime(next.time)
+      ? next.label + " · " + chipDate(keyOf(next.at)) + " · " + fmtTime(next.time) + (workSound ? " · Alarm on" : " · Sound off")
       : "Set your clock-in and break reminders";
   }
-  function checkWorkReminders(){
+  // Catch the most recent punch after a delayed timer or a short suspension.
+  // Include yesterday so a 23:59 alarm can still ring just after midnight.
+  function dueWorkAlarm(now, since){
+    var latest = null;
+    for (var offset = -1; offset <= 0; offset++){
+      var date = workDayFrom(now, offset);
+      workRemindersOn(workSchedule, date.getDay()).forEach(function(reminder){
+        var at = workTimeOn(date, reminder.time);
+        if (at < since || at > now || (latest && at < latest.at)) return;
+        if (!latest || at > latest.at) latest = { at: at, time: reminder.time, labels: [] };
+        latest.labels.push(reminder.clock.label);
+      });
+    }
+    return latest;
+  }
+  function checkWorkReminders(scheduleChanged){
     clearTimeout(workTimer);
-    if (document.hidden) return;
+    if (document.hidden && !workSound) return;
     var now = new Date();
-    var time = pad(now.getHours()) + ":" + pad(now.getMinutes());
-    var stamp = keyOf(now) + "T" + time;
-    var due = workRemindersOn(workSchedule, now.getDay()).filter(function(reminder){ return reminder.time === time; });
-    if (due.length && stamp !== lastWorkNotice){
+    var minute = new Date(now).setSeconds(0, 0);
+    var since = workSound && !scheduleChanged ? Math.max(workCheckedAt || 0, now - 10 * 60000) : minute;
+    var due = dueWorkAlarm(now, Math.min(minute, since));
+    workCheckedAt = now.getTime();
+    if (due){
+      var stamp = keyOf(due.at) + "T" + due.time;
+      var label = due.labels.join(" / ");
+      if (workSound){
+        var alreadyRang = false;
+        try {
+          alreadyRang = localStorage.getItem(NOTICE_KEY) === stamp;
+          if (!alreadyRang) localStorage.setItem(NOTICE_KEY, stamp);
+        } catch(e){}
+        if (!alreadyRang && lastWorkNotice !== stamp) ringWorkAlarm(label, due.time, stamp);
+      } else if (lastWorkNotice !== stamp){
+        toast(label + " · Open Employee Time Record");
+      }
       lastWorkNotice = stamp;
-      toast(due.map(function(reminder){ return reminder.clock.label; }).join(" / ") + " · Open your attendance app");
     }
     if (openEl === alertSheet) renderNextWorkReminder();
     var next = nextWorkReminder(now);
     if (next) workTimer = setTimeout(checkWorkReminders, Math.min(next.at - now, 60000));
   }
 
-  function workCalendar(schedule, now){
-    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//CDDigital//Todo List Work Reminders//EN", "CALSCALE:GREGORIAN"];
-    var stamp = now.toISOString().replace(/[-:]|\.\d{3}/g, "");
+  function workGroups(schedule){
     var groups = new Map();
     schedule.forEach(function(_, day){
       workRemindersOn(schedule, day).forEach(function(reminder){
@@ -2591,7 +2797,33 @@
         groups.get(key).days.push(day);
       });
     });
-    groups.forEach(function(group, key){
+    return groups;
+  }
+  function renderWorkClockList(){
+    var list = $("workClockList");
+    list.textContent = "";
+    var groups = workGroups(workSchedule);
+    if (!groups.size) list.textContent = "Save a schedule below to see your alarm times here.";
+    groups.forEach(function(group){
+      var row = document.createElement("div");
+      row.className = "setting";
+      var label = document.createElement("span");
+      label.textContent = group.clock.label;
+      var repeats = document.createElement("span");
+      repeats.className = "sub";
+      repeats.textContent = group.days.length === 7 ? "Every day"
+        : group.days.map(function(day){ return WORK_DAYS[day].slice(0, 3); }).join(", ");
+      label.appendChild(repeats);
+      var time = document.createElement("b");
+      time.textContent = fmtTime(group.time);
+      row.append(label, time);
+      list.appendChild(row);
+    });
+  }
+  function workCalendar(schedule, now){
+    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//CDDigital//Todo List Work Reminders//EN", "CALSCALE:GREGORIAN"];
+    var stamp = now.toISOString().replace(/[-:]|\.\d{3}/g, "");
+    workGroups(schedule).forEach(function(group, key){
       var start;
       for (var offset = 0; offset <= 7; offset++){
         var date = workDayFrom(now, offset);
@@ -2603,7 +2835,7 @@
       lines.push("BEGIN:VEVENT", "UID:work-" + key + "@todo-calendar.cddigital",
         "DTSTAMP:" + stamp, "DTSTART:" + keyOf(start).replace(/-/g, "") + "T" + localTime + "00",
         "DURATION:PT5M", "RRULE:FREQ=WEEKLY;BYDAY=" + group.days.map(function(day){ return WORK_DAY_CODES[day]; }).join(","),
-        "SUMMARY:Work " + group.clock.label, "DESCRIPTION:Open your attendance app.", "TRANSP:TRANSPARENT",
+        "SUMMARY:Work " + group.clock.label, "DESCRIPTION:Open Employee Time Record.", "TRANSP:TRANSPARENT",
         "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0S", "DESCRIPTION:Work " + group.clock.label,
         "END:VALARM", "END:VEVENT");
     });
@@ -3245,6 +3477,7 @@
   document.addEventListener("visibilitychange", function(){
     checkWorkReminders();
     if (document.hidden) return;
+    renderWorkSound();
     var t = todayKey();
     if (t !== shownToday){ if (selected === shownToday) selected = t; shownToday = t; }
     render();
@@ -3252,7 +3485,18 @@
   });
   window.addEventListener("storage", function(e){
     if (e.key === KEY){ tasks = load(); render(); }
-    if (e.key === WORK_KEY){ workSchedule = readWorkSchedule(); checkWorkReminders(); }
+    if (e.key === WORK_KEY){
+      workSchedule = readWorkSchedule();
+      checkWorkReminders(true);
+      renderWorkSound();
+      renderWorkClockList();
+    }
+    if (e.key === SOUND_KEY){
+      workSound = e.newValue === "on";
+      if (!workSound) stopWorkAlarm();
+      checkWorkReminders(true);
+      renderWorkSound();
+    }
   });
 
   paintComposer();
@@ -3260,6 +3504,7 @@
   syncAlerts();
   cleanupPhotos();
   checkWorkReminders();
+  renderWorkSound();
 
   if ("serviceWorker" in navigator){
     var hadController = !!navigator.serviceWorker.controller, reloaded = false;

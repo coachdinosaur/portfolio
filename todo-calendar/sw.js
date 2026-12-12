@@ -1,9 +1,9 @@
 // Offline support: always try the network first so updates show right away,
 // fall back to the cached copy when offline.
 // Also shows the daily "critical tasks" notification.
-const CACHE = "todo-calendar-v26";
+const CACHE = "todo-calendar-v27";
 const DATA = "todo-data"; // written by the page: alert settings + open Critical tasks
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./badge-96.png"];
+const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./badge-96.png", "./morning-bells.wav"];
 const DATA_URL = new URL("__alerts.json", self.location.href).href;
 const LAST_URL = new URL("__alerts-last.json", self.location.href).href;
 
@@ -23,6 +23,11 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   if (new URL(e.request.url).origin !== self.location.origin) return;
+  // Start the alarm immediately on a slow connection or when offline.
+  if (e.request.url === new URL("morning-bells.wav", self.location.href).href){
+    e.respondWith(caches.open(CACHE).then((c) => c.match(e.request)).then((r) => r || fetch(e.request)));
+    return;
+  }
   e.respondWith(
     fetch(e.request)
       .then((res) => {
