@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Todo List</title>
-<meta name="description" content="A simple todo list with urgency levels, critical alerts and a pull-up calendar.">
-<meta name="theme-color" content="#f5f6fa">
+<meta name="description" content="Plan your week with Todo List and Shiftbook by Ballecer Digital.">
+<meta name="theme-color" content="#0b2535">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png?v=16">
+<link rel="apple-touch-icon" href="icon-192.png?v=16">
 <script>
 // Theme: Auto / Light / Dark + accent colour. Runs before the page paints so there's no flash.
 (function(){
   var ACCENTS = {
+    emerald:{ name: "Emerald",  light: "#0b7048", dark: "#5cdaa2" },
     indigo: { name: "Indigo",   light: "#4f46e5", dark: "#818cf8" },
     violet: { name: "Violet",   light: "#7c3aed", dark: "#a78bfa" },
     teal:   { name: "Teal",     light: "#0f766e", dark: "#2dd4bf" },
@@ -25,7 +26,7 @@
   function read(){
     var t = {};
     try { t = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){}
-    return { mode: t.mode === "light" || t.mode === "dark" ? t.mode : "system", accent: ACCENTS[t.accent] ? t.accent : "indigo" };
+    return { mode: t.mode === "light" || t.mode === "dark" ? t.mode : "system", accent: ACCENTS[t.accent] ? t.accent : "emerald" };
   }
   function mix(hex, base, share){
     var a = parseInt(hex.slice(1), 16), b = parseInt(base.slice(1), 16);
@@ -39,10 +40,10 @@
     var root = document.documentElement;
     root.setAttribute("data-theme", dark ? "dark" : "light");
     root.style.setProperty("--accent", c);
-    root.style.setProperty("--accent-soft", mix(c, dark ? "#181b24" : "#ffffff", dark ? 0.22 : 0.1));
+    root.style.setProperty("--accent-soft", mix(c, dark ? "#162331" : "#ffffff", dark ? 0.22 : 0.1));
     root.style.setProperty("--on-accent", dark ? "#0f1117" : "#ffffff");
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#0f1117" : "#f5f6fa");   // top bar blends with the app
+    if (meta) meta.setAttribute("content", "#0b2535");   // top bar blends with the app
     t.dark = dark;
     return t;
   }
@@ -60,13 +61,13 @@
 </script>
 <style>
   :root{
-    --bg:#f5f6fa; --card:#ffffff; --text:#1c1f2a; --muted:#6b7280; --line:#e8eaf1;
-    --accent:#4f46e5; --accent-soft:#eef0ff; --on-accent:#ffffff;
-    --p1:#dc2626; --p2:#ea580c; --p3:var(--accent); --p4:#6b7280; --p1-soft:#fdecec;
+    --bg:#f5f8f7; --card:#fff; --text:#102136; --muted:#5c6e79; --line:#dfe7e5;
+    --accent:#0b7048; --accent-soft:#e1f2e9; --on-accent:#ffffff;
+    --p1:#c82f3c; --p2:#b45212; --p3:var(--accent); --p4:#586977; --p1-soft:#fdecec;
   }
   :root[data-theme="dark"]{
     color-scheme:dark;
-    --bg:#0f1117; --card:#181b24; --text:#e8eaf0; --muted:#9aa1b2; --line:#272c38;
+    --bg:#0d1621; --card:#162331; --text:#eef6f6; --muted:#adbfcb; --line:#2b3c4d;
     --accent:#818cf8; --accent-soft:#232846; --on-accent:#0f1117;
     --p1:#f87171; --p2:#fb923c; --p3:var(--accent); --p4:#9ca3af; --p1-soft:#3a1f24;
   }
@@ -78,12 +79,12 @@
   body.lock{overflow:hidden}
   button,input,select,textarea{font:inherit;color:inherit}
   button{cursor:pointer}
-  .wrap{max-width:560px;margin:0 auto;padding:14px 14px calc(150px + env(safe-area-inset-bottom))}
+  .wrap{margin:0 auto}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px}
   .p1{--pc:var(--p1)} .p2{--pc:var(--p2)} .p3{--pc:var(--p3)} .p4{--pc:var(--p4)}
 
   /* Header */
-  .top{display:flex;align-items:center;gap:8px;margin:2px 0 10px}
+  .top{display:flex;align-items:center;gap:8px}
   .head-left{flex:1;min-width:0;padding:2px}
   .date-btn{max-width:100%;text-align:left;background:none;border:none;padding:2px 0;display:flex}
   .date-sub-row{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
@@ -182,7 +183,6 @@
   @keyframes flash{0%{background:var(--accent-soft)}100%{background:transparent}}
   .hint{color:var(--muted);font-size:.78rem;text-align:center;margin:10px 0 0}
   .empty-state{text-align:center;padding:42px 20px 30px;color:var(--muted)}
-  .empty-state .big{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
   .empty-state b{display:block;color:var(--text);font-size:1.05rem;margin-bottom:4px}
   .empty-state span{font-size:.9rem}
 
@@ -283,7 +283,8 @@
   .remind-btn{display:flex;align-items:center;gap:8px;width:100%;margin-top:14px;padding:12px 14px;border-radius:12px;border:none;background:var(--p1-soft);color:var(--p1);font-weight:650;text-align:left}
 
   /* Menu sheet */
-  .swatches{display:flex;flex-wrap:wrap;gap:12px;margin:2px 0 4px}
+  .swatches{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0}
+  @media(max-width:409px){.swatches .swatch{width:calc((100% - 60px)/7);height:auto;aspect-ratio:1}}
   .swatch{width:42px;height:42px;border-radius:50%;border:none;padding:0;background:var(--sw);display:grid;place-items:center;
           color:var(--on-accent);box-shadow:0 0 0 2px var(--card),0 0 0 4px transparent;transition:box-shadow .15s}
   .swatch svg{opacity:0}
@@ -441,14 +442,98 @@
   .toast.show{transform:none;opacity:1;pointer-events:auto}
   .toast button{background:none;border:none;color:#a5b4fc;font-weight:700;padding:0;white-space:nowrap}
   .toast button:empty{display:none}
+  .composer-input{padding-right:3px;gap:8px}
+  .micBtn,#voicePanel button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;font-weight:650;padding:0;cursor:pointer;touch-action:manipulation}
+  .micBtn{height:42px;width:42px;flex:none;border-radius:11px;color:var(--accent);background:var(--accent-soft)}
+  .micBtn svg{display:block}
+  .micBtn:active{transform:scale(.95)}
+  .voiceField{position:relative}
+  .voiceField textarea{display:block;padding-right:54px}
+  .voiceField .micBtn{position:absolute;right:6px;top:6px;width:40px;height:40px}
+  .sub-add .micBtn{height:46px}
+  #voicePanel{
+    --vt-quiet:color-mix(in srgb,var(--text) 67%,var(--card));
+    width:min(490px,calc(100vw - 24px));max-width:none;max-height:94vh;max-height:94dvh;
+    padding:22px;border:1px solid var(--line);border-radius:24px;box-shadow:0 14px 64px #0a183438;
+    color:var(--text);background:var(--card);margin:auto;overscroll-behavior:contain;overflow:auto
+  }
+  #voicePanel::backdrop{background:#0b112465;backdrop-filter:blur(3px)}
+  body:has(#voicePanel[open]){overflow:hidden}
+  #voicePanel button{min-height:42px;border-radius:12px}
+  #voicePanel button:disabled{opacity:.5;cursor:default}
+  #voicePanel button:focus-visible,.micBtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .vtHead,.vtLine,.vtTools,.vtActions,.vtLang,.vtWave{display:flex;align-items:center}
+  .vtHead{gap:12px}
+  .vtHead h2{font-size:1.35rem;font-weight:760;line-height:1.2;margin:0;letter-spacing:-.035em}
+  #voiceTarget{color:var(--muted);color:var(--vt-quiet);font-size:.82rem;margin-top:3px;overflow-wrap:anywhere}
+  .vtMark{color:var(--accent);background:var(--accent-soft);display:grid;place-items:center;width:47px;height:47px;flex:none;border-radius:15px}
+  #voicePanel #voiceClose{color:var(--text);background:var(--bg);margin-left:auto;min-width:42px;align-self:flex-start;border-radius:50%}
+  .vtLang{margin:20px 0 14px;gap:3px;background:var(--bg);border-radius:13px;padding:4px}
+  #voicePanel .vtLang button{background:transparent;flex:1;font-size:14px;color:var(--muted);color:var(--vt-quiet);border-radius:10px}
+  #voicePanel .vtLang [aria-pressed=true]{color:var(--accent);background:var(--card);box-shadow:0 1px 6px #191d351c;opacity:1}
+  .vtPage{background:var(--bg);padding:0 16px;border:1px solid var(--line);border-radius:16px}
+  .vtPage:focus-within{border-color:var(--accent)}
+  .vtLine{padding:14px 0 10px;gap:8px;font-size:.81rem;font-weight:650;color:var(--accent)}
+  #voiceCount{margin-left:auto;font-weight:500;color:var(--muted);color:var(--vt-quiet);font-variant-numeric:tabular-nums}
+  .vtWave{height:20px;gap:2px;justify-content:center}
+  .vtWave i{display:block;width:3px;height:5px;background:currentColor;border-radius:5px}
+  .vtWave i:nth-child(2),.vtWave i:nth-child(4){height:11px}
+  .vtWave i:nth-child(3){height:18px}
+  #voicePanel[data-state=listening] .vtLine{color:var(--p1)}
+  @keyframes vtPulse{0%,100%{transform:scaleY(.6)}50%{transform:scaleY(1.25)}}
+  @media(prefers-reduced-motion:no-preference){
+    [data-state=listening] .vtWave i{animation:vtPulse .7s infinite}
+    [data-state=listening] .vtWave i:nth-child(2n){animation-delay:-.4s}
+    [data-state=listening] .vtWave i:nth-child(3){animation-delay:-.2s}
+  }
+  #voiceText{display:block;background:transparent;border:0;width:100%;resize:none;line-height:1.5;outline:none;
+    padding:0 0 8px;font-size:1.15rem;height:clamp(125px,27vh,280px);height:clamp(125px,27dvh,280px);color:var(--text);overflow-wrap:anywhere}
+  #voiceText::placeholder{color:var(--muted);color:var(--vt-quiet)}
+  .vtTools{border-top:1px solid var(--line);margin-top:4px;justify-content:space-between;gap:14px;padding:2px 0}
+  #voicePanel .vtTools button{background:none;font-size:.84rem;color:var(--accent)}
+  #voicePanel p{line-height:1.45;font-size:.82rem;margin:12px 0 0}
+  #voicePanel #voicePrivacy{color:var(--muted);color:var(--vt-quiet);font-size:.78rem}
+  #voiceHint,#voiceLimit{padding:10px 12px;border-radius:11px;background:var(--accent-soft)}
+  .vtActions{gap:10px;margin-top:17px}
+  #voicePanel .vtActions button{flex:1;min-height:51px;font-size:.98rem;background:var(--accent-soft);color:var(--accent)}
+  #voicePanel #voiceStart,#voicePanel #voiceInsert:enabled{color:var(--on-accent);background:var(--accent)}
+  #voicePanel[data-state=review] #voiceStart{background:var(--accent-soft);color:var(--accent)}
+  #voicePanel[data-state=listening] #voiceStart,#voicePanel[data-state=starting] #voiceStart{background:var(--p1-soft);color:var(--p1)}
+  #voiceStart .vtStop{display:none;width:15px;height:15px;background:currentColor;border-radius:3px}
+  #voicePanel[data-state=listening] .vtStop,#voicePanel[data-state=starting] .vtStop{display:inline-block}
+  #voicePanel:is([data-state=listening],[data-state=starting]) #voiceStart svg{display:none}
+  @media(max-width:420px){
+    #voicePanel{padding:17px;width:calc(100vw - 20px);border-radius:21px}
+    #voicePanel .vtLang button{font-size:.8rem}
+    .vtPage{padding:0 12px}
+    .vtLang{margin:16px 0 12px}
+    .vtHead{gap:10px}
+    .vtMark{width:42px;height:42px}
+    #voicePanel .vtActions button{font-size:.92rem}
+  }
+  @media(max-width:355px){
+    #voicePanel{padding:14px}
+    #voicePanel .vtLang button{font-size:.74rem}
+    #voicePanel .vtActions button{gap:5px;font-size:.87rem}
+    .sub-add{gap:5px}
+    .sub-add .field{padding-inline:8px}
+    .sub-add .btn.soft{padding:0 10px}
+  }
+  @media(max-height:540px){
+    #voicePanel{padding-block:12px;max-height:97dvh}
+    .vtLang,.vtActions{margin:8px 0}
+    #voiceText{height:92px}
+    .vtLine{padding:8px 0}
+  }
+  @media print{#voicePanel,.micBtn{display:none!important}}
   /* Shiftbook is a separate view, not an outbound link. */
   .toast.show{pointer-events:none}
   .toast.show button:not(:empty){pointer-events:auto}
-  body.in-planner > :not(#shiftbook):not(#workAlarm):not(#toast){display:none!important}
+  body.in-planner > :not(#shiftbook):not(#voicePanel):not(#workAlarm):not(#toast){display:none!important}
   body.selecting #openShiftbook{display:none}
   #openShiftbook{display:flex;position:relative;isolation:isolate;width:100%;align-items:center;justify-content:space-between;
     overflow:hidden;text-align:left;color:#123f3b;background:linear-gradient(107deg,#e1f5ef,#c5ebe6);
-    margin:0 0 15px;border:1px solid #c9e6de;border-radius:15px;padding:10px 14px;min-height:68px}
+    margin:0;border:0;border-radius:0;padding:11px 15px;min-height:70px}
   #openShiftbook b{font-size:1rem;display:flex;align-items:center;gap:6px;letter-spacing:-.02em}
   #openShiftbook .go{height:7px;width:7px;border-right:2px solid #207569;border-top:2px solid #207569;transform:rotate(45deg)}
   #shiftProgress{color:#35615c;display:block;font-size:.8rem;margin-top:2px}
@@ -457,37 +542,547 @@
   [data-theme="dark"] #shiftProgress{color:#b3e2d9}
   [data-theme="dark"] #openShiftbook .go{border-color:#a8dccc}
   @media (max-width:370px){#shiftPreview svg{width:49%;mask-image:linear-gradient(to right,transparent 16%,#000 46%)} #shiftProgress{font-size:.76rem}}
+  /* Responsive agenda */
+  :root{--subtle:color-mix(in srgb,var(--line) 72%,var(--bg));--soft-shadow:0 2px 4px #122a2510}
+  button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .wrap{padding:calc(13px + env(safe-area-inset-top)) 16px calc(220px + env(safe-area-inset-bottom));max-width:660px}
+  #appTop{gap:1px;padding-bottom:13px;border-bottom:1px solid var(--line);margin-bottom:16px}
+  .wordmark{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+  .bdMark{border-radius:12px;width:41px;height:41px;box-shadow:var(--soft-shadow)}
+  .wordmark h1{font-size:1.15rem;line-height:1.2;margin:0;letter-spacing:-.04em;font-weight:770}
+  .wordmark span{display:block;font-size:.72rem;line-height:1.35;color:var(--muted);font-weight:550;white-space:nowrap}
+  #appTop .icon-btn{height:42px;width:42px;padding:0;background:none;color:var(--text);border:none;border-radius:12px}
+  #appTop .badge{right:0;top:-1px;background:#c82f3c}
+  #appTop #menuBtn{margin-right:-7px}
+  #findBtn span,.agendaTitle h2,#rangeTitle{display:none}
+  .dateLine,.agendaTitle,.hubLinks,.query,.findHeading,#dateArrows,#nextPunch{display:flex;align-items:center}
+  .dateLine{gap:6px;min-height:54px;margin-bottom:13px}
+  .head-left{padding:0}
+  .date-main{font-size:1.72rem;letter-spacing:-.045em;line-height:1.15;gap:11px}
+  .date-main::after{height:7px;width:7px;border-width:0 2px 2px 0}
+  .date-sub{font-size:.86rem;line-height:1.55}
+  .link-chip{border-radius:10px;font-size:.8rem;padding:0 10px;min-height:38px}
+  #todayChip,#allDates{background:var(--accent-soft);color:var(--accent)}
+  #dateArrows{border-radius:12px;border:1px solid var(--line);background:var(--card)}
+  #dateArrows button,#closeFind{padding:0;width:39px;height:37px;background:none;border:none;display:grid;place-items:center;border-radius:11px}
+  #dateArrows::before{content:"";order:1;width:1px;height:16px;background:var(--line)}
+  #nextRange{order:2}
+  #dateRibbon{position:relative;touch-action:pan-y pinch-zoom;margin:0 0 15px}
+  #rangeDays{display:none}
+  #rangeGrid{gap:5px;grid-template-columns:repeat(7,minmax(0,1fr));will-change:auto}
+  #rangeGrid .day{height:64px;min-height:0;max-height:none;aspect-ratio:auto;gap:4px;border-radius:13px;position:relative;justify-content:flex-start;padding:7px 0 5px}
+  #rangeGrid .day:not(.sel,.today){background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+  #rangeGrid .day.sel{box-shadow:0 3px 9px color-mix(in srgb,var(--accent) 17%,transparent)}
+  #rangeGrid .weekday{font-weight:570;font-size:.7rem;color:var(--muted)}
+  #rangeGrid .sel .weekday{color:var(--on-accent)}
+  #rangeGrid .num{font-size:1.04rem;font-weight:690;letter-spacing:-.03em}
+  #rangeGrid .dots{gap:3px}
+  #rangeGrid .dot{width:5px;height:5px}
+  #rangeGrid .day.sel .dot{box-shadow:0 0 0 1px var(--on-accent)}
+  .progress{flex:1;margin:0 1px 12px;gap:14px;font-size:.78rem;font-variant-numeric:tabular-nums}
+  .bar{height:5px}
+  .filter{background:var(--subtle);padding:4px;border-radius:13px;margin-bottom:14px}
+  .filter button{height:35px;font-weight:600;font-size:.86rem}
+  .filter button.on{color:var(--accent);font-weight:730;box-shadow:0 1px 4px #071e2c16}
+  .filter .on .n{color:inherit}
+  .filter .n:not(:empty){font-size:.69rem;line-height:1.55;min-width:18px;border-radius:8px;background:var(--line);padding:0 4px}
+  .filter .on .n:not(:empty){background:var(--accent-soft)}
+  .filter .n:empty{display:none}
+  .hubCard{border:1px solid var(--line);border-radius:17px;overflow:hidden;background:var(--card);box-shadow:0 1px 3px #0c282205}
+  #shiftHub{margin:0 0 14px}
+  #openShiftbook{background:linear-gradient(110deg,#e2f4ea,#c4e9df)}
+  #openShiftbook:focus-visible,.hubLinks button:focus-visible,.day:focus-visible{outline-offset:-3px}
+  #openShiftbook b{font-size:1.06rem;letter-spacing:-.03em;gap:10px}
+  #openShiftbook .go{width:6px;height:6px}
+  #shiftProgress{font-size:.77rem;font-weight:500}
+  .hubLinks{border-top:1px solid var(--line)}
+  .hubLinks button,#nextPunch{border:0;background:none;border-radius:10px;display:flex;justify-content:center;align-items:center;gap:8px;min-height:42px;padding:4px 0;font-weight:625;font-size:.83rem}
+  .hubLinks button{flex:1}
+  .hubLinks:before{content:"";width:1px;height:17px;background:var(--line);order:1}
+  #quickLead{order:2}
+  .hubLinks svg,#nextPunch svg:first-child{color:var(--accent)}
+  #nextPunch{width:100%;text-align:left;color:var(--muted);font-size:.78rem;font-weight:510;gap:8px;padding:0 4px;margin:4px 0 -8px}
+  #nextPunch svg{flex:none}
+  #nextPunch span{flex:1}
+  .list{box-shadow:0 1px 3px #0c282205}
+  #todoHead{margin:0 0 6px;font-weight:710}
+  .task{scroll-margin-block:45px 115px;min-height:68px}
+  body:has(.composer.active) .task{scroll-margin-bottom:215px}
+  .task .text{font-size:1rem;font-weight:560;letter-spacing:-.012em}
+  .task .body{gap:4px;padding-right:6px}
+  .task .meta{font-weight:590}
+  .task .check{width:23px;height:23px;margin-top:22px;border-width:2px;position:relative}
+  .task .check::before{content:"";position:absolute;inset:-10px}
+  .sub{min-height:38px}
+  .hint{font-size:.76rem;padding-inline:10px;line-height:1.5}
+  .empty-state{padding:clamp(16px,5vh,50px) 4px 12px}
+  .emptyArt{display:block;width:122px;height:88px;color:var(--accent);margin:0 auto 13px}
+  .empty-state b{font-size:1.09rem;letter-spacing:-.025em}
+  .empty-state span{font-size:.86rem;display:block}
+  #upcoming{display:block;margin:10px auto 0}
+  .composer,.selbar{max-width:660px}
+  .composer{padding:12px 14px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -5px 28px #1021340a;border-radius:21px 21px 0 0}
+  .composer .micBtn{background:transparent}
+  .composer-input{border:1px solid var(--line);padding-left:13px}
+  .composer-row .send:disabled{opacity:1;background:var(--accent-soft);color:var(--accent)}
+  .composer-input .dotp{width:9px;height:9px}
+  body.selecting :is(.datePanel,#shiftHub,.notices,.top,#agendaHead){pointer-events:none;opacity:.48}
+  body.selecting :is(#shiftHub,#upcoming,.gh-btn){display:none}
+  .findHeading{justify-content:space-between;margin:0 0 10px}
+  .findHeading h2{margin:0;font-size:1.25rem;letter-spacing:-.035em}
+  #closeFind{background:var(--bg)}
+  #findSheet{display:flex;flex-direction:column;max-height:90dvh}
+  @media(max-height:460px){#findSheet{max-height:98dvh;padding-bottom:6px}.findHeading{margin-bottom:6px}#findSheet .grab{padding-block:5px}.query{margin-bottom:6px}#findCount{margin-top:6px}}
+  .query{gap:9px;padding:0 12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;min-height:48px;color:var(--muted);margin-bottom:12px}
+  .query:focus-within{border-color:var(--accent)}
+  .query input{min-width:0;flex:1;height:44px;color:var(--text);border:none;background:none;outline:none;font-size:16px}
+  #findFilters button{font-size:.81rem;padding:0 3px}
+  #findCount{font-size:.8rem;margin:14px 0 5px;color:var(--muted)}
+  #findResults{overflow:auto;overscroll-behavior:contain;min-height:min(108px,20dvh);max-height:46dvh}
+  #findResults button{width:100%;padding:12px 4px;display:flex;align-items:center;gap:12px;background:none;border:none;border-bottom:1px solid var(--line);text-align:left}
+  #findResults button:focus-visible{outline-offset:-3px}
+  #findResults .dot{flex:none;width:8px;height:8px}
+  #findResults span{min-width:0;flex:1;overflow-wrap:anywhere;font-weight:560}
+  #findResults small{display:block;font-size:.78rem;font-weight:460;color:var(--muted);margin-top:3px}
+  #findResults .more{justify-content:center;font-weight:670;color:var(--accent);font-size:.88rem}
+  .about-card .row{flex-wrap:wrap;font-size:.85rem}
+  .about-icon{display:block}
+  .toast button{color:#8ce4c0}
+  @media(hover:hover){
+    #appTop .icon-btn:hover,.hubLinks button:hover,#dateArrows button:hover,#nextPunch:hover,#findResults button:hover,#rangeGrid .day:not(.sel):hover{background:var(--accent-soft);color:var(--accent)}
+    .task .body:hover .text{color:var(--accent)}
+  }
+  @media(max-width:380px){
+    .wrap{padding-inline:12px}
+    #appTop .icon-btn{width:39px}
+    .wordmark{gap:8px}
+    #rangeGrid{gap:3px}
+    #shiftProgress{font-size:.73rem}
+    .date-main{font-size:1.5rem;gap:9px}
+    .date-sub{font-size:.8rem}
+    #dateArrows button{width:36px}
+    #addCat{flex:1;min-width:0}
+    .date-chip{padding-inline:6px}
+    .seg.small button{padding-inline:3px;font-size:.75rem}
+  }
+  @media(max-width:345px){
+    #appTop .icon-btn{width:37px}
+    .bdMark{width:36px;height:36px;border-radius:10px}
+    .wordmark h1{font-size:1.02rem}
+    .wordmark span{font-size:.65rem}
+    .date-main{font-size:1.32rem}
+    .date-sub{font-size:.72rem}
+    .link-chip{padding-inline:7px;font-size:.75rem}
+    #rangeGrid .weekday{font-size:.64rem}
+    #rangeGrid .day{height:60px}
+    .filter button{font-size:.8rem;gap:3px;padding:0 3px;flex:1 0 auto}
+    #findFilters button{font-size:.76rem}
+    #shiftPreview svg{width:46%;mask-image:linear-gradient(to right,transparent 12%,#000 54%)}
+    .composer{padding-inline:9px}
+    .composer-opts .uchip{font-size:.76rem}
+    .selbar{padding-inline:7px;gap:4px;font-size:.86rem}
+    .selbar .btn{padding:0 9px}
+  }
+  @media(max-height:700px){
+    .empty-state{padding-top:5px}
+    .emptyArt{width:91px;height:66px;margin-bottom:8px}
+    #appTop{margin-bottom:10px;padding-bottom:10px}
+  }
+  @media(min-width:800px){
+    :root{--page:max(28px,(100vw - 1080px)/2);--side:clamp(310px,32vw,356px);--gap:clamp(24px,3vw,44px)}
+    .wrap{max-width:none;display:grid;grid-template-columns:var(--side) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:var(--gap);padding:22px var(--page) 240px}
+    #appTop,.notices{grid-column:1/-1}
+    #appTop{margin:0 0 28px;padding-bottom:19px;gap:8px}
+    #appTop .icon-btn{border:1px solid var(--line);background:var(--card)}
+    #appTop #menuBtn{margin:0}
+    #appTop #findBtn{display:flex;gap:12px;align-items:center;padding-inline:14px;width:clamp(200px,24vw,300px);color:var(--muted);margin-right:6px}
+    #findBtn span{display:block;font-size:.89rem}
+    .wordmark h1{font-size:1.36rem}
+    .wordmark span{font-size:.81rem}
+    .bdMark{height:48px;width:48px;border-radius:14px}
+    .wordmark{gap:13px}
+    .datePanel{grid-column:1;grid-row:3/5;align-self:start;border:1px solid var(--line);border-radius:20px;background:var(--card);padding:17px 16px;box-shadow:0 2px 10px #06142b04}
+    .dateLine{position:relative;gap:3px;margin-bottom:16px}
+    .date-main{font-size:1.54rem}
+    .date-sub{font-size:.8rem}
+    #dateArrows{position:absolute;top:calc(100% + 17px);right:0;border:0;z-index:1}
+    #dateArrows button{width:34px;height:34px}
+    #rangeTitle{display:flex;align-items:center;font-weight:670;font-size:.95rem;min-height:36px;margin-bottom:10px}
+    #rangeDays{display:grid;gap:4px;margin-bottom:4px}
+    #rangeDays span{font-size:.73rem}
+    #rangeGrid .weekday{display:none}
+    #dateRibbon{margin:0}
+    .datePanel:has(#dateRibbon[hidden]) .dateLine{margin-bottom:0}
+    #rangeGrid{gap:4px}
+    #rangeGrid .day{height:36px;padding-top:8px;border-radius:11px;gap:3px}
+    #rangeGrid .day:not(.sel,.today){box-shadow:none}
+    #rangeGrid .day .num{font-size:.88rem;font-weight:560}
+    #rangeGrid .dots{gap:2px}
+    #rangeGrid .dot{height:4px;width:4px}
+    #shiftHub{grid-column:1;grid-row:5;align-self:start;margin-top:16px}
+    #openShiftbook{min-height:86px}
+    #shiftPreview svg{width:47%;mask-image:linear-gradient(to right,transparent 12%,#000 56%)}
+    #shiftProgress{font-size:.73rem}
+    #agendaHead{grid-column:2;grid-row:3;align-self:start}
+    .agendaTitle{gap:25px;margin:0 0 15px;justify-content:space-between}
+    .agendaTitle h2{display:block;margin:0;font-size:1.8rem;letter-spacing:-.045em}
+    .progress{margin:0;max-width:250px}
+    .filter button{height:39px;font-size:.95rem}
+    #taskArea{grid-row:4/6;grid-column:2;min-width:0}
+    .empty-state{padding-top:80px}
+    .emptyArt{width:150px;height:110px;margin-bottom:17px}
+    .empty-state b{font-size:1.22rem}
+    .empty-state span{font-size:.95rem}
+    .composer,.selbar{left:calc(var(--page) + var(--side) + var(--gap));right:var(--page);bottom:22px;max-width:none;border:1px solid var(--line);border-radius:20px;box-shadow:0 4px 24px #1021340d}
+    .composer{padding:14px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+  }
+  /* Calendar masthead and work shortcuts */
+  :root{--inkBand:linear-gradient(105deg,#0b2535 0%,#0a3740 56%,#075540 105%);--mint:#a6f1cf;--lift:0 2px 6px #0d332609}
+  #appTop{background:var(--inkBand);color:white;border:0}
+  .bdMark{box-shadow:0 0 0 1px #ffffff35,0 3px 8px #07172c22}
+  .wordmark span{color:#c2dfdc}
+  #appTop .icon-btn,#appTop #findBtn{color:#f0fffc;border:0}
+  #appTop .icon-btn:focus-visible,.datePanel button:focus-visible{outline-color:var(--mint)}
+  #appTop .badge{border-color:#0c4942}
+  #appTop .icon-btn:hover,#appTop #findBtn:hover{background:#ffffff1c}
+  #openShiftbook b svg{display:none}
+  #rangeGrid .day{transition:background-color .16s}
+  .link-chip,.head-btn,#minimizeDraft,#empty button,.filter button,.hubLinks button,.sheet button{touch-action:manipulation}
+  .datePanel .link-chip{white-space:nowrap}
+  @media(max-width:799px){
+    body>.wrap{--edge:16px;padding:0 var(--edge) calc(208px + env(safe-area-inset-bottom))}
+    #appTop,.datePanel{margin-inline:calc(-1 * var(--edge));padding-inline:var(--edge);color:white;background:var(--inkBand)}
+    #appTop{padding-block:calc(11px + env(safe-area-inset-top)) 10px;margin-bottom:0;position:relative}
+    #appTop::after{content:"";height:1px;background:#ffffff1f;position:absolute;inset:auto var(--edge) 0}
+    #appTop .icon-btn{border-radius:50%}
+    .datePanel{padding-block:11px 14px;border-radius:0 0 23px 23px;margin-bottom:13px}
+    .dateLine{min-height:0;margin:0;gap:6px}
+    .date-main{font-weight:720}
+    .date-main::after{border-color:var(--mint)}
+    .date-sub{color:#d2e4e5;font-weight:480;font-size:.81rem}
+    #dateArrows,#todayChip,#allDates{border:1px solid #ffffff24;background:#ffffff0d;color:white}
+    #todayChip{border-color:transparent;background:var(--mint);color:#093a32}
+    #dateArrows::before{background:#ffffff40}
+    #dateArrows button:hover{background:#ffffff22;color:white}
+    #dateRibbon{margin:9px 0 0}
+    #rangeGrid .day{background:none;box-shadow:none;padding-top:6px;height:57px;border-radius:13px;gap:3px}
+    #rangeGrid .weekday{color:#cce2df;font-weight:515}
+    #rangeGrid .day:not(.sel):hover{background:#ffffff1a;color:white}
+    #rangeGrid .day.today:not(.sel){box-shadow:inset 0 0 0 1px #a6f1cf8a}
+    #rangeGrid .today .num{color:var(--mint)}
+    #rangeGrid .day.sel{background:var(--mint);box-shadow:0 3px 7px #061e2940}
+    #rangeGrid .sel :is(.num,.weekday,.plus){color:#09362f}
+    #rangeGrid .sel .num{font-weight:800}
+    #rangeGrid .day .dot{box-shadow:none}
+    #rangeGrid .day:not(.sel) .dot{filter:brightness(1.75) saturate(.85)}
+    #rangeGrid .day.sel .dot{filter:brightness(.77)}
+    #rangeGrid .day:not(.sel) .plus{color:white}
+    #shiftHub{margin-bottom:12px}
+    .hubCard{display:grid;grid-template-columns:1.06fr 2fr;border-radius:14px;box-shadow:var(--lift)}
+    .hubCard #openShiftbook,.hubLinks button{display:flex;align-items:center;justify-content:center;background:var(--card);color:var(--text);min-height:46px;padding:0 3px;border-radius:0}
+    .hubCard #openShiftbook b,.hubLinks button{font-size:.81rem;letter-spacing:-.018em;font-weight:650;gap:6px}
+    #openShiftbook b svg{display:block;color:var(--accent)}
+    #openShiftbook .go,#shiftPreview{display:none}
+    #shiftProgress{position:absolute;clip-path:inset(50%);overflow:hidden;white-space:nowrap;inset:0 auto auto 0;max-width:1px;max-height:1px}
+    .hubLinks{border:0}
+    .hubCard #openShiftbook:after{content:"";height:17px;background:var(--line);width:1px;position:absolute;right:0}
+    .hubCard button:hover,.hubCard #openShiftbook:hover{background:var(--accent-soft);color:var(--accent)}
+    #nextPunch{margin:1px 0 -6px;padding-inline:3px;min-height:38px}
+    #agendaHead{display:flex;flex-direction:column-reverse;gap:9px}
+    .progress{margin:1px 2px 0;font-size:.75rem;gap:10px}
+    #filterSeg{background:transparent;box-shadow:none;padding:0;border-radius:0;border-bottom:1px solid var(--line);gap:0;margin:0}
+    #filterSeg button{background:none;border-radius:0;box-shadow:none;position:relative;height:42px}
+    #filterSeg button.on{color:var(--accent)}
+    #filterSeg button.on:after{content:"";position:absolute;inset:auto 3px -1px;background:var(--accent);height:3px;border-radius:4px}
+    .empty-state{padding-top:clamp(24px,9dvh,88px)}
+    #taskArea:has(#doneHead:not([hidden])) .empty-state{padding-top:18px}
+    #taskArea:has(#doneHead:not([hidden])) .emptyArt{display:none}
+  }
+  @media(max-width:380px){
+    body>.wrap{--edge:12px}
+    .hubCard #openShiftbook b,.hubLinks button{gap:4px;font-size:.76rem}
+    .dateLine{gap:4px}
+    .datePanel .link-chip{padding-inline:7px;font-size:.75rem}
+    #dateArrows button{width:32px}
+    .date-sub{font-size:.76rem}
+  }
+  @media(max-width:349px){
+    .hubCard #openShiftbook b,.hubLinks button{gap:3px;font-size:.71rem}
+    .hubCard button svg{width:15px}
+    .date-main{font-size:1.21rem;gap:7px}
+    .date-sub{font-size:.69rem}
+    .datePanel .link-chip{padding-inline:5px;font-size:.71rem}
+    #dateArrows button{width:29px}
+  }
+  @media(min-width:800px){
+    body>.wrap{padding-top:0}
+    #appTop{margin:0 calc(-1 * var(--page)) 27px;padding:16px var(--page)}
+    #appTop .icon-btn,#appTop #findBtn{background:#ffffff0f;border:1px solid #ffffff23}
+    #appTop #findBtn{color:#d4e9e6;border-radius:14px}
+    .notices{grid-row:2}
+    .datePanel,.hubCard{box-shadow:var(--lift)}
+    .datePanel button:focus-visible{outline-color:var(--accent)}
+    #rangeGrid .day{height:39px;padding-top:10px}
+    #rangeGrid .day.out{opacity:.65}
+    .dateLine{border-bottom:1px solid var(--line);padding-bottom:13px}
+    .datePanel:has(#dateRibbon[hidden]) .dateLine{border:0;padding:0}
+    #rangeGrid .sel .num{font-weight:700}
+    #filterSeg{margin-bottom:7px}
+    #filterSeg button.on{color:var(--accent)}
+    .agendaTitle h2{font-weight:740}
+    .hubLinks button{min-height:50px}
+    .composer,.selbar{box-shadow:0 8px 30px #112c3122}
+  }
+
+  /* Task actions and rows */
+  #todoHead,.sec-head.toggle{color:var(--text);font-size:1.06rem;text-transform:none;letter-spacing:-.025em;gap:8px}
+  #todoHead{margin:4px 0 6px;min-height:38px}
+  #todoHead>span{margin-right:auto}
+  #todoCount{display:inline-block;color:var(--muted);margin-left:2px;font-weight:550;font-size:.93rem}
+  .sortBy{position:relative;display:flex;align-items:center;gap:6px;min-height:38px;color:var(--muted);border-radius:8px;font-weight:580}
+  .sortBy select{background:transparent;border:0;appearance:none;padding:0 19px 0 21px;height:38px;cursor:pointer;font-size:.8rem;letter-spacing:0}
+  .sortBy svg{position:absolute;pointer-events:none}
+  .sortBy svg:last-child{right:0}
+  .sortBy option{background:var(--card);color:var(--text)}
+  #selectBtn{padding:8px 4px 8px 12px;position:relative}
+  #selectBtn:before{content:"";height:14px;width:1px;background:var(--line);position:absolute;left:0;top:calc(50% - 7px)}
+  body.selecting .sortBy{display:none}
+  #taskArea .list{padding:0;background:none;border:0;box-shadow:none;border-radius:0;overflow:visible;display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+  #taskArea .task{margin:0;padding:0 6px 0 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--lift);align-items:flex-start}
+  #taskArea .task.selected{background:var(--accent-soft);border-color:var(--accent)}
+  .task .body{gap:6px;border-radius:8px}
+  .task .text{font-weight:615;line-height:1.34}
+  .task .meta{gap:5px 9px}
+  .meta .urgency{font-size:.71rem;font-weight:690;padding:2px 7px;background:color-mix(in srgb,var(--pc) 10%,var(--card));border-radius:6px}
+  .task .cat{font-weight:540}
+  .task .subs{padding-right:6px}
+  .task.done .check{background:var(--accent);border-color:var(--accent)}
+  .task.done .check::after{border-color:var(--on-accent)}
+  .task .rem,.task .addsub{height:42px;width:42px;margin-top:14px;border-radius:13px}
+  .list .group-head{margin:0;background:none;border:none;padding:5px 3px}
+  .head-btn,.sec-head.toggle{min-height:38px}
+  .done-head{margin:12px 0 6px}
+  .sec-head.toggle{font-size:.98rem;color:var(--muted)}
+  .hint{font-size:.79rem;margin-top:14px}
+  .emptyActions{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:16px}
+  .emptyActions button,#dDone{min-height:42px;font-size:.86rem;font-weight:675;border:0;padding:0 16px;border-radius:12px;background:var(--accent);color:var(--on-accent)}
+  #emptyTomorrow{color:var(--accent);background:var(--accent-soft)}
+  .empty-state b{font-size:1.2rem}
+  .empty-state span{margin-top:4px}
+  .empty-state:has(#upcoming:not([hidden])) #emptyTomorrow{display:none}
+  .empty-state:has(#upcoming:not([hidden])) #emptyAdd{display:none}
+  .composer .send{box-shadow:0 3px 8px #09272816}
+  #sendBtn.hasText{box-shadow:0 0 0 4px var(--accent-soft)}
+  #minimizeDraft{border:0;border-radius:10px;display:grid;place-items:center;background:var(--bg);height:38px;width:38px;flex:none}
+  .date-chip{height:38px;border-radius:11px;margin-left:auto}
+  .composer .uchip{height:37px}
+  .composer .opts-row{gap:6px}
+  .composer .seg.small{max-width:52%;flex:1;min-width:0}
+  .composer .seg.small button{height:33px}
+  @media(max-width:360px){
+    .composer .opts-row{gap:4px}
+    .composer .seg.small button{font-size:.71rem;padding-inline:1px}
+    #minimizeDraft{width:32px}
+    .date-chip{font-size:.72rem}
+  }
+  @media(max-height:660px){
+    .empty-state{padding-top:14px}
+    .emptyArt{width:82px;height:60px}
+    .emptyActions{margin-top:10px}
+  }
+  @media(hover:hover){
+    #taskArea .task:hover,.d-entry:hover,.menu-item:hover{border-color:color-mix(in srgb,var(--accent) 42%,var(--line))}
+    #selectBtn:hover,.sortBy:hover,#clearDone:hover{color:var(--accent);background:var(--accent-soft)}
+  }
+  @media(max-width:799px){
+    #rangeGrid .day:not(.sel,.today){background:none;box-shadow:none}
+    #rangeGrid .day:not(.sel):hover{background:#ffffff14}
+    #rangeGrid .day .num{font-weight:625}
+    #shiftHub{margin-bottom:6px}
+    .datePanel{margin-bottom:10px}
+    .hubCard #openShiftbook,.hubLinks button{min-height:44px}
+    #agendaHead{gap:7px}
+    #agendaHead:has(#progress[hidden]){gap:0}
+    #nextPunch{margin:0 0 -3px;min-height:36px}
+    #todoHead{margin:0 0 4px}
+    .progress{margin-top:0}
+    #rangeGrid .day .weekday{font-weight:575}
+    .hubCard #openShiftbook:focus-visible,.hubLinks button:focus-visible{outline-offset:-3px}
+  }
+  @media(max-width:799px) and (max-height:730px){
+    #appTop{padding-block:calc(6px + env(safe-area-inset-top)) 6px}
+    .datePanel{padding-block:6px 10px}
+    #dateRibbon{margin-top:5px}
+    #rangeGrid .day{height:53px;gap:2px}
+    #filterSeg button{height:39px}
+    .date-main{font-size:min(6vw,1.45rem)}
+    .composer{padding-block:8px calc(8px + env(safe-area-inset-bottom))}
+  }
+  /* Use the same dismissal, focus, and action patterns across dialogs. */
+  .backdrop.open{backdrop-filter:blur(3px);background:#05192a75}
+  .sheet{--pad:17px;max-height:91dvh;padding-inline:var(--pad);overscroll-behavior:contain;scroll-padding:77px 0 18px;outline:none}
+  .sheet:not(#findSheet) .sheet-top{position:sticky;top:0;z-index:4;margin:0 calc(-1 * var(--pad)) 12px;background:var(--card);padding:0 var(--pad) 10px;border-bottom:1px solid var(--line)}
+  .sheet .grab{padding:9px 0 5px}
+  .grab span{height:4px}
+  .sheet-title{margin:0 46px 0 0;letter-spacing:-.035em;font-size:1.19rem;line-height:1.22;min-height:38px;display:flex;align-items:center}
+  .closeSheet{position:absolute;bottom:9px;right:var(--pad);width:40px;height:40px;border:0;border-radius:12px;background:var(--bg);color:var(--muted);display:grid;place-items:center}
+  .closeSheet:hover,#closeFind:hover{color:var(--accent);background:var(--accent-soft)}
+  #aboutSheet .sheet-top{height:65px;border-bottom:0;margin-bottom:0}
+  #aboutSheet .about{padding-top:0}
+  #calSheet .cal-head{margin:0 50px 0 0}
+  #calSheet .cal-head h2{font-size:1rem;letter-spacing:-.03em}
+  #calSheet .nav-btn{flex:none}
+  #editSheet,#workSheet{padding-bottom:0;scroll-padding-bottom:calc(85px + env(safe-area-inset-bottom))}
+  .edit-actions{position:sticky;bottom:0;margin:14px calc(-1 * var(--pad)) 0;background:var(--card);padding:11px var(--pad) calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:3}
+  #editSave,#workSave{box-shadow:0 3px 6px #0c413709}
+  .sheet .field{max-width:100%;min-width:0}
+  .sheet .sec{margin:17px 0 8px;display:block}
+  .sheet .seg button,.sheet .uchip,.sheet .rchip{min-height:38px}
+  #editChips button{flex:1;padding-inline:4px}
+  #dateOptions{display:flex;gap:7px;margin-top:8px}
+  #dateOptions button{flex:1;border:1px solid var(--line);color:var(--text);border-radius:11px;min-height:37px;padding:0 4px;font-size:.8rem;font-weight:620;background:var(--card)}
+  #dateOptions button[aria-pressed=true]{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+  #menuSheet .sub,#alertSheet .sub,#workSheet .sub{min-height:0;line-height:1.45;padding-block:1px}
+  #menuSheet .menu-item,#workScheduleBtn{padding:13px 12px;gap:12px;border-radius:14px;background:var(--bg);display:flex;align-items:center;position:relative}
+  #menuSheet .menu-item:hover,#workScheduleBtn:hover{background:var(--accent-soft)}
+  #menuSheet .menu-item:after,#workScheduleBtn:after{content:"";flex:none;border-style:solid;border-width:2px 2px 0 0;width:6px;height:6px;transform:rotate(45deg);color:var(--muted);margin:0 4px 0 auto}
+  #menuSheet .menu-item b{font-size:.96rem}
+  #menuSheet .menu-note{line-height:1.5}
+  #accentName{float:right;text-transform:none;color:var(--accent);font-size:.84rem;line-height:1.15;letter-spacing:0}
+  #swatches{justify-content:space-between;margin-block:13px 18px}
+  #workSheet .setting:first-of-type{border-top:0}
+  #workSheet #workHelp{line-height:1.52;margin:12px 0 3px}
+  .clock-guide{margin-bottom:10px}
+  #workForm label.sec{margin-top:10px}
+  #workCopy{min-height:40px}
+  #workSave{width:100%}
+  #findSheet .query{flex-shrink:0}
+  #findResults button{min-height:52px}
+  #findResults button:hover{border-radius:10px}
+  @media(min-width:800px){
+    .sheet{--pad:24px;inset:0;margin:auto;height:fit-content;max-height:88dvh;border-radius:22px;box-shadow:0 12px 60px #04172c33;transition:opacity .15s,transform .2s,visibility .2s;transform:translateY(14px);opacity:0;visibility:hidden}
+    .sheet.open{transform:translateY(0);opacity:1;visibility:visible}
+    .sheet .grab{height:17px;cursor:default;pointer-events:none}
+    .sheet .grab span{display:none}
+    #findSheet{height:min(590px,88dvh)}
+    #findSheet #findResults{max-height:none}
+    #findSheet .findHeading{margin-bottom:18px}
+    .sheet-title{font-size:1.28rem}
+    .sheet:not(#findSheet) .sheet-top{padding-bottom:14px}
+    .closeSheet{bottom:13px}
+    #dateOptions button{min-height:40px}
+    #editSheet{max-width:600px}
+  }
+  @media(max-width:355px){
+    .sheet{--pad:12px}
+    .sheet .sheet-title{font-size:1rem}
+    .sheet .uchip{font-size:.76rem}
+    #calSheet .nav-btn{width:33px}
+    #calSheet .cal-head h2{font-size:.93rem}
+  }
+  @media(max-height:510px){
+    .sheet{max-height:97dvh;scroll-padding-top:55px}
+    .sheet:not(#findSheet) .sheet-top{padding-bottom:5px;margin-bottom:8px}
+    .sheet .grab{padding-block:5px 3px}
+    .closeSheet{bottom:6px;height:36px}
+    .sheet-title{font-size:1rem}
+    .edit-actions{padding-block:6px calc(6px + env(safe-area-inset-bottom))}
+    .edit-actions button{height:40px}
+    #editSheet,#workSheet{scroll-padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+  }
+
+  /* Private diary */
+  .diary{overscroll-behavior:contain;scroll-padding-top:90px}
+  .d-head{color:white;background:var(--inkBand);max-width:none;padding-inline:max(14px,calc((100% - 640px)/2));padding-block:calc(11px + env(safe-area-inset-top)) 11px;margin-bottom:14px;gap:8px}
+  .d-head .icon-btn{border:0;background:#ffffff13;color:white;border-radius:13px;height:42px;width:42px}
+  .d-head h2{font-size:1.31rem;letter-spacing:-.025em;font-weight:720;margin-left:4px}
+  #dDone{order:2;background:var(--mint);color:#08392d}
+  .d-view{max-width:668px}
+  #diaryFilter .query{background:var(--card);margin-bottom:9px;box-shadow:var(--lift)}
+  #dMatches,.d-status{color:var(--muted);font-size:.8rem;line-height:1.5;font-weight:510}
+  .d-month{margin:18px 0 8px;color:var(--accent)}
+  .d-entry{padding:16px;box-shadow:var(--lift);line-height:1.5}
+  .d-entry .d-when{color:var(--muted);font-size:.81rem}
+  .d-entry .d-prev{margin-top:5px}
+  .d-empty{padding:35px 6px 24px;line-height:1.55}
+  .d-empty b{font-size:1.22rem;letter-spacing:-.03em}
+  .d-empty svg{display:block;margin:0 auto 15px;width:64px;height:64px;padding:15px;border-radius:20px;color:var(--accent);background:var(--accent-soft)}
+  .d-new{max-width:640px;box-shadow:0 6px 18px #052f2730}
+  .d-lockcard{margin-top:24px}
+  #dEditor{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  .d-editor textarea{min-height:max(180px,calc(100dvh - 251px - env(safe-area-inset-bottom) - env(safe-area-inset-top)));background:var(--card);font-size:1.06rem;line-height:1.7}
+  .d-editor textarea:focus{box-shadow:0 0 0 3px var(--accent-soft)}
+  .moods button:hover,.moods button.on{background:var(--accent-soft)}
+  @media(max-width:350px){.d-head{gap:5px}.d-head .icon-btn{width:37px;height:39px}.d-head h2{font-size:1.12rem}#dDone{padding:0 10px;min-height:39px}}
+  @media(prefers-reduced-motion:reduce){.sheet,.backdrop,#rangeGrid .day{transition:none}.task.new{animation:none}}
+  #emptyAdd{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  #workSheet .sheet-top + .setting{border:0;padding-top:2px}
+  #workSave:disabled{opacity:1;background:var(--accent-soft);color:var(--accent)}
+  .toast{visibility:hidden;transition:transform .2s,opacity .2s,visibility .2s;top:auto;bottom:calc(89px + env(safe-area-inset-bottom));transform:translateY(10px);max-width:min(520px,calc(100% - 24px));background:#112f35;overflow-wrap:anywhere}
+  .toast.show{visibility:visible;transform:translateY(0)}
+  .toast button{margin-block:-8px;min-height:40px;min-width:44px}
+  body:has(.composer.active) .toast{bottom:calc(183px + env(safe-area-inset-bottom))}
+  body:has(.sheet.open) .toast,body:has(.diary:not([hidden])) .toast{bottom:auto;top:calc(80px + env(safe-area-inset-top))}
+  @media(min-width:800px){
+    body:not(.lock) .toast{left:calc(var(--page) + var(--side) + var(--gap));right:var(--page);max-width:min(520px,calc(100% - 2 * var(--page) - var(--side) - var(--gap)));bottom:115px}
+    body:not(.lock):has(.composer.active) .toast{bottom:211px}
+  }
+  #emptyAddLabel{display:inline;margin:0;font:inherit}
+  @media(max-height:510px){
+    .d-head{padding-block:calc(6px + env(safe-area-inset-top)) 6px;margin-bottom:5px}
+    #dEditor .moods{margin-block:6px}
+    #dEditor .moods button{height:38px;width:41px;font-size:1.15rem}
+    .d-editor textarea{min-height:max(104px,calc(100dvh - 194px - env(safe-area-inset-bottom) - env(safe-area-inset-top)))}
+    #dEditor .d-status{margin-top:4px}
+    .d-locked{padding-top:0}
+    .d-lockicon{display:none}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
+  <header class="top" id="appTop">
+    <div class="wordmark"><img class="bdMark" src="icon-192.png?v=16" width="42" height="42" alt=""><div><h1>Todo List</h1><span>Ballecer Digital</span></div></div>
+    <button class="icon-btn" id="findBtn" type="button" title="Search tasks" aria-label="Search tasks"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><span>Search tasks</span></button>
+    <button class="icon-btn" id="alertBtn" title="Alerts" type="button" aria-label="Alerts">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span class="badge" id="bellBadge" hidden></span>
+    </button>
+    <button class="icon-btn" id="diaryBtn" title="Diary" type="button" aria-label="Diary">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg>
+    </button>
+    <button class="icon-btn" id="menuBtn" title="Settings" type="button" aria-label="Settings: theme and backup">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.4 2 .9 2.2-1.2 2.8 3-1.3 2.1.8 1.8 1.4.5v2.1l-2 .8-.8 1.8 1 2.1-2.8 2.5-2-1.1-1.7.8L14 22h-4l-.6-2.3-2-.9-2.1 1.1-2.8-2.8 1.2-2.2-.8-1.7-1.4-.6v-2.2l2-.8.8-1.7-1-2 2.8-2.7 2 1.1 1.5-.7ZM15.6 12a3.6 3.6 0 1 1-7.2 0 3.6 3.6 0 1 1 7.2 0"/></svg>
+    </button>
+  </header>
+  <section class="datePanel" aria-label="Choose a date">
+    <div class="dateLine">
     <div class="head-left">
       <button class="date-btn" id="dateBtn" type="button" aria-label="Open calendar">
         <span class="date-main" id="dateMain">Today</span>
       </button>
       <div class="date-sub-row">
         <button class="date-sub" id="dateSub" type="button" aria-label="Open calendar"></button>
-        <button class="link-chip" id="todayChip" type="button" hidden>Back to today</button>
       </div>
     </div>
-    <button class="icon-btn" id="alertBtn" type="button" aria-label="Alerts">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-      <span class="badge" id="bellBadge" hidden></span>
-    </button>
-    <button class="icon-btn" id="diaryBtn" type="button" aria-label="Diary">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg>
-    </button>
-    <button class="icon-btn" id="menuBtn" type="button" aria-label="Settings: theme and backup">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
-    </button>
-  </header>
+      <button type="button" id="todayChip" class="link-chip" hidden>Today</button>
+      <button type="button" id="allDates" class="link-chip">All dates</button>
+      <div id="dateArrows">
+        <button type="button" id="prevRange" aria-label="Previous week"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+        <button type="button" id="nextRange" aria-label="Next week"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <div id="dateRibbon">
+      <div id="rangeTitle"></div>
+      <div class="dow" id="rangeDays" aria-hidden="true"></div>
+      <div class="grid" id="rangeGrid"></div>
+    </div>
+  </section>
+  <div class="notices">
   <button type="button" id="workUnlock" class="btn soft" hidden>Tap to activate work alarm sound</button>
-
-  <div class="progress" id="progress">
-    <div class="bar"><i id="bar"></i></div>
-    <span id="progressText"></span>
-  </div>
 
   <section class="card banner install" id="installCard" hidden>
     <p><b>Put this app on your home screen</b><span>Opens like a normal app and works offline</span></p>
@@ -499,25 +1094,70 @@
     <button id="moveAllBtn" type="button">Move to today</button>
   </section>
 
+  </div>
+  <aside id="shiftHub" aria-label="Work shortcuts">
+    <div class="hubCard">
+  <button type="button" id="openShiftbook">
+    <span><b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM8 3v4m8-4v4M4 10h16m-11 5 2 2 4-4"/></svg>Shiftbook <i class="go" aria-hidden="true"></i></b><span id="shiftProgress"></span></span>
+    <span id="shiftPreview" aria-hidden="true"></span>
+  </button>
+      <div class="hubLinks">
+        <button type="button" id="quickLogs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h14v18H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Zm14 12H6a3 3 0 0 0-3 3M8 7h7m-7 4h5"/></svg>Logbook</button>
+        <button type="button" id="quickLead"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5a5 5 0 0 1 5-4.5h3a5 5 0 0 1 5 4.5V20M16 5a3.5 3.5 0 0 1 0 6.5m2 3a5 5 0 0 1 3.5 5"/></svg>Leadership</button>
+      </div>
+    </div>
+    <button type="button" id="nextPunch" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+  </aside>
+  <section id="agendaHead" aria-label="Task overview">
+    <div class="agendaTitle"><h2>Tasks</h2>
+  <div class="progress" id="progress">
+    <div class="bar"><i id="bar"></i></div>
+    <span id="progressText"></span>
+  </div>
+
+    </div>
   <div class="seg filter" id="filterSeg" role="tablist" aria-label="Show tasks">
     <button type="button" data-f="all" role="tab">All <span class="n" id="nAll"></span></button>
     <button type="button" data-f="work" role="tab">Work <span class="n" id="nWork"></span></button>
     <button type="button" data-f="personal" role="tab">Personal <span class="n" id="nPersonal"></span></button>
   </div>
 
-  <button type="button" id="openShiftbook">
-    <span><b>Shiftbook <i class="go" aria-hidden="true"></i></b><span id="shiftProgress"></span></span>
-    <span id="shiftPreview" aria-hidden="true"></span>
-  </button>
-  <main>
-    <div class="sec-head" id="todoHead"><span>To do · <span id="todoCount"></span></span><button type="button" class="head-btn" id="selectBtn">Select</button></div>
+  </section>
+  <main id="taskArea" aria-label="Task list">
+    <div class="sec-head" id="todoHead"><span>To do <span id="todoCount"></span></span>
+      <label class="sortBy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h12M3 12h8M3 18h4M18 4v16m-3-3 3 3 3-3"/></svg><select id="taskOrder" aria-label="Sort open tasks within each date">
+        <option value="priority">Priority</option><option value="newest">Newest</option><option value="oldest">Oldest</option>
+      </select><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>
+      <button type="button" class="head-btn" id="selectBtn">Select</button></div>
     <ul class="list card" id="list"></ul>
-    <p class="hint" id="hint" hidden>Tap a task to edit it, add sub-tasks or make it repeat. Long-press to select several.</p>
+    <p class="hint" id="hint" hidden>Tap a task to edit it. Hold to select several.</p>
 
     <div class="empty-state" id="empty" hidden>
-      <div class="big"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <svg class="emptyArt" viewBox="0 0 132 96" fill="none" aria-hidden="true">
+        <ellipse cx="65" cy="85" rx="50" ry="4" fill="currentColor" opacity=".09"/>
+        <path d="M24 80C7 65 20 39 38 29c29-16 53-14 72 3 13 11 15 36-8 48Z" fill="currentColor" opacity=".08"/>
+        <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M25 28h9m-4.5-4.5v9M103 16h7m-3.5-3.5v7m5 28h6m-3-3v6" stroke-width="2" opacity=".60"/>
+          <rect x="46" y="18" width="48" height="63" rx="7" transform="rotate(12 70 49)" stroke-width="1.5" fill="var(--accent-soft)"/>
+          <g transform="rotate(-7 62 48)">
+            <rect x="37" y="14" width="50" height="67" rx="6" fill="var(--card)" stroke-width="2"/>
+            <path d="M56 11a6 6 0 0 1 12 0h3q3 0 3 3v5H50v-5q0-3 3-3Z" fill="currentColor" stroke-width="2"/>
+            <circle cx="62" cy="11" r="2.4" stroke="none" fill="var(--card)"/>
+            <path d="m46 33 2.6 2.5L53 30m-7 17 2.6 2.5L53 44" stroke-width="2.4"/>
+            <rect x="46" y="58" width="7" height="7" rx="1.6" stroke-width="1.8"/>
+            <path d="M60 33h17M60 47h13M60 61h11" opacity=".48" stroke-width="3"/>
+          </g>
+          <circle cx="89" cy="68" r="16" fill="currentColor" stroke="var(--bg)" stroke-width="3"/>
+          <path d="m82 68 4.5 4.5 9-10" stroke="var(--on-accent)" stroke-width="3"/>
+        </g>
+      </svg>
       <b id="emptyTitle"></b>
       <span id="emptySub"></span>
+      <div class="emptyActions">
+        <button type="button" id="emptyAdd"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span id="emptyAddLabel">Add task</span></button>
+        <button type="button" id="emptyTomorrow">Plan tomorrow</button>
+      </div>
+      <button id="upcoming" class="link-chip" type="button" hidden></button>
     </div>
 
     <div class="done-head" id="doneHead" hidden>
@@ -543,6 +1183,7 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
         <span id="addDateLabel">Today</span>
       </button>
+      <button type="button" title="Minimize task options" aria-label="Minimize task options" id="minimizeDraft"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     </div>
     <div class="chips" id="addChips" role="radiogroup" aria-label="Urgency">
       <button type="button" class="uchip p1" data-p="1" role="radio">Critical</button>
@@ -556,13 +1197,30 @@
       <span class="dotp" aria-hidden="true"></span>
       <input id="taskInput" type="text" placeholder="Add a task" maxlength="200" aria-label="New task" enterkeyhint="done">
     </div>
-    <button type="submit" class="send" id="sendBtn" aria-label="Add task" disabled>
+    <button type="submit" class="send" id="sendBtn" aria-label="Add task">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
     </button>
   </div>
 </form>
 
 <div class="backdrop" id="backdrop"></div>
+
+<!-- Search is limited to tasks, their checklists and attachment names. -->
+<section class="sheet" id="findSheet" role="dialog" aria-modal="true" aria-labelledby="findTitle" aria-hidden="true">
+  <div class="sheet-top"><div class="grab" aria-hidden="true"><span></span></div></div>
+  <div class="findHeading">
+    <h2 class="sheet-title" id="findTitle">Search tasks</h2>
+    <button type="button" id="closeFind" aria-label="Close search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+  </div>
+  <label class="query"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><input type="search" id="findText" aria-label="Task, sub-task or filename" placeholder="Task, sub-task or filename" maxlength="200" autocomplete="off" enterkeyhint="search"></label>
+  <div class="seg" id="findFilters" role="group" aria-label="Status">
+    <button type="button" data-status="all">All</button>
+    <button type="button" data-status="open">Open</button>
+    <button type="button" data-status="done">Completed</button>
+  </div>
+  <p id="findCount" role="status"></p>
+  <div id="findResults"></div>
+</section>
 
 <!-- Calendar sheet -->
 <div class="sheet" id="calSheet" role="dialog" aria-modal="true" aria-label="Calendar" aria-hidden="true">
@@ -598,6 +1256,40 @@
     <h2 class="sheet-title" id="editTitle">Edit task</h2>
   </div>
   <textarea class="field" id="editText" rows="2" maxlength="200" aria-label="Task" enterkeyhint="done"></textarea>
+  <p class="sec">Urgency</p>
+  <div class="chips" id="editChips" role="radiogroup" aria-label="Urgency">
+    <button type="button" class="uchip p1" data-p="1" role="radio">Critical</button>
+    <button type="button" class="uchip p2" data-p="2" role="radio">High</button>
+    <button type="button" class="uchip p3" data-p="3" role="radio">Medium</button>
+    <button type="button" class="uchip p4" data-p="4" role="radio">Low</button>
+  </div>
+  <p class="sec">Category</p>
+  <div class="seg" id="editCat" role="radiogroup" aria-label="Category">
+    <button type="button" data-c="work" role="radio">Work</button>
+    <button type="button" data-c="personal" role="radio">Personal</button>
+  </div>
+  <p class="sec">Date</p>
+  <input type="date" class="field" id="editDate" aria-label="Date">
+  <div id="dateOptions" role="group" aria-label="Quick dates">
+    <button type="button" data-days="0">Today</button>
+    <button type="button" data-days="1">Tomorrow</button>
+    <button type="button" data-days="7">In 7 days</button>
+  </div>
+  <p class="sec">Repeat</p>
+  <div class="rchips" id="editRepeat" role="radiogroup" aria-label="Repeat">
+    <button type="button" class="rchip" data-r="none" role="radio">Never</button>
+    <button type="button" class="rchip" data-r="daily" role="radio">Daily</button>
+    <button type="button" class="rchip" data-r="weekdays" role="radio">Weekdays</button>
+    <button type="button" class="rchip" data-r="weekly" role="radio">Weekly</button>
+    <button type="button" class="rchip" data-r="monthly" role="radio">Monthly</button>
+    <button type="button" class="rchip" data-r="quarterly" role="radio">Quarterly</button>
+    <button type="button" class="rchip" data-r="yearly" role="radio">Yearly</button>
+  </div>
+  <p class="repeat-note" id="repeatNote" hidden></p>
+  <button type="button" class="remind-btn" id="editRemind" hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+    Remind me in Google Calendar
+  </button>
   <p class="sec">Sub-tasks</p>
   <ul class="sub-edit" id="editSubs"></ul>
   <form class="sub-add" id="subForm" autocomplete="off">
@@ -625,35 +1317,6 @@
     </label>
   </div>
   <p class="photo-note" id="photoNote" hidden></p>
-  <p class="sec">Urgency</p>
-  <div class="chips" id="editChips" role="radiogroup" aria-label="Urgency">
-    <button type="button" class="uchip p1" data-p="1" role="radio">Critical</button>
-    <button type="button" class="uchip p2" data-p="2" role="radio">High</button>
-    <button type="button" class="uchip p3" data-p="3" role="radio">Medium</button>
-    <button type="button" class="uchip p4" data-p="4" role="radio">Low</button>
-  </div>
-  <p class="sec">Category</p>
-  <div class="seg" id="editCat" role="radiogroup" aria-label="Category">
-    <button type="button" data-c="work" role="radio">Work</button>
-    <button type="button" data-c="personal" role="radio">Personal</button>
-  </div>
-  <p class="sec">Date</p>
-  <input type="date" class="field" id="editDate" aria-label="Date">
-  <p class="sec">Repeat</p>
-  <div class="rchips" id="editRepeat" role="radiogroup" aria-label="Repeat">
-    <button type="button" class="rchip" data-r="none" role="radio">Never</button>
-    <button type="button" class="rchip" data-r="daily" role="radio">Daily</button>
-    <button type="button" class="rchip" data-r="weekdays" role="radio">Weekdays</button>
-    <button type="button" class="rchip" data-r="weekly" role="radio">Weekly</button>
-    <button type="button" class="rchip" data-r="monthly" role="radio">Monthly</button>
-    <button type="button" class="rchip" data-r="quarterly" role="radio">Quarterly</button>
-    <button type="button" class="rchip" data-r="yearly" role="radio">Yearly</button>
-  </div>
-  <p class="repeat-note" id="repeatNote" hidden></p>
-  <button type="button" class="remind-btn" id="editRemind" hidden>
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-    Remind me in Google Calendar
-  </button>
   <div class="edit-actions">
     <button type="button" class="btn danger" id="editDelete">Delete</button>
     <button type="button" class="btn primary" id="editSave">Save</button>
@@ -672,11 +1335,11 @@
     <button type="button" data-m="light" role="radio">Light</button>
     <button type="button" data-m="dark" role="radio">Dark</button>
   </div>
-  <p class="sec">Accent colour</p>
+  <p class="sec">Accent colour <span id="accentName"></span></p>
   <div class="swatches" id="swatches" role="radiogroup" aria-label="Accent colour"></div>
   <div class="menu-sep"></div>
   <p class="sec">Backup &amp; restore</p>
-  <p class="menu-note">Your tasks are saved on this phone only. Export a backup now and then (photos, files, diary and Shiftbook notes and logbook included) so you can get them back if you clear your browser data or change phones.</p>
+  <p class="menu-note">Your data stays on this device. Export tasks, attachments, diary and Shiftbook before changing phones or clearing browser data.</p>
   <button type="button" class="menu-item" id="exportBtn">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span>
     <span><b>Export backup</b><span class="sub" id="lastBackup"></span></span>
@@ -700,6 +1363,7 @@
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
     </button>
     <h2 id="dTitle">Diary</h2>
+    <button type="button" id="dDone" hidden>Done</button>
     <button type="button" class="icon-btn" id="dLockNow" aria-label="Lock the diary now" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
     <button type="button" class="icon-btn" id="dDelete" aria-label="Delete this entry" hidden>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>
@@ -723,8 +1387,14 @@
   </div>
 
   <div class="d-view" id="dList" hidden>
+    <div id="diaryFilter" hidden>
+      <label class="query"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Zm-2 5 6 6"/></svg>
+        <input type="search" id="dSearch" maxlength="120" placeholder="Search entries or dates" aria-label="Search diary" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      </label>
+      <div id="dMatches" role="status"></div>
+    </div>
     <div id="dEntries"></div>
-    <div class="d-empty" id="dEmpty" hidden><b>Nothing written yet</b>Tap <i>New entry</i> to write anything: your day, ideas, worries, plans.</div>
+    <div class="d-empty" id="dEmpty" hidden><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm14 14H5a2 2 0 0 0-2 2M8 8h7m-7 4h5"/></svg><b>Nothing written yet</b>Tap <i>New entry</i> to write about your day.</div>
     <div class="card d-lockcard" id="dLockCard">
       <div class="d-lockrow"><b>PIN lock</b><span class="d-lockstate" id="dLockState">Off</span></div>
       <p class="d-lockdesc" id="dLockDesc"></p>
@@ -741,7 +1411,7 @@
         <div class="d-lockbtns"><button type="button" class="btn plain" id="dPinCancel">Cancel</button><button type="submit" class="btn primary">Save PIN</button></div>
       </form>
     </div>
-    <p class="d-privacy">Your diary is kept only on this phone and in backups you export, separate from your tasks, reminders and calendar.</p>
+    <p class="d-privacy">Entries stay on this device and in your exported backups. Task search skips your diary.</p>
   </div>
 
   <div class="d-view d-editor" id="dEditor" hidden>
@@ -784,17 +1454,15 @@
     <div class="grab" aria-hidden="true"><span></span></div>
   </div>
   <div class="about">
-    <div class="about-icon" aria-hidden="true">
-      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M8.5 13.5l2.5 2.5 4.5-4.5"/></svg>
-    </div>
+    <img class="about-icon" src="icon-192.png?v=16" alt="Ballecer Digital">
     <h2 id="aboutTitle">Todo List</h2>
-    <p class="ver">Version <span id="appVersion">1.4</span></p>
-    <p class="about-desc">A simple todo list for work and personal tasks, with urgency levels, sub-tasks, repeating tasks, photo and file attachments, critical alerts, a pull-up calendar and a private diary. Everything is saved on this device.</p>
+    <p class="ver">Version <span id="appVersion">1.7</span></p>
+    <p class="about-desc">Plan your week, search your tasks and keep track of your shifts. Tasks, diary entries and Shiftbook notes stay on this device. Export a backup before changing devices or clearing browser data. Voice typing may use an online speech service.</p>
     <div class="about-card">
-      <div class="row"><span>Made by</span><b>CDDigital</b></div>
-      <div class="row"><span>Designed with</span><b>Claude Code</b></div>
+      <div class="row"><span>Made by</span><b>Ballecer Digital</b></div>
+      <div class="row"><span>Original design</span><b>CDDigital · Claude Code</b></div>
     </div>
-    <p class="copy" id="copyright">© 2026 CDDigital. All rights reserved.</p>
+    <p class="copy" id="copyright">© 2026 Ballecer Digital. All rights reserved.</p>
   </div>
 </div>
 
@@ -822,7 +1490,7 @@
   </div>
   <p class="status" id="alertStatus" hidden></p>
   <button class="link-btn" id="testBtn" type="button" hidden>Send a test notification</button>
-  <p class="note"><b>Need an exact time?</b> Open a Critical task and tap <i>Remind me in Google Calendar</i>, or tap the bell next to it. Calendar will alert you on time, even when this app is closed.</p>
+  <p class="note"><b>Need an exact time?</b> Open a Critical task and tap <i>Remind me in Google Calendar</i>, or tap the bell next to it. Save the event and check its notification time in Calendar.</p>
 </div>
 
 <div class="sheet" id="workSheet" role="dialog" aria-modal="true" aria-labelledby="workTitle" aria-hidden="true">
@@ -841,21 +1509,20 @@
   <p class="menu-note" id="workTestStatus" role="status" hidden></p>
   <p class="status" id="workSoundStatus" role="status"></p>
   <button type="button" class="link-btn" id="workNotify" hidden>Allow notifications</button>
-  <p class="menu-note">Keep Todo List on screen with media volume up. Chrome can pause alarms when you switch apps or lock your phone.</p>
+  <p class="menu-note">Keep Todo List open with media volume up. Locking your phone or switching apps can pause alarms.</p>
   <details class="clock-guide">
-    <summary>Set up alarms in Android Clock for a locked phone</summary>
+    <summary>Use Android Clock when your phone is locked</summary>
     <a href="morning-bells.wav" download="Morning Bells.wav">Download Morning Bells</a>
     <p>In Clock, tap Alarm → +. Set each time and its repeat days below. Tap the alarm sound, choose Add new and select Morning Bells.</p>
     <div id="workClockList"></div>
     <p class="menu-note">These are your saved times. Update Clock separately when your schedule changes.</p>
   </details>
-  <p class="menu-note" id="workHelp">Choose the day your shift starts. Enter check-in first. Earlier times fall on the next day. Leave a time blank to skip it.</p>
+  <p class="menu-note" id="workHelp">Start with check-in. Earlier times count toward the next day. Leave unused times blank.</p>
   <form id="workForm" aria-describedby="workHelp">
     <label class="sec" for="workDay">Shift day</label>
     <select class="field" id="workDay"></select>
     <div id="workTimes"></div>
     <button type="button" class="link-btn" id="workCopy">Copy these times to Mon–Fri</button>
-    <div class="edit-actions"><button type="submit" class="btn primary" id="workSave">Save schedule</button></div>
     <p class="status" id="workStatus" role="status" hidden></p>
   </form>
   <div class="menu-sep"></div>
@@ -863,7 +1530,8 @@
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span>
     <span><b>Export calendar alerts</b><span class="sub">Repeating weekly · .ics file</span></span>
   </button>
-  <p class="menu-note" id="workExportHelp">For alerts with Todo List closed, import this file into the calendar you use on your phone and check that notifications are set for the event time. Google Calendar imports on a computer. If your hours change, replace the old events with a fresh export.</p>
+  <p class="menu-note" id="workExportHelp">Import the file into your calendar and check the notification time. For Google Calendar, import on a computer. Replace the events when your schedule changes.</p>
+  <div class="edit-actions"><button type="submit" form="workForm" class="btn primary" id="workSave">Save schedule</button></div>
 </div>
 
 <!-- Selection bar (replaces the add bar while selecting) -->
@@ -1417,6 +2085,13 @@ dialog textarea,dialog p+button{margin-top:18px}
  .logField input[type=date]{font-size:13px;padding-inline:3px}
  .logFilters select{font-size:13px}
 }
+/* Keep the microphone out of the text column and retain the original field labels. */
+.voiceField{position:relative;display:block;margin-top:9px}
+#modal .voiceField,.logField .voiceField,.trainingNotes .voiceField{margin-top:0}
+#modal .voiceField textarea,.logField .voiceField textarea,.trainingNotes .voiceField textarea,.voiceField textarea{margin:0;padding-right:54px}
+.voiceField .micBtn{display:grid;place-items:center;position:absolute;right:6px;top:6px;color:var(--teal);background:var(--pale);border-radius:11px;width:40px;height:40px}
+.voiceField .micBtn:active{transform:scale(.95)}
+@media print{.voiceField .micBtn{display:none!important}}
 /* The lesson track has its own progress, independent of the three shift tasks. */
 :host{--coach:#4f48a3;--coach-bg:#f1effe;--coach-rule:#dfdcfa}
 :host-context([data-theme=dark]){--coach:#c4c2ff;--coach-bg:#2a2845;--coach-rule:#454067}
@@ -1498,11 +2173,83 @@ dialog textarea,dialog p+button{margin-top:18px}
  .courseTabs,.lessonActions,.leadLink,.coachNotes button,#coachSaved{display:none!important}
  .lessonGrid .decision{padding:7px}
 }
+.brandIcon{border-radius:9px;margin-inline:1px 3px}
+@media(min-width:951px) and (max-width:1110px){.brandIcon{display:none}}
+@media print{.brandIcon{display:none}}
+/* Share the Todo masthead, navigation and focus states. */
+@media screen{
+ .bar,:host-context([data-theme=dark]) .bar{background:var(--inkBand);color:white;border:0}
+ .bar .brand,.bar .actions #saveState,.bar .actions .gear{color:white}
+ .bar .brand .icon,.bar .actions #saveState .icon{color:var(--mint)}
+ .bar #saveState span{color:#d9ede8}
+ .bar .gear{border:1px solid #ffffff38;background:#ffffff0d}
+ .bar .brandIcon{box-shadow:0 0 0 1px #ffffff35}
+ .bar button:focus-visible{outline-color:var(--mint)}
+ .hero,.logsHero{border:1px solid #1238330a}
+ .hero .caps{font-weight:670}
+ .card{box-shadow:var(--lift)}
+ .num{min-height:39px}
+ .num:not([aria-current]):hover{color:var(--teal);border-color:var(--teal)}
+ .task:has(input:checked) .badge{background:var(--accent-soft);color:var(--accent)}
+ .jumpRow{display:flex;align-items:center;background:var(--card);border-radius:14px;box-shadow:var(--lift);border:1px solid var(--line);margin:var(--gutter) 0 0}
+ .jumpRow button{background:none;color:var(--text);font-size:14px;display:flex;align-items:center;justify-content:center;min-height:46px;flex:1;gap:7px;position:relative;font-weight:630;padding-inline:2px;border-radius:12px}
+ .jumpRow button+button:before{content:"";height:16px;width:1px;position:absolute;left:0;background:var(--line)}
+ .jumpRow button svg{color:var(--accent);flex:none}
+ .jumpRow button:hover{color:var(--accent);background:var(--accent-soft)}
+ #main :is(.schedule,.evening,.trainingNotes,#historyPanel,.exerciseBox,.coachNotes,.caseIntro){scroll-margin-block:14px 95px}
+ #main [tabindex="-1"]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+ .logLayout .sectionTitle{gap:8px}
+ .logLayout .toEntries{margin:0;font-size:14px;min-height:36px;gap:6px}
+ #modal{scroll-padding-block:75px 88px}
+ .logLaunch button{background:var(--bg);border-color:var(--line)}
+ .logLaunch button:hover{background:var(--accent-soft);border-color:var(--accent)}
+ .logLaunch small{line-height:1.46}
+ .logLaunch b{font-weight:690}
+ .courseTabs button{min-height:40px}
+ :host-context([data-theme=dark]) .hero{background:linear-gradient(105deg,#102f38,#16564f);border:1px solid var(--line)}
+ :host-context([data-theme=dark]) .hero h1{color:white}
+ :host-context([data-theme=dark]) .hero :is(.caps,p,.progress){color:#b9ebda}
+ :host-context([data-theme=dark]) .hero .progress b{color:white}
+}
+@media screen and (min-width:951px){
+ .bar nav,:host-context([data-theme=dark]) .bar nav{background:none}
+ .bar #nav a:not([aria-current]){color:#dceeea}
+ .bar #nav a[aria-current],.bar #nav a:hover{color:var(--mint)}
+ .bar #nav a[aria-current]:after{background:var(--mint)}
+ .toEntries{display:none}
+}
+@media screen and (max-width:950px){
+ .bar #nav{gap:0;padding-inline:4px}
+ .bar #nav a{min-width:0;flex:1}
+ #nav a[aria-current]{color:var(--accent);background:linear-gradient(to bottom,var(--accent-soft),transparent)}
+ #nav a[aria-current]:after{left:13%;right:13%}
+ .hero,.logsHero{border-radius:18px}
+ .jumpRow{margin-top:12px}
+ .jumpRow button{font-size:13px;gap:6px}
+ .logLayout .logLaunch{margin-top:10px}
+ .logLayout .toEntries{font-size:13px}
+}
+@media screen and (max-width:420px){
+ .jumpRow button{font-size:12.5px;letter-spacing:-.018em;gap:5px}
+ .jumpRow button:nth-child(2){flex:1.14}
+ .jumpRow button:last-child{flex:.92}
+ .logLaunch button{padding:11px}
+}
+@media screen and (max-width:360px){
+ .jumpRow button{font-size:11.5px;gap:3px}
+ .jumpRow button svg{width:14px}
+ .bar #nav a{font-size:10.5px}
+}
+@media print{.jumpRow,.toEntries{display:none!important}}
+@media screen{
+ :host-context([data-theme=dark]) .meter i{background:#ffffff44}
+ :host-context([data-theme=dark]) .meter i.filled{background:var(--mint)}
+}
 </style>
 <header class="bar">
  <div class="wrap top">
   <button class="brand" type="button" title="Back to Todo List" aria-label="Back to Todo List" data-act="leave">
-    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" width="24" height="24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Shiftbook
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" width="24" height="24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><img class="brandIcon" width="31" height="31" src="icon-192.png?v=16" alt="">Shiftbook
    </button>
   <nav id="nav" aria-label="Main"></nav>
   <div class="actions"><button id="saveState" data-act="settings"></button><button data-act="settings" class="iconBtn gear" aria-label="Settings and backups" title="Settings and backups"></button></div>
@@ -1631,6 +2378,41 @@ dialog textarea,dialog p+button{margin-top:18px}
 <div id="toast" role="status" aria-live="polite"></div>
 </template>
 
+<dialog id="voicePanel" aria-labelledby="voiceTitle" aria-describedby="voicePrivacy">
+  <header class="vtHead">
+    <div class="vtMark" aria-hidden="true">
+      <svg width="27" height="27" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 12v4m5.5-9v14M14 3v22m5.5-16v10M25 12v4"/></svg>
+    </div>
+    <div><h2 id="voiceTitle">Voice typing</h2><div id="voiceTarget"></div></div>
+    <button type="button" id="voiceClose" aria-label="Close voice typing">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+    </button>
+  </header>
+  <div class="vtLang" role="group" aria-label="Spoken language">
+    <button type="button" data-lang="en-PH" lang="en-PH">English (PH)</button>
+    <button type="button" data-lang="fil-PH" lang="fil">Filipino</button>
+    <button type="button" data-lang="en-US" lang="en-US">English (US)</button>
+  </div>
+  <div class="vtPage">
+    <div class="vtLine">
+      <span class="vtWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span id="voiceStatus" role="status"></span><span id="voiceCount"></span>
+    </div>
+    <textarea id="voiceText" aria-label="Transcript" placeholder="Tap Start and speak. Your words will appear here." rows="5" autocomplete="off"></textarea>
+    <div class="vtTools">
+      <button type="button" id="voiceCopy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></svg>Copy</button>
+      <button type="button" id="voiceDownload"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Save .txt</button>
+    </div>
+  </div>
+  <p id="voiceHint" role="status" hidden></p>
+  <p id="voiceLimit" role="status" hidden></p>
+  <p id="voicePrivacy">Your browser may send speech online for recognition. This app doesn’t save audio.</p>
+  <div class="vtActions">
+    <button type="button" id="voiceStart" autofocus><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.4" y="2" width="7.2" height="12.5" rx="3.6"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-3 0h6"/></svg><i class="vtStop" aria-hidden="true"></i><span>Start</span></button>
+    <button type="button" id="voiceInsert">Use text</button>
+  </div>
+</dialog>
+
 <dialog id="workAlarm" aria-labelledby="workAlarmTitle" aria-describedby="workAlarmTime workAlarmMessage">
   <div class="sec">Employee Time Record</div>
   <h2 id="workAlarmTitle"></h2>
@@ -1722,7 +2504,17 @@ dialog textarea,dialog p+button{margin-top:18px}
   var filter = ui.filter === "work" || ui.filter === "personal" ? ui.filter : "all";
   var matches = function(x){ return filter === "all" || x.cat === filter; };
 
-  function sortOpen(a, b){ return (a.prio - b.prio) || (a.created - b.created); }
+  $("taskOrder").value = ["newest", "oldest"].includes(ui.taskOrder) ? ui.taskOrder : "priority";
+  $("taskOrder").onchange = function(){
+    ui.taskOrder = this.value;
+    saveUi();
+    renderList();
+  };
+  function sortOpen(a, b){
+    if (ui.taskOrder === "newest") return b.created - a.created;
+    if (ui.taskOrder === "oldest") return a.created - b.created;
+    return (a.prio - b.prio) || (a.created - b.created);
+  }
 
   function relative(k){
     var diff = Math.round((dateOf(k) - dateOf(todayKey())) / 86400000);
@@ -1806,16 +2598,19 @@ dialog textarea,dialog p+button{margin-top:18px}
 
   // ---------- Header ----------
   function renderHeader(){
-    shiftButton.hidden = filter === "personal";
+    $("shiftHub").hidden = filter === "personal";
+    renderRange();
     var t = todayKey();
+    var items=tasks.filter(onScreen);
+    var done=items.filter(function(x){return x.done;}).length;
+    $("progress").hidden=!items.length;
+    $("bar").style.width=(items.length ? done / items.length * 100 : 0)+"%";
+    $("progressText").textContent=done===items.length ? "All done ✓" : done+" of "+items.length+" done";
     if (isAll()){
-      var openN = tasks.filter(function(x){ return !x.done && matches(x); }).length;
+      var openN = items.length - done;
       $("dateMain").textContent = "All tasks";
       $("dateSub").textContent = openN ? plural(openN, "unfinished task") + " across all dates" : "Every date";
       $("todayChip").hidden = false;
-      var all = tasks.filter(matches), allDone = all.filter(function(x){ return x.done; }).length;
-      $("bar").style.width = all.length ? (allDone / all.length * 100) + "%" : "0";
-      $("progressText").textContent = !all.length ? "No tasks yet" : allDone === all.length ? "All done ✓" : allDone + " of " + all.length + " done";
       $("addDateLabel").textContent = "Today";
       composer.classList.remove("other-day");
       $("taskInput").placeholder = "Add a task for today";
@@ -1829,12 +2624,6 @@ dialog textarea,dialog p+button{margin-top:18px}
       ? d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: sameYear ? undefined : "numeric" })
       : d.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
     $("todayChip").hidden = selected === t;
-
-    var items = tasks.filter(function(x){ return x.date === selected && matches(x); });
-    var done = items.filter(function(x){ return x.done; }).length;
-    $("bar").style.width = items.length ? (done / items.length * 100) + "%" : "0";
-    $("progressText").textContent = !items.length ? "No tasks yet"
-      : done === items.length ? "All done ✓" : done + " of " + items.length + " done";
 
     $("addDateLabel").textContent = chipDate(selected);
     composer.classList.toggle("other-day", selected !== t);
@@ -1916,7 +2705,8 @@ dialog textarea,dialog p+button{margin-top:18px}
     text.textContent = tk.text;
     var meta = document.createElement("span");
     meta.className = "meta";
-    meta.innerHTML = "<i></i>";
+    var urgency = document.createElement("span");
+    urgency.className = "urgency";
     if (!tk.done && tk.date < todayKey()){
       var n = daysLate(tk.date);
       var lt = document.createElement("span");
@@ -1925,11 +2715,12 @@ dialog textarea,dialog p+button{margin-top:18px}
       lt.append((isAll() ? "" : shortDate(tk.date) + " · ") + (n === 1 ? "1 day late" : n + " days late"));
       meta.insertBefore(lt, meta.firstChild);
     }
-    meta.append(PRIO[tk.prio]);
+    urgency.textContent = PRIO[tk.prio];
+    meta.append(urgency);
     if (filter === "all"){
       var cat = document.createElement("span");
       cat.className = "cat";
-      cat.textContent = " · " + CATS[tk.cat];
+      cat.textContent = CATS[tk.cat];
       meta.append(cat);
     }
     if (REPEAT[tk.repeat]){
@@ -2075,16 +2866,31 @@ dialog textarea,dialog p+button{margin-top:18px}
     $("empty").hidden = open.length > 0;
     if (open.length === 0 && isAll()){
       var w = filter === "all" ? "" : CATS[filter].toLowerCase() + " ";
-      $("emptyTitle").textContent = done.length ? "Everything is done 🎉" : "No " + w + "tasks yet";
-      $("emptySub").textContent = done.length ? "No unfinished " + w + "tasks on any date." : "Type a task in the box below to add it.";
+      $("emptyTitle").textContent = done.length ? "Everything is done" : "No " + w + "tasks yet";
+      $("emptySub").textContent = done.length ? "No unfinished " + w + "tasks on any date." : "Type a task or use the microphone.";
     } else if (open.length === 0){
       if (done.length){
-        $("emptyTitle").textContent = "All done" + (isToday ? " for today" : "") + " 🎉";
-        $("emptySub").textContent = "Nice work. Add more below if something comes up.";
+        $("emptyTitle").textContent = "All done" + (isToday ? " for today" : "");
+        $("emptySub").textContent = "You’ve finished every task on this list.";
       } else {
         var what = filter === "all" ? "" : CATS[filter].toLowerCase() + " ";
-        $("emptyTitle").textContent = isToday ? (what ? "No " + what + "tasks today" : "Nothing on your list yet") : "No " + what + "tasks on " + shortDate(selected);
-        $("emptySub").textContent = "Type a task in the box below to add it.";
+        $("emptyTitle").textContent = isToday ? (what ? "No " + what + "tasks today" : "No tasks for today") : "No " + what + "tasks on " + shortDate(selected);
+        $("emptySub").textContent = "Type a task or use the microphone.";
+      }
+    }
+
+    $("emptyTomorrow").hidden = !isToday;
+    $("emptyAddLabel").textContent = done.length ? "Add another task" : "Add task";
+    var upcoming=$("upcoming");
+    upcoming.hidden=true;
+    if(!open.length && !isAll()){
+      var nextDate=tasks.reduce(function(soonest,task){
+        return !task.done && matches(task) && task.date>selected && (!soonest || task.date<soonest) ? task.date : soonest;
+      },null);
+      if(nextDate){
+        upcoming.textContent="Next tasks · "+chipDate(nextDate)+" →";
+        upcoming.onclick=function(){selectDay(nextDate);};
+        upcoming.hidden=false;
       }
     }
 
@@ -2101,7 +2907,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     dl.hidden = done.length === 0 || collapsed;
 
     if (justAdded){
-      var row = list.querySelector('[data-id="' + justAdded + '"]');
+      var row = Array.from(list.querySelectorAll(".task")).find(function(el){ return el.dataset.id === justAdded; });
       if (row) row.scrollIntoView({ block: "nearest", behavior: "smooth" });
       justAdded = null;
     }
@@ -2166,6 +2972,7 @@ dialog textarea,dialog p+button{margin-top:18px}
   }
   function renderSelection(){
     document.body.classList.toggle("selecting", selecting);
+    document.querySelectorAll("#appTop,.datePanel,.notices,#agendaHead,#shiftHub").forEach(function(el){el.inert=selecting;});
     $("selbar").hidden = !selecting;
     if (!selecting) return;
     // only tasks on screen can stay selected
@@ -2302,9 +3109,21 @@ dialog textarea,dialog p+button{margin-top:18px}
     paintChips($("addChips"), addPrio);
     paintSeg($("addCat"), addCat);
     $("composerInput").className = "composer-input p" + addPrio;
-    $("sendBtn").disabled = !input.value.trim();
+    $("sendBtn").classList.toggle("hasText", !!input.value.trim());
   }
   function setActive(on){ composer.classList.toggle("active", on); }
+  function dayAhead(offset){
+    var date = new Date();
+    date.setDate(date.getDate() + offset);
+    return keyOf(date);
+  }
+  $("emptyAdd").onclick = function(){ input.focus(); };
+  $("emptyTomorrow").onclick = function(){ selectDay(dayAhead(1)); input.focus(); };
+  $("minimizeDraft").onclick = function(){ input.blur(); setActive(false); };
+  input.addEventListener("keydown",function(e){
+    if(e.key === "Escape"){ input.blur(); setActive(false); }
+  });
+
 
   input.addEventListener("focus", function(){ setActive(true); });
 
@@ -2329,7 +3148,7 @@ dialog textarea,dialog p+button{margin-top:18px}
   })();
   input.addEventListener("blur", function(){
     setTimeout(function(){
-      if (document.activeElement !== input && !input.value.trim()){
+      if (document.activeElement !== input && !input.value.trim() && !$("voicePanel").open){
         setActive(false);
         addPrio = DEFAULT_PRIO;     // next time it opens on Medium again
         paintComposer();
@@ -2369,7 +3188,11 @@ dialog textarea,dialog p+button{margin-top:18px}
     save();
     input.value = "";
     paintComposer();
-    input.blur();                      // done: close the keyboard and the urgency/category row
+    // A voice task can be submitted without ever focusing the keyboard.
+    input.blur();
+    setActive(false);
+    addPrio = DEFAULT_PRIO;
+    paintComposer();
     render();
     if (!matches(tk)){
       toast("Added to " + CATS[tk.cat] + " (hidden by the " + CATS[filter] + " filter)", "Show all", function(){ setFilter("all"); });
@@ -2760,6 +3583,9 @@ dialog textarea,dialog p+button{margin-top:18px}
       b.setAttribute("aria-checked", String(on));
     });
     var dk = isDateKey($("editDate").value) ? $("editDate").value : (editing ? editing.date : todayKey());
+    $("dateOptions").querySelectorAll("button").forEach(function(b){
+      b.setAttribute("aria-pressed", String(dayAhead(+b.dataset.days) === dk));
+    });
     var sameDate = editing && dk === editing.date && editing.repeat === editRepeat;
     var note = $("repeatNote");
     note.hidden = editRepeat === "none";
@@ -2785,6 +3611,12 @@ dialog textarea,dialog p+button{margin-top:18px}
     editRepeat = b.dataset.r;
     paintEdit();
   });
+  $("dateOptions").onclick = function(e){
+    var b = e.target.closest("button[data-days]");
+    if (!b) return;
+    $("editDate").value = dayAhead(+b.dataset.days);
+    paintEdit();
+  };
   $("editDate").addEventListener("change", paintEdit);
   function saveEdit(){
     if (!editing) return;
@@ -2832,8 +3664,24 @@ dialog textarea,dialog p+button{margin-top:18px}
   var backdrop = $("backdrop"), calSheet = $("calSheet"), alertSheet = $("alertSheet"), editSheet = $("editSheet"), menuSheet = $("menuSheet"), aboutSheet = $("aboutSheet"), workSheet = $("workSheet");
   var openEl = null;
 
+  var sheetOrigin = null;
+  function blockAgenda(block){
+    document.querySelector("body > .wrap").inert = composer.inert = block;
+  }
+  document.querySelectorAll(".sheet:not(#findSheet) .sheet-top").forEach(function(top){
+    var x = document.createElement("button");
+    x.type = "button";
+    x.className = "closeSheet";
+    x.setAttribute("aria-label","Close");
+    x.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>';
+    x.onclick = function(){ closeSheet(); };
+    top.append(x);
+  });
   function openSheet(el){
+    $("toast").classList.remove("show");
+    var origin = openEl ? sheetOrigin : document.activeElement;
     if (openEl) closeSheet(true);
+    sheetOrigin = origin;
     openEl = el;
     if (el === calSheet){
       var d = dateOf(addDate());
@@ -2851,6 +3699,9 @@ dialog textarea,dialog p+button{margin-top:18px}
     el.setAttribute("aria-hidden", "false");
     el.inert = false;
     el.scrollTop = 0;
+    blockAgenda(true);
+    el.tabIndex = -1;
+    el.focus({preventScroll:true});
     document.body.classList.add("lock");
     // let the phone's Back button close the sheet
     if (!(history.state && history.state.sheet)){ try { history.pushState({ sheet: true }, ""); } catch(e){} }
@@ -2861,22 +3712,30 @@ dialog textarea,dialog p+button{margin-top:18px}
     openEl = null;
     el.classList.remove("open");
     backdrop.classList.remove("open");
-    el.setAttribute("aria-hidden", "true");
-    el.inert = true;
     if (document.activeElement && el.contains(document.activeElement)) document.activeElement.blur();
+    el.inert = true;
+    el.setAttribute("aria-hidden", "true");
     document.body.classList.remove("lock");
+    blockAgenda(false);
+    if (sheetOrigin && sheetOrigin.isConnected) sheetOrigin.focus({preventScroll:true});
+    sheetOrigin = null;
+    if (el === $("findSheet")){
+      clearSearch();
+      $("findBtn").focus({preventScroll:true});
+    }
     if (el === calSheet) view = null;
     if (el === editSheet) editing = null;
     if (!keepHistory && history.state && history.state.sheet){ goBack(); }
   }
-  [calSheet, alertSheet, editSheet, menuSheet, aboutSheet, workSheet].forEach(function(s){ s.inert = true; });
+  [calSheet, alertSheet, editSheet, menuSheet, aboutSheet, workSheet, $("findSheet")].forEach(function(s){ s.inert = true; });
   $("aboutBtn").onclick = function(){ openSheet(aboutSheet); };
   (function(){
     var y = new Date().getFullYear();
-    $("copyright").textContent = "© " + (y > 2026 ? "2026–" + y : "2026") + " CDDigital. All rights reserved.";
+    $("copyright").textContent = "© " + (y > 2026 ? "2026–" + y : "2026") + " Ballecer Digital. All rights reserved.";
   })();
   window.addEventListener("popstate", function(){
     if (skipPop > 0){ skipPop--; return; }     // a step back the app took itself, not the Back button
+    if ($("voicePanel").open){ speech.close(true); return; }
     if (!shiftHost.hidden){ leavePlanner(true); return; }
     if (history.state && history.state.shiftbook){ showPlanner(true); return; }
     if (!$("viewer").hidden) closeViewer(true);
@@ -2886,7 +3745,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     else if (selecting) exitSelect(true);
   });
   document.addEventListener("keydown", function(e){
-    if (e.key !== "Escape" || $("workAlarm").open) return;
+    if (e.key !== "Escape" || $("workAlarm").open || $("voicePanel").open) return;
     if (!shiftHost.hidden){
       if (!shiftbook.dialogOpen()) leavePlanner(false);
       return;
@@ -2899,10 +3758,30 @@ dialog textarea,dialog p+button{margin-top:18px}
   backdrop.onclick = function(){ closeSheet(); };
   document.querySelectorAll(".grab").forEach(function(g){ g.onclick = function(){ closeSheet(); }; });
 
+  var fieldRevealTimer;
+  function fitActiveField(){
+    clearTimeout(fieldRevealTimer);
+    fieldRevealTimer = setTimeout(function(){
+      var field = document.activeElement;
+      if (!openEl || !openEl.contains(field) || !field.matches("input, textarea, select")) return;
+      if (openEl === $("findSheet")) return;
+      var header = openEl.querySelector(".sheet-top");
+      var actions = openEl.querySelector(".edit-actions");
+      var top = header.getBoundingClientRect().bottom + 8;
+      var bottom = (actions ? actions.getBoundingClientRect().top : openEl.getBoundingClientRect().bottom) - 8;
+      var rect = field.getBoundingClientRect();
+      if (rect.top < top || rect.bottom > bottom) {
+        openEl.scrollTop += rect.top - top - Math.max(0, (bottom - top - rect.height) / 2);
+      }
+    }, 125);
+  }
+  window.addEventListener("resize", fitActiveField);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", fitActiveField);
+
   // drag the top of a sheet down to close it
   document.querySelectorAll(".sheet-top").forEach(function(top){
     var sheet = top.parentElement, start = null, dy = 0;
-    top.addEventListener("touchstart", function(e){ start = e.touches[0].clientY; dy = 0; sheet.style.transition = "none"; }, { passive: true });
+    top.addEventListener("touchstart", function(e){ if (e.target.closest("button")) return; start = e.touches[0].clientY; dy = 0; sheet.style.transition = "none"; }, { passive: true });
     top.addEventListener("touchmove", function(e){
       if (start === null) return;
       dy = Math.max(0, e.touches[0].clientY - start);
@@ -2917,27 +3796,186 @@ dialog textarea,dialog p+button{margin-top:18px}
     });
   });
 
+  // The month dialog and the inline calendar share dates and priority dots.
+  var desktop = window.matchMedia("(min-width:800px)");
+  var rangeGrid = $("rangeGrid");
+  var rangeDays = $("rangeDays");
+  var weekdays = Array.from({length:7}, function(_, i){
+    return new Date(2026, 0, 4+i).toLocaleDateString("en-US", {weekday:"short"});
+  });
+  weekdays.forEach(function(name){
+    var label = document.createElement("span");
+    label.textContent = name;
+    rangeDays.append(label);
+  });
+  function renderRange(){
+    var allDates = isAll();
+    $("allDates").hidden = selected !== todayKey();
+    $("dateArrows").hidden = $("dateRibbon").hidden = allDates;
+    if (allDates) return;
+    var unit = desktop.matches ? "month" : "week";
+    $("prevRange").setAttribute("aria-label", "Previous " + unit);
+    $("nextRange").setAttribute("aria-label", "Next " + unit);
+    var date = dateOf(selected);
+    $("rangeTitle").textContent = date.toLocaleDateString(undefined, { month:"long",year:"numeric" });
+    drawDays(rangeGrid, date, !desktop.matches);
+  }
+  function stepRange(step){
+    if (selecting || isAll()) return;
+    var d = dateOf(selected);
+    d.setDate(d.getDate()+7*step);
+    selectDay(desktop.matches ? addMonths(selected, step) : keyOf(d));
+  }
+  $("allDates").onclick = function(){selectDay(ALL);};
+  $("prevRange").onclick = function(){stepRange(-1);};
+  $("nextRange").onclick = function(){stepRange(1);};
+  if(desktop.addEventListener) desktop.addEventListener("change",renderRange);
+  else desktop.addListener(renderRange);
+  rangeGrid.addEventListener("click",function(event){
+    var btn = event.target.closest(".day");
+    if (!btn || selecting) return;
+    selectDay(btn.dataset.key);
+    if (!event.detail) rangeGrid.querySelector(".sel").focus({preventScroll:true});
+  });
+  var ribbonStart;
+  rangeGrid.addEventListener("touchstart",function(e){
+    ribbonStart=e.touches.length===1 ? e.touches[0] : null;
+  },{passive:true});
+  rangeGrid.addEventListener("touchcancel",function(){ribbonStart=null;});
+  rangeGrid.addEventListener("touchend",function(e){
+    if(!ribbonStart) return;
+    var last=e.changedTouches[0];
+    var dx=last.clientX-ribbonStart.clientX, dy=last.clientY-ribbonStart.clientY;
+    ribbonStart=null;
+    if(Math.abs(dx)>55 && Math.abs(dx)>2*Math.abs(dy)){
+      if(e.cancelable)e.preventDefault();
+      stepRange(dx<0?1:-1);
+    }
+  },{passive:false});
+
+  // Use the date on each result, including finished tasks on other days.
+  var findStatus="all", findLimit=30;
+  function clearSearch(){
+    $("findText").value="";
+    findStatus="all";
+    findLimit=30;
+    $("findResults").replaceChildren();
+  }
+  function searchTasks(keepScroll){
+    var query=$("findText").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    var results=$("findResults");
+    $("findFilters").querySelectorAll("button").forEach(function(btn){
+      var active=btn.dataset.status===findStatus;
+      btn.classList.toggle("on",active);
+      btn.setAttribute("aria-pressed",String(active));
+    });
+    if(!keepScroll){findLimit=30;results.scrollTop=0;}
+    var found=tasks.filter(function(task){
+      if(findStatus!=="all" && !!task.done!==(findStatus==="done")) return false;
+      var fields=[task.text,task.date,CATS[task.cat],PRIO[task.prio]];
+      (task.subs||[]).forEach(function(sub){fields.push(sub.text);});
+      (task.files||[]).forEach(function(file){fields.push(file.name);});
+      var haystack=fields.join(" ").toLowerCase();
+      return query.every(function(word){return haystack.includes(word);});
+    }).sort(function(a,b){
+      if(a.done!==b.done) return a.done?1:-1;
+      if(a.date!==b.date) return (a.date<b.date?-1:1)*(a.done?-1:1);
+      return sortOpen(a,b);
+    });
+    $("findCount").textContent=found.length ? plural(found.length,"result")+" across all dates" : "No matching tasks. Try a different word or status.";
+    var rows=document.createDocumentFragment();
+    found.slice(0,findLimit).forEach(function(task){
+      var row=document.createElement("button");
+      row.type="button";
+      var dot=document.createElement("i");
+      dot.className="dot p"+task.prio;
+      var name=document.createElement("span");
+      name.textContent=task.text;
+      var meta=document.createElement("small");
+      meta.textContent=[groupLabel(task.date,!task.done).text,CATS[task.cat],task.done?"Completed":PRIO[task.prio]].join(" · ");
+      name.append(meta);
+      row.append(dot,name);
+      row.onclick=function(){
+        closeSheet();
+        if(!matches(task)) setFilter("all");
+        if(task.done && ui.doneCollapsed){ui.doneCollapsed=false;saveUi();}
+        selectDay(task.date);
+        var item=Array.from($("taskArea").querySelectorAll(".task")).find(function(el){return el.dataset.id===task.id;});
+        if(item){
+          item.classList.add("new");
+          item.querySelector(".body").focus({preventScroll:true});
+          item.scrollIntoView({block:"center"});
+        }
+      };
+      rows.append(row);
+    });
+    if(found.length>findLimit){
+      var more=document.createElement("button");
+      more.type="button";more.className="more";more.textContent="Show more";
+      more.onclick=function(){var start=findLimit;findLimit+=30;searchTasks(true);results.children[start].focus();};
+      rows.append(more);
+    }
+    results.replaceChildren(rows);
+  }
+  $("findBtn").onclick=function(){
+    if(selecting)return;
+    clearSearch();
+    openSheet($("findSheet"));
+    searchTasks();
+    $("findText").focus({preventScroll:true});
+  };
+  $("closeFind").onclick=function(){closeSheet();};
+  $("findText").oninput=function(){searchTasks();};
+  $("findFilters").onclick=function(e){
+    var btn=e.target.closest("button");
+    if(!btn)return;
+    findStatus=btn.dataset.status;
+    searchTasks();
+  };
+  // Work schedules can include next-day reminders from an overnight shift.
+  function showNextPunch(next){
+    var button=$("nextPunch");
+    button.hidden=!next;
+    if(!next)return;
+    var label=next.label+" · "+chipDate(keyOf(next.at))+" · "+fmtTime(next.time);
+    var sound=workSound?(soundReady()?"Sound ready":"Tap to activate sound"):"Sound off";
+    button.querySelector("span").textContent=label+(workSound?"":" · Sound off");
+    button.setAttribute("aria-label","Next work reminder, "+label+", "+sound+". Edit schedule");
+  }
+  $("nextPunch").onclick=function(){openSheet(workSheet);workDay.focus({preventScroll:true});};
+
   // ---------- Calendar ----------
   function renderCalendar(){
     if (!view) return;
-    var t = todayKey();
     var first = new Date(view.y, view.m, 1);
     $("monthLabel").textContent = first.toLocaleDateString(undefined, { month: "long", year: "numeric" });
 
-    var open = {};
+    drawDays($("grid"),first,false);
+  }
+  function drawDays(grid, date, oneWeek){
+    var t = todayKey(), y = date.getFullYear(), m = date.getMonth();
+    var first = new Date(y, m, oneWeek ? date.getDate() : 1);
+    var open = Object.create(null);
     tasks.forEach(function(x){ if (!x.done && matches(x)) (open[x.date] = open[x.date] || []).push(x.prio); });
 
-    var daysInMonth = new Date(view.y, view.m + 1, 0).getDate();
-    var cells = Math.ceil((first.getDay() + daysInMonth) / 7) * 7;
-    var grid = $("grid");
+    var daysInMonth = new Date(y, m + 1, 0).getDate();
+    var cells = oneWeek ? 7 : Math.ceil((first.getDay() + daysInMonth) / 7) * 7;
     grid.innerHTML = "";
     for (var i = 0; i < cells; i++){
-      var d = new Date(view.y, view.m, 1 - first.getDay() + i);
+      var d = new Date(y, m, first.getDate() - first.getDay() + i);
       var k = keyOf(d);
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "day" + (d.getMonth() !== view.m ? " out" : "") + (k === t ? " today" : "") + (k === selected ? " sel" : "");
+      btn.className = "day" + (!oneWeek && d.getMonth() !== m ? " out" : "") + (k === t ? " today" : "") + (k === selected ? " sel" : "");
       btn.dataset.key = k;
+      if (k===t) btn.setAttribute("aria-current","date");
+      btn.setAttribute("aria-pressed", String(k===selected));
+      if (oneWeek){
+        var weekday=document.createElement("span");
+        weekday.className="weekday";
+        weekday.textContent=weekdays[d.getDay()];
+        btn.append(weekday);
+      }
 
       var num = document.createElement("span");
       num.className = "num";
@@ -2983,6 +4021,7 @@ dialog textarea,dialog p+button{margin-top:18px}
   });
 
   function shiftMonth(n){
+    if (!view) return;
     var d = new Date(view.y, view.m + n, 1);
     view = { y: d.getFullYear(), m: d.getMonth() };
     renderCalendar();
@@ -3183,7 +4222,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     navigator.serviceWorker.ready.then(function(reg){
       return reg.showNotification("🔔 Critical alerts are working", {
         body: crit.length ? "You have " + plural(crit.length, "unfinished Critical task") + "." : "You'll be reminded when Critical tasks are unfinished.",
-        icon: "icon-192.png", badge: "badge-96.png", tag: "test"
+        icon: "icon-192.png?v=16", badge: "badge-96.png?v=16", tag: "test"
       });
     }).catch(function(){ toast("Couldn't show a notification"); });
   };
@@ -3280,6 +4319,7 @@ dialog textarea,dialog p+button{margin-top:18px}
   }
   function renderWorkSound(){
     var next = nextWorkReminder(new Date());
+    showNextPunch(next);
     var playing = isPlaying();
     if (playing) acknowledgeWorkAlarm();
     $("workSound").checked = workSound;
@@ -3397,13 +4437,14 @@ dialog textarea,dialog p+button{margin-top:18px}
     $("workAlarmTitle").textContent = label;
     $("workAlarmTime").textContent = fmtTime(time);
     $("workAlarmMessage").textContent = message;
+    if ($("voicePanel").open) speech.interrupt("Listening stopped for your alarm.");
     alarmDialog.showModal();
     playWorkTone();
     if (!permitted()) return;
     navigator.serviceWorker.ready.then(function(reg){
       if (workAlarmTag !== tag) return;
       return reg.showNotification(label + " · " + fmtTime(time), {
-        body: message, icon: "icon-192.png", badge: "badge-96.png", tag: tag,
+        body: message, icon: "icon-192.png?v=16", badge: "badge-96.png?v=16", tag: tag,
         silent: !document.hidden && isPlaying(), requireInteraction: true
       }).then(function(){ if (workAlarmTag !== tag) closeWorkNotification(tag); });
     }).catch(function(){
@@ -3553,6 +4594,7 @@ dialog textarea,dialog p+button{margin-top:18px}
   function updateWorkForm(message){
     var changed = JSON.stringify(workBase) !== JSON.stringify(workDraft);
     $("workSave").disabled = !changed;
+    $("workSave").textContent = message === "Schedule saved" ? "Schedule saved" : "Save schedule";
     $("workExport").disabled = changed || !nextWorkReminder(new Date());
     $("workStatus").textContent = message || "";
     $("workStatus").hidden = !message || (!changed && message === "Unsaved changes");
@@ -3575,7 +4617,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     renderWorkSound();
     return true;
   }
-  $("workScheduleBtn").onclick = function(){ openSheet(workSheet); workDay.focus(); };
+  $("workScheduleBtn").onclick = function(){ openSheet(workSheet); workDay.focus({preventScroll:true}); };
   workDay.onchange = renderWorkDay;
   $("workCopy").onclick = function(){
     var source = workDraft[workDay.value];
@@ -3670,6 +4712,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     if (openEl === workSheet) renderWorkSound();
     if (openEl === alertSheet) renderNextWorkReminder();
     var next = nextWorkReminder(now);
+    showNextPunch(next);
     if (next) workTimer = setTimeout(checkWorkReminders, Math.min(next.at - now, 60000));
   }
 
@@ -3706,7 +4749,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     });
   }
   function workCalendar(schedule, now){
-    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//CDDigital//Todo List Work Reminders//EN", "CALSCALE:GREGORIAN"];
+    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ballecer Digital//Todo List Work Reminders//EN", "CALSCALE:GREGORIAN"];
     var stamp = now.toISOString().replace(/[-:]|\.\d{3}/g, "");
     workGroups(schedule).forEach(function(group, key){
       var start;
@@ -3760,6 +4803,7 @@ dialog textarea,dialog p+button{margin-top:18px}
       b.classList.toggle("on", on);
       b.setAttribute("aria-checked", String(on));
     });
+    $("accentName").textContent = T.ACCENTS[t.accent].name;
     var box = $("swatches");
     box.innerHTML = "";
     Object.keys(T.ACCENTS).forEach(function(k){
@@ -4005,7 +5049,8 @@ dialog textarea,dialog p+button{margin-top:18px}
     ["dLocked", "dList", "dEditor"].forEach(function(id){ $(id).hidden = id !== name; });
     $("dNew").hidden = name !== "dList";
     $("dLockNow").hidden = !(D.lock && D.key) || name === "dLocked";
-    $("dDelete").hidden = name !== "dEditor";
+    $("dDelete").hidden = $("dDone").hidden = name !== "dEditor";
+    if (name !== "dEditor") $("dText").value = "";
     $("dTitle").textContent = name === "dEditor" ? "Entry" : "Diary";
     $("diary").scrollTop = 0;
   }
@@ -4035,8 +5080,11 @@ dialog textarea,dialog p+button{margin-top:18px}
 
   function openDiary(){
     if (!canDiary){ toast("This browser can't keep a private diary"); return; }
+    $("toast").classList.remove("show");
     D.open = true;
     $("diary").hidden = false;
+    blockAgenda(true);
+    $("dBack").focus({preventScroll:true});
     document.body.classList.add("lock");
     try { history.pushState({ diary: true }, ""); } catch(e){}
     dReady.then(function(){
@@ -4048,6 +5096,9 @@ dialog textarea,dialog p+button{margin-top:18px}
     if (!D.open) return;
     D.open = false;
     $("diary").hidden = true;
+    clearDiaryView();
+    blockAgenda(false);
+    $("diaryBtn").focus({preventScroll:true});
     if (!openEl) document.body.classList.remove("lock");
     var forget = function(){ if (D.lock){ D.key = null; D.entries = []; } D.current = null; };
     flushSave().then(forget, forget);          // leaving the diary locks it again
@@ -4068,6 +5119,7 @@ dialog textarea,dialog p+button{margin-top:18px}
 
   // locked screen
   function showLocked(){
+    clearDiaryView();
     dView("dLocked");
     $("dPin").value = "";
     $("dPinErr").textContent = "";
@@ -4108,13 +5160,47 @@ dialog textarea,dialog p+button{margin-top:18px}
     renderDiaryList();
     renderLockCard();
   }
+  function clearDiaryView(){
+    $("dSearch").value = $("dText").value = $("dPin").value = $("dPin1").value = $("dPin2").value = "";
+    $("dDate").value = $("dTime").textContent = "";
+    $("dMoods").querySelectorAll("button").forEach(function(btn){
+      btn.classList.remove("on");
+      btn.setAttribute("aria-checked", "false");
+    });
+    $("dEntries").replaceChildren();
+    $("dMatches").textContent = $("dStatus").textContent = "";
+    $("diaryFilter").hidden = true;
+  }
+  $("dDone").onclick = function(){ closeEntry(); };
+  $("dSearch").oninput = renderDiaryList;
+  $("dSearch").onkeydown = function(e){
+    if (e.key === "Enter") this.blur();
+    if (e.key === "Escape" && this.value){
+      e.stopPropagation();
+      e.preventDefault();
+      this.value = "";
+      renderDiaryList();
+    }
+  };
   function renderDiaryList(){
     var box = $("dEntries");
     box.innerHTML = "";
     var list = D.entries.filter(function(e){ return e.text.trim(); }).sort(function(a, b){
       return a.date < b.date ? 1 : a.date > b.date ? -1 : b.created - a.created;
     });
-    $("dEmpty").hidden = list.length > 0;
+    var query = $("dSearch").value.trim().toLocaleLowerCase();
+    var words = query.split(/\s+/);
+    var total = list.length;
+    $("diaryFilter").hidden = !total;
+    $("dEmpty").hidden = !!total;
+    if(query) list = list.filter(function(entry){
+      var d = dateOf(entry.date);
+      var longDate = d.toLocaleDateString(undefined, {weekday:"long",month:"long",day:"numeric",year:"numeric"});
+      var source = [entry.text, entry.date, relative(entry.date), longDate].join(" ").toLocaleLowerCase();
+      return words.every(function(word){ return source.includes(word); });
+    });
+    $("dMatches").textContent = !list.length ? "No matching entries. Try another word or date." :
+      (query ? list.length + " of " : "") + total + (total === 1 ? " entry" : " entries");
     var month = null;
     list.forEach(function(e){
       var d = dateOf(e.date), m = e.date.slice(0, 7);
@@ -4139,7 +5225,9 @@ dialog textarea,dialog p+button{margin-top:18px}
         " · " + new Date(e.created).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
       var prev = document.createElement("span");
       prev.className = "d-prev";
-      prev.textContent = e.text.trim().slice(0, 300);
+      var content = e.text.trim();
+      var start = query ? Math.max(0, content.toLocaleLowerCase().indexOf(words[0]) - 25) : 0;
+      prev.textContent = (start ? "…" : "") + content.slice(start, start + 300);
       body.append(when, prev);
       b.append(mo, body);
       b.onclick = function(){ openEntry(e); };
@@ -4147,6 +5235,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     });
   }
   $("dNew").onclick = function(){
+    $("dSearch").value = "";
     var now = Date.now();
     var e = { id: uid(), date: todayKey(), text: "", mood: "", created: now, updated: now };
     D.entries.push(e);
@@ -4184,7 +5273,7 @@ dialog textarea,dialog p+button{margin-top:18px}
   function wordsLabel(){ var n = D.current ? (D.current.text.trim().match(/\S+/g) || []).length : 0; return plural(n, "word"); }
   function dStatus(){
     var e = D.current;
-    $("dStatus").textContent = e && e.text.trim() ? wordsLabel() + " · Saved" + (D.lock ? " · Encrypted" : "") : "";
+    $("dStatus").textContent = e && e.text.trim() ? wordsLabel() + " · Saved" + (D.lock ? " · Encrypted" : "") : "Entries save as you type";
   }
   function flushSave(){
     clearTimeout(D.saveTimer);
@@ -4195,7 +5284,7 @@ dialog textarea,dialog p+button{margin-top:18px}
   }
   function scheduleSave(){
     clearTimeout(D.saveTimer);
-    if (D.current && D.current.text.trim()) $("dStatus").textContent = wordsLabel() + " · Saving…";
+    if (D.current) $("dStatus").textContent = D.current.text.trim() ? wordsLabel() + " · Saving…" : "An empty entry won’t be kept";
     D.saveTimer = setTimeout(flushSave, 600);
   }
   $("dText").addEventListener("input", function(){
@@ -4251,7 +5340,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     st.classList.toggle("on", on);
     $("dLockDesc").textContent = on
       ? "Entries are encrypted with your PIN. The diary locks when you leave it or switch apps. If you forget the PIN, the entries can't be recovered."
-      : "Set a PIN so nobody who picks up your phone can read your diary. Entries are then encrypted on the phone.";
+      : "Set a PIN to encrypt your entries and lock the diary when you leave.";
     $("dSetPin").hidden = on;
     $("dChangePin").hidden = !on;
     $("dRemovePin").hidden = !on;
@@ -4359,18 +5448,30 @@ dialog textarea,dialog p+button{margin-top:18px}
     if (openEl === alertSheet) renderAlerts();
   }
 
-  // if the app stays open past midnight, follow the new day when it was showing "today"
+  // An active shift can run across midnight without a visibility event.
   var shownToday = todayKey();
+  function followToday(){
+    var t = todayKey();
+    if (t === shownToday) return false;
+    if (selected === shownToday && !input.value.trim() && !selecting) selected = t;
+    shownToday = t;
+    return true;
+  }
+  setInterval(function(){
+    if (!document.hidden && followToday()){
+      render();
+      if(openEl===$("findSheet")) searchTasks();
+    }
+  }, 30000);
   document.addEventListener("visibilitychange", function(){
     if (document.hidden){ checkWorkReminders(); return; }
     resumeWorkAlarms();
-    var t = todayKey();
-    if (t !== shownToday){ if (selected === shownToday) selected = t; shownToday = t; }
+    if (followToday() && openEl===$("findSheet")) searchTasks();
     render();
     checkNow();
   });
   window.addEventListener("storage", function(e){
-    if (e.key === KEY){ tasks = load(); render(); }
+    if (e.key === KEY){ tasks = load(); render(); if (openEl === $("findSheet")) searchTasks(); }
     if (e.key === WORK_KEY){
       workSchedule = readWorkSchedule();
       checkWorkReminders(true);
@@ -4390,7 +5491,7 @@ dialog textarea,dialog p+button{margin-top:18px}
 
   // Shiftbook runs in this document so the work alarm, draft task and open
   // calendar date survive the switch between Todo List and the planner.
-  var shiftHost = $("shiftbook"), shiftButton = $("openShiftbook"), listScroll = 0;
+  var shiftHost = $("shiftbook"), shiftButton = $("openShiftbook"), listScroll = 0, plannerTrigger = shiftButton;
   function leavePlanner(fromBack){
     if (shiftHost.hidden) return;
     shiftbook.closeDialog();
@@ -4399,7 +5500,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     if (!fromBack && history.state && history.state.shiftbook) goBack();
     render();
     window.scrollTo(0, listScroll);
-    shiftButton.focus({preventScroll:true});
+    plannerTrigger.focus({preventScroll:true});
   }
   function addPlannerTask(text, date){
     var exists = tasks.some(function(t){ return t.date === date && t.cat === "work" && t.text === text && !t.done; });
@@ -4410,8 +5511,9 @@ dialog textarea,dialog p+button{margin-top:18px}
     tasks.push(task);
     return "Added to Work for " + chipDate(date);
   }
-  function showPlanner(fromHistory){
+  function showPlanner(fromHistory, section){
     if (selecting || openEl || D.open || !shiftHost.hidden) return;
+    plannerTrigger = section==="logs" ? $("quickLogs") : section==="practice" ? $("quickLead") : shiftButton;
     listScroll = window.scrollY;
     $("toast").classList.remove("show");
     if (!fromHistory) {
@@ -4419,9 +5521,266 @@ dialog textarea,dialog p+button{margin-top:18px}
     }
     document.body.classList.add("in-planner");
     shiftHost.hidden = false;
-    shiftbook.open();
+    shiftbook.open(section);
   }
-  shiftButton.onclick = function(){ showPlanner(false); };
+  shiftButton.onclick = function(){ showPlanner(false,"plan"); };
+  $("quickLogs").onclick = function(){ showPlanner(false,"logs"); };
+  $("quickLead").onclick = function(){ showPlanner(false,"practice"); };
+  // Voice typing only writes to the chosen field when the user confirms.
+  // It never records audio, posts transcripts, or requests a microphone on page load.
+  const speech = (function(){
+    const panel=$('voicePanel'), text=$('voiceText'), insert=$('voiceInsert'), start=$('voiceStart');
+    const hint=$('voiceHint'), limit=$('voiceLimit'), status=$('voiceStatus');
+    const languages=Array.from(panel.querySelectorAll('[data-lang]'));
+    const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+    const available=!!(window.isSecureContext && Speech);
+    const fallback='Tap the transcript and use your keyboard’s microphone, or type here.';
+    const plainNotice=$('voicePrivacy').textContent;
+    const mic='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.4" y="2" width="7.2" height="12.5" rx="3.6"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-3 0h6"/></svg>';
+    const langKey='todo-calendar-speech-language';
+    let lang='en-PH', field=null, session=null, exported='', guard, busy=false;
+    try{
+      const saved=localStorage.getItem(langKey);
+      if(languages.some(btn=>btn.dataset.lang===saved))lang=saved;
+    }catch{}
+    function trigger(title){
+      return '<button type="button" class="micBtn" aria-haspopup="dialog" data-dest="'+title+'" aria-label="Voice typing for '+title+'" title="Voice typing">'+mic+'</button>';
+    }
+    // The HTML here contains app templates. User data inside them is already escaped.
+    function wrap(markup,title){
+      return '<div class="voiceField">'+markup+trigger(title)+'</div>';
+    }
+    for(const [id,label] of [['taskInput','new task'],['editText','task'],['subInput','subtask'],['dText','diary entry']]){
+      const area=$(id);
+      if(area.tagName==='TEXTAREA'){
+        const holder=document.createElement('div');
+        holder.className='voiceField';
+        area.before(holder);
+        holder.append(area);
+      }
+      area.insertAdjacentHTML('afterend',trigger(label));
+    }
+    function setLanguage(code){
+      lang=code;
+      text.lang=code;
+      languages.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.lang===code)));
+    }
+    languages.forEach(btn=>btn.onclick=()=>{
+      if(session)return;
+      setLanguage(btn.dataset.lang);
+      try{localStorage.setItem(langKey,lang)}catch{}
+    });
+    function message(value){
+      hint.textContent=value;
+      hint.hidden=!value;
+    }
+    function draft(){
+      let extra=text.value.trim();
+      const compact=field.tagName==='INPUT'||field.maxLength===200;
+      if(compact)extra=extra.replace(/[\r\n]+/g,' ');
+      const prev=field.value;
+      const separator=prev&&!/\s$/.test(prev)&&extra?(compact?' ':'\n'):'';
+      return prev+separator+extra;
+    }
+    function paint(){
+      if(!field)return;
+      const hasText=!!text.value.trim();
+      const phase=session?session.phase:(hasText?'review':'idle');
+      panel.dataset.state=phase;
+      const words=(text.value.match(/\S+/g)||[]).length;
+      const count=plural(words,'word');
+      if($('voiceCount').textContent!==count)$('voiceCount').textContent=count;
+      const label={starting:'Starting…',listening:'Listening…',stopping:'Finishing…',review:'Review text',idle:available?'Ready to listen':'Keyboard mode'}[phase];
+      if(status.textContent!==label)status.textContent=label;
+      const overflow=field.maxLength<0?0:draft().length-field.maxLength;
+      const detached=!field.isConnected||field.disabled;
+      limit.hidden=!hasText||(!detached&&overflow<=0);
+      const problem=detached?'The original field changed. Copy your text before closing.':
+        overflow>0?'Shorten by '+plural(overflow,'character')+' to fit this field, or copy or save the full transcript.':'';
+      if(problem!==limit.textContent)limit.textContent=problem;
+      insert.disabled=!!session||!hasText||detached||overflow>0||busy;
+      insert.textContent=field.value.trim()?'Append text':'Use text';
+      start.disabled=!available||phase==='stopping'||busy;
+      const action=phase==='stopping'?'Finishing':session?'Stop':hasText?'Continue':'Start';
+      if(start.lastElementChild.textContent!==action)start.lastElementChild.textContent=action;
+      text.readOnly=!!session;
+      for(const btn of languages)btn.disabled=!!session||!available;
+      $('voiceCopy').disabled=$('voiceDownload').disabled=!!session||!hasText||busy;
+    }
+    function show(area,title){
+      if(panel.open||alarmDialog.open||area.disabled||area.readOnly)return;
+      field=area;
+      text.value=exported='';
+      busy=false;
+      $('voiceTarget').textContent=title.charAt(0).toUpperCase()+title.slice(1);
+      const locked=field===$('dText')&&D.lock;
+      $('voicePrivacy').textContent=plainNotice+(locked?' Use text before leaving. The diary clears this draft when it locks.':'');
+      setLanguage(lang);
+      message(!available?'Voice typing is unavailable in this browser. '+fallback:'');
+      text.placeholder=available?'Tap Start and speak. Your words will appear here.':'Type here or use your keyboard mic.';
+      paint();
+      panel.showModal();
+      panel.scrollTop=0;
+      try{history.pushState({voice:true},'')}catch{}
+    }
+    document.addEventListener('click',e=>{
+      // Shiftbook has its own shadow root, including its logbook dialog.
+      const btn=e.composedPath().find(el=>el.classList?.contains('micBtn'));
+      if(btn)show(btn.previousElementSibling,btn.dataset.dest);
+    });
+    function release(){
+      clearTimeout(guard);
+      const old=session;
+      session=null;
+      if(old){
+        const rec=old.rec;
+        rec.onstart=rec.onresult=rec.onerror=rec.onend=rec.onnomatch=null;
+        try{rec.abort()}catch{}
+      }
+    }
+    function finish(msg=''){
+      release();
+      text.placeholder='Tap Start and speak. Your words will appear here.';
+      message(msg);
+      paint();
+    }
+    function interrupt(reason){
+      if(session)finish(reason);
+    }
+    function close(fromBack=false,force=false){
+      if(!panel.open)return;
+      interrupt('Listening stopped.');
+      if(!force&&text.value.trim()&&text.value!==exported&&!confirm('Discard this transcript without using it?')){
+        if(fromBack){try{history.pushState({voice:true},'')}catch{}}
+        return;
+      }
+      field=null;
+      text.value=exported='';
+      panel.close();
+      if(!fromBack&&history.state?.voice)goBack();
+    }
+    function problem(code){
+      const errors={
+        'not-allowed':'Mic access was blocked. Check this site’s microphone permission and your phone’s browser permissions.',
+        'service-not-allowed':'The browser blocked speech recognition. Try opening this page in Chrome.',
+        'audio-capture':'The microphone is unavailable. Close other apps using it and try again.',
+        'language-not-supported':'This speech service doesn’t support that language. Try another option.',
+        'network':'The speech service could not connect. Check your internet and try again.',
+        'no-speech':'No speech detected. Move closer to your phone and try again.',
+        'aborted':'Listening stopped.',
+        'timeout':'The microphone did not start. Check permissions and try again.'
+      };
+      return (errors[code]||'Speech recognition is unavailable right now.')+' '+fallback;
+    }
+    function listen(){
+      if(session||!available||!panel.open||document.hidden)return;
+      message('');
+      try{
+        const rec=new Speech();
+        const run={rec,phase:'starting',base:text.value,heard:false};
+        session=run;
+        rec.lang=lang;
+        rec.interimResults=true;
+        rec.continuous=true;
+        rec.maxAlternatives=1;
+        function active(){
+          clearTimeout(guard);
+          run.phase='listening';
+          text.placeholder='Speak now…';
+          paint();
+        }
+        rec.onstart=()=>{if(session===run&&run.phase==='starting')active()};
+        rec.onresult=event=>{
+          if(session!==run)return;
+          if(run.phase==='starting')active();
+          // Each event holds the complete results for this run. Interim text can
+          // change in place, so render a snapshot instead of appending every event.
+          const words=[];
+          for(let i=0;i<event.results.length;i++){
+            const part=event.results[i][0]?.transcript?.trim();
+            if(part)words.push(part);
+          }
+          const current=words.join(' ').replace(/\s+([.,!?])/g,'$1');
+          if(!current)return;
+          run.heard=true;
+          text.value=run.base+(run.base&&!/\s$/.test(run.base)?' ':'')+current;
+          text.scrollTop=text.scrollHeight;
+          paint();
+        };
+        rec.onerror=e=>{if(session===run)finish(problem(e.error))};
+        rec.onnomatch=()=>{if(session===run)finish('I couldn’t make that out. Try speaking again.')};
+        rec.onend=()=>{
+          if(session!==run)return;
+          finish(run.heard||run.phase==='stopping'?'':problem('no-speech'));
+        };
+        paint();
+        guard=setTimeout(()=>{if(session===run)finish(problem('timeout'))},30000);
+        rec.start();
+      }catch(err){
+        finish(problem(err.name==='NotAllowedError'?'not-allowed':'unavailable'));
+      }
+    }
+    function stop(){
+      const run=session;
+      if(!run||run.phase==='stopping')return;
+      if(run.phase==='starting'){finish();return}
+      clearTimeout(guard);
+      run.phase='stopping';
+      paint();
+      // Leave the result handler attached until the recognizer delivers its last words.
+      guard=setTimeout(()=>{if(session===run)finish('Stopped. Check the last few words.')},3200);
+      try{run.rec.stop()}catch{finish()}
+    }
+    start.onclick=()=>session?stop():listen();
+    text.oninput=()=>{if(!session){message('');paint()}};
+    insert.onclick=()=>{
+      if(!field||session)return;
+      paint();
+      if(insert.disabled)return;
+      const dest=field;
+      dest.value=draft();
+      dest.dispatchEvent(new Event('input',{bubbles:true,composed:true}));
+      close(false,true);
+      dest.scrollTop=dest.scrollHeight;
+      if(dest===input)setActive(true);
+    };
+    $('voiceCopy').onclick=async()=>{
+      const dest=field, value=text.value;
+      busy=true;paint();
+      try{
+        await navigator.clipboard.writeText(value);
+        if(field===dest&&text.value===value){
+          exported=value;
+          message('Transcript copied.');
+        }
+      }catch{
+        if(field===dest){
+          text.focus();text.select();message('Text selected. Use Copy on your keyboard or browser menu.');
+        }
+      }finally{busy=false;paint()}
+    };
+    $('voiceDownload').onclick=()=>{
+      if(field===$('dText')&&D.lock&&!confirm('Save a separate text file without your diary PIN protection?'))return;
+      const blob=new Blob([text.value],{type:'text/plain;charset=utf-8'});
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(blob);
+      link.download='Transcript-'+todayKey()+'-'+new Date().toTimeString().slice(0,8).replace(/:/g,'')+'.txt';
+      panel.append(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+      message('Check Downloads for '+link.download+'. This text file is unencrypted.');
+    };
+    $('voiceClose').onclick=()=>close();
+    panel.oncancel=e=>{e.preventDefault();close()};
+    panel.onclose=()=>{if(!panel.open){release();field=null;text.value=exported=''}};
+    function hide(){
+      if(field===$('dText')&&D.lock)close(false,true);
+      else interrupt('Listening stopped when you left the app.');
+    }
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)hide()});
+    window.addEventListener('pagehide',hide);
+    return {wrap,close,interrupt};
+  })();
+
   var shiftbook = (function(host, preview, summary){
     const root = host.attachShadow({mode:"open"});
     root.append(document.getElementById("plannerTemplate").content.cloneNode(true));
@@ -4440,7 +5799,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     function newWorkTask(value,date){
       const note=value===undefined?state.shifts[state.selected].notes[2].trim():value;
       openModal("Add a Work task",`<p>Review the text before copying it to Work. You can edit the task independently later.</p>
-        <label class="field">Task<textarea maxlength="200" id="stepText" rows="3" placeholder="What will you do next?">${safe(note.slice(0,200))}</textarea></label>
+        <div class="field"><label for="stepText">Task</label>${speech.wrap(`<textarea maxlength="200" id="stepText" rows="3" placeholder="What will you do next?">${safe(note.slice(0,200))}</textarea>`,'work task')}</div>
         ${note.length>200?'<small>Only the first 200 characters fit. Edit the task before adding it.</small>':''}
         <label class="field">Work date<input type="date" id="stepDate" required value="${date||(state.shifts[state.selected].date>today()?state.shifts[state.selected].date:today())}" min="0001-01-01" max="9999-12-31"></label>
         <div class="buttons"><button class="secondary" data-act="close">Cancel</button><button class="cta" data-act="addTask">Add to Work</button></div>`);
@@ -5052,7 +6411,8 @@ dialog textarea,dialog p+button{margin-top:18px}
           <p>${rows.length} ${rows.length===1?'entry':'entries'} · ${rows.filter(due).length} to follow up</p>${$('#art').innerHTML}</div>
           ${damaged?'<p class="logInfo" role="alert">Your logbook could not be read. Changes are paused to protect the existing entries.</p>':''}
           <div class="logLayout">
-           <section class="card pad"><h2>New entry</h2>
+           <section class="card pad"><div class="sectionTitle"><h2>New entry</h2>
+              <button class="link toEntries" type="button" data-jump="entries">Find entries <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Zm-2 5 6 6"/></svg></button></div>
             ${n?`<button class="logReminder" data-log="due">${icon('clock',17)}${n} due or overdue${icon('next',17)}</button>`:''}
             <div class="logLaunch">${Object.entries(topics).map(([k,[label,id,color,sub]])=>`<button data-log="new" data-key="${k}" ${damaged?'disabled':''}>
             <span class="row"><span class="badge ${color}">${icon(id,19)}</span>${icon('plus',16)}</span><b>${label}</b><small>${sub}</small></button>`).join('')}</div>
@@ -5098,8 +6458,12 @@ dialog textarea,dialog p+button{margin-top:18px}
         const full=!['date','time','due','status','qty','kg','temp','target'].includes(key);
         let control;
         if(Array.isArray(type))control=`<select ${attrs}><option value="">Choose…</option>${type.map(v=>`<option ${value===v?'selected':''}>${safe(v)}</option>`).join('')}</select>`;
-        else if(type==='area')control=`<textarea ${attrs} maxlength="3000" rows="2">
+        else if(type==='area'){
+          const id='logText-'+key;
+          control=`<textarea id="${id}" ${attrs} maxlength="3000" rows="2">
 ${safe(value)}</textarea>`;
+          return `<div class="logField wide"><label for="${id}">${safe(name)}${required?' *':''}</label>${speech.wrap(control,safe(name))}</div>`;
+        }
         else control=`<input ${attrs} type="${numeric[type]?'text':type}" value="${safe(value)}" maxlength="180"
           ${type==='date'?'min="0001-01-01" max="9999-12-31"':''}
           ${type==='count'?'inputmode="numeric"':type==='weight'?'inputmode="decimal"':''}
@@ -5320,8 +6684,10 @@ ${safe(value)}</textarea>`;
       return `<div class="quote">${icon('quote',24)}<div><strong>${heading}</strong><p lang="${lang}">“${safe(text)}”</p></div><button class="iconBtn" data-act="copy" title="Copy to clipboard" aria-label="Copy ${heading}">${icon('copy',17)}</button></div>`;
     }
     function field(label,value,group,i,hint='',placeholder='Write a short note…') {
-      return `<label class="field">${label}${hint?`<small>${hint}</small>`:''}<textarea data-notes="${group}" data-i="${i}" maxlength="3000" rows="2" placeholder="${placeholder}">
-${safe(value)}</textarea></label>`;
+      const id='planner-note-'+group+'-'+i;
+      const area=`<textarea id="${id}" data-notes="${group}" data-i="${i}" maxlength="3000" rows="2" placeholder="${placeholder}">
+${safe(value)}</textarea>`;
+      return `<div class="field"><label for="${id}">${label}${hint?`<small>${hint}</small>`:''}</label>${speech.wrap(area,group==='day'?'day off '+(i+1)+' notes':safe(label))}</div>`;
     }
     function privacy() {return `<p class="privacy">${icon('phone',16)}Keep names and IDs out of your notes. Entries stay in this browser.</p>`}
     function taskBox(i,checked,type='task') {
@@ -5333,8 +6699,8 @@ ${safe(value)}</textarea></label>`;
           <label id="nmisLabel" class="field" for="nmisNote">${icon('pen',16)}NMIS training notes</label>
           <button class="link" data-act="allNotes" aria-haspopup="dialog">All notes ${icon('next',15)}</button>
         </div>
-        <textarea id="nmisNote" data-notes="nmis" rows="3" maxlength="3000" aria-describedby="nmisStatus" placeholder="What did I learn? What should I ask my trainer?">
-${safe(record.nmis)}</textarea>
+        ${speech.wrap(`<textarea id="nmisNote" data-notes="nmis" rows="3" maxlength="3000" aria-describedby="nmisStatus" placeholder="What did I learn? What should I ask my trainer?">
+${safe(record.nmis)}</textarea>`,'NMIS training notes')}
         <div class="row trainingMeta"><span id="nmisStatus" role="status"></span><span id="nmisLength"></span></div>
       </section>`;
     }
@@ -5383,9 +6749,14 @@ ${safe(record.nmis)}</textarea>
         <div class="legend">${weekly.map(([name,n,color])=>`<div><i class="${color}"></i>${name}<strong>${n}%</strong></div>`).join('')}</div>
         </section>`;
     }
+    function shortcuts(items){
+      return '<div class="jumpRow" role="group" aria-label="Jump to section">'+
+        items.map(([key,label,id])=>'<button type="button" data-jump="'+key+'">'+icon(id,16)+label+'</button>').join('')+'</div>';
+    }
     function myPlan() {
       const s=state.selected, item=plan.shifts[s], record=state.shifts[s], last=s===9, prior=state.shifts[s-1]?.notes[2].trim();
       return hero('JJF Urdaneta <i></i> Supervisor training','My daily work plan',progress())+
+        shortcuts([['schedule','Schedule','clock'],['nmis','NMIS notes','pen'],['review','Review','moon']])+
       `<div class="layout">
         <section class="card primary" id="shift">
          ${shiftNav()}
@@ -5467,6 +6838,7 @@ ${safe(record.nmis)}</textarea>
       if(showingLines)return practice();
       const i=lessonIndex, unit=lessons[i], record=state.shifts[i], lesson=record.leadership;
       return hero('Leadership <i></i> Shiftbook','Supervisor training',leadershipProgress())+
+        shortcuts([['case','Scenario','talk'],['exercise','Try it','team'],['coach','My notes','pen']])+
         courseTabs()+`<div class="layout pair lessonGrid">
         <section class="card" id="lessonCard">${shiftNav(true)}
          <div class="shiftBody">
@@ -5656,6 +7028,16 @@ ${safe(record.nmis)}</textarea>
       if(link){event.preventDefault();navigate(link.hash.slice(1));return}
       const button=event.target.closest('button');
       if(!button) return;
+      if(button.dataset.jump){
+        const target = $({schedule:'.schedule',nmis:'.trainingNotes',review:'.evening',
+          entries:'#historyPanel',case:'.caseIntro',exercise:'.exerciseBox',coach:'.coachNotes'}[button.dataset.jump]);
+        if(target){
+          target.tabIndex=-1;
+          target.focus({preventScroll:true});
+          target.scrollIntoView({block:'start'});
+        }
+        return;
+      }
       if(button.dataset.lesson!==undefined)return startLesson(Number(button.dataset.lesson));
       if(button.dataset.answer!==undefined)return respond(Number(button.dataset.answer));
       if(button.dataset.editNote!==undefined) {
@@ -5775,7 +7157,7 @@ ${safe(record.nmis)}</textarea>
     preview.append($("#art").content.cloneNode(true));
     updateSummary();
     return {
-      open(){save();render()},
+      open(target){save();navigate(target || section)},
       closeDialog(){if(modal.open)modal.close()},
       dialogOpen(){return modal.open},
       summary:updateSummary,
@@ -5795,7 +7177,7 @@ ${safe(record.nmis)}</textarea>
     var hadController = !!navigator.serviceWorker.controller, reloaded = false;
     // Reload once on an idle screen. Defer during an alarm or an edit.
     navigator.serviceWorker.addEventListener("controllerchange", function(){
-      if (hadController && !reloaded && !alarmDialog.open && !delayedTestAt && shiftHost.hidden && !openEl && !D.open && !$("taskInput").value){
+      if (hadController && !reloaded && !$("voicePanel").open && !alarmDialog.open && !delayedTestAt && shiftHost.hidden && !openEl && !D.open && !$("taskInput").value){
         reloaded = true;
         location.reload();
       }

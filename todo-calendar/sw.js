@@ -1,9 +1,9 @@
 // Offline support: always try the network first so updates show right away,
 // fall back to the cached copy when offline.
 // Also shows the daily "critical tasks" notification.
-const CACHE = "todo-calendar-v28";
+const CACHE = "todo-calendar-v30";
 const DATA = "todo-data"; // written by the page: alert settings + open Critical tasks
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./badge-96.png", "./morning-bells.wav"];
+const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png?v=16", "./icon-512.png?v=16", "./maskable-512.png?v=16", "./badge-96.png?v=16", "./morning-bells.wav"];
 const DATA_URL = new URL("__alerts.json", self.location.href).href;
 const LAST_URL = new URL("__alerts-last.json", self.location.href).href;
 
@@ -70,7 +70,7 @@ async function checkCritical() {
   if (due.length > 4) lines.push(`+${due.length - 4} more`);
   await self.registration.showNotification(
     `🔴 ${due.length} critical task${due.length === 1 ? "" : "s"} unfinished`,
-    { body: lines.join("\n"), icon: "icon-192.png", badge: "badge-96.png", tag: "critical-daily", renotify: true, data: { url: "./" } }
+    { body: lines.join("\n"), icon: "icon-192.png?v=16", badge: "badge-96.png?v=16", tag: "critical-daily", renotify: true, data: { url: "./" } }
   );
   await cache.put(LAST_URL, new Response(today));
 }
