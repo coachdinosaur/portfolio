@@ -6,6 +6,8 @@
 <title>Todo List</title>
 <meta name="description" content="Plan your week with Todo List and Shiftbook by Ballecer Digital.">
 <meta name="theme-color" content="#0b2535">
+<link rel="stylesheet" href="leaflet.css">
+<script defer src="leaflet.js"></script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png?v=16">
 <link rel="apple-touch-icon" href="icon-192.png?v=16">
@@ -1040,6 +1042,116 @@
     .d-locked{padding-top:0}
     .d-lockicon{display:none}
   }
+
+  /* One-time location pin */
+  #appTop #locationBtn{color:var(--mint)}
+  #locationBtn span{display:none}
+  @media(min-width:970px){
+    #appTop #locationBtn{display:flex;align-items:center;justify-content:center;gap:7px;width:auto;padding-inline:13px}
+    #locationBtn span{display:inline;font-size:.86rem;font-weight:650}
+  }
+  @media(max-width:359px){
+    #appTop .wordmark{gap:6px}
+    #appTop .bdMark{width:33px;height:33px}
+    #appTop .wordmark span{font-size:.62rem}
+    #appTop .icon-btn{width:36px}
+  }
+  @media(max-width:319px){#appTop .wordmark>div{display:none}}
+  #locationSheet{max-width:470px}
+  #locationCard{border:1px solid var(--line);background:var(--bg);border-radius:18px;text-align:center;padding:20px 14px 18px}
+  #locationArt{width:136px;height:77px;display:block;margin:0 auto 11px;color:var(--accent)}
+  #locationHeading{font-weight:735;font-size:1.1rem;letter-spacing:-.025em;margin:0}
+  #locationDetail,#locationPrivacy,#locationFeedback{font-size:.87rem;line-height:1.5;color:var(--muted);margin:6px auto 0}
+  #locationDetail{max-width:340px}
+  #locationPrivacy{display:flex;align-items:flex-start;justify-content:center;gap:7px;font-size:.8rem;margin:14px 2px 1px}
+  #locationPrivacy svg{flex:none;color:var(--accent);margin-top:1px}
+  #locationFeedback{text-align:center;color:var(--accent);font-weight:620;overflow-wrap:anywhere}
+  #locationFeedback:empty{display:none}
+  #locationCoords{font-size:clamp(1.02rem,4.6vw,1.25rem);font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin-top:5px;overflow-wrap:anywhere;font-weight:680;user-select:all}
+  #locationSheet[data-state="ready"] #locationHeading{font-size:.82rem;font-weight:650;color:var(--accent);letter-spacing:0}
+  #locationSheet[data-state="ready"] #locationArt{width:105px;height:60px;margin-bottom:8px}
+  #locationSheet[data-state="waiting"] #locationMarker{animation:locating 1.2s ease-in-out infinite}
+  @keyframes locating{50%{transform:translateY(-5px)}}
+  @media(prefers-reduced-motion:reduce){#locationSheet[data-state="waiting"] #locationMarker{animation:none}}
+  #locationSheet[data-state="error"] #locationHeading{color:var(--p1)}
+  #locationCaution{color:var(--p2);font-weight:600;font-size:.84rem;margin:10px 0 0}
+  #locationTools,#locationActions{display:flex;align-items:center;gap:9px;justify-content:center}
+  #locationTools{margin-top:9px;flex-wrap:wrap;gap:0 13px}
+  #locationTools>*{color:var(--accent);font-size:.84rem;font-weight:670;text-decoration:none;background:none;padding:0 3px;border:0;display:inline-flex;align-items:center;gap:5px;min-height:40px}
+  #locationActions{margin-top:14px}
+  #locationActions .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:48px;height:auto;padding:9px 14px;font-size:.94rem}
+  #locationActions .btn:disabled,#locationTools button:disabled{cursor:wait;opacity:.65}
+  #locationActions svg,#locationTools svg{flex:none}
+  #locationManual{margin-top:10px;font-size:16px;user-select:all}
+  @media(max-width:369px){
+    #locationActions .btn{padding-inline:8px;font-size:.85rem;gap:5px}
+    #locationTools>*{font-size:.79rem}
+    #locationCard{padding-inline:8px}
+  }
+  @media(max-height:550px){
+    #locationSheet #locationCard #locationArt{display:none}
+    #locationCard{padding-block:12px}
+    #locationActions{margin-top:9px}
+    #locationTools{margin-top:3px}
+  }
+  /* Pin picker and local bookmarks */
+  #locationSheet{max-width:500px}
+  #locationSheet .sheet-title{overflow-wrap:anywhere}
+  #locationSheet[data-state=ready] #locationArt{display:none}
+  #locationSheet[data-state=ready] #locationCard{padding:14px 8px 8px}
+  #locationSheet[data-state=ready] #locationHeading{font-size:1rem;overflow-wrap:anywhere}
+  #locationSheet[data-state=ready] #locationCoords{font-size:1.06rem}
+  #locationSheet #locationTools{margin:4px 0 0;gap:2px 12px}
+  #locationSheet #locationCaution{font-size:.79rem;margin-top:5px}
+  #locationSheet #locationPrivacy{margin-top:11px}
+  #locationSheet #locationActions{margin-top:10px}
+  #locationSheet #locationActions:has(#locationGet[hidden]):has(#locationCopy[hidden]){display:none}
+  .pinRow,.pinProvider,.placeRow,.placeChoose{display:flex;align-items:center;justify-content:space-between;gap:9px}
+  .pinRow{margin-top:11px}
+  .pinRow .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:.9rem;min-height:45px;height:auto;padding:9px 7px;border-radius:12px}
+  .pinRow .btn:disabled,#linkProvider:disabled{opacity:.5;cursor:default}
+  .pinProvider{margin-top:8px;font-size:.83rem;padding-inline:3px;color:var(--muted);font-weight:600}
+  #linkProvider{border-radius:9px;padding:0 9px;height:39px;font-weight:650;background:var(--card);border:1px solid var(--line);color:var(--text)}
+  #tileHint,.pinHelp,#placeEmpty,#coordError,#pinMapNote,#placeError{font-size:.82rem;line-height:1.48;color:var(--muted);margin:10px 2px}
+  #tileHint{text-align:center;font-size:.77rem}
+  #savedPlaces{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+  #savedHeading{margin:0;font-size:1rem;letter-spacing:-.02em}
+  #placeCount{color:var(--accent);background:var(--accent-soft);font-size:.8rem;font-weight:720;padding:3px 9px;border-radius:20px}
+  #placeSearch{margin-top:10px}
+  #placeEmpty{margin-bottom:4px}
+  #placeList{display:grid;gap:7px;grid-template-columns:minmax(0,1fr)}
+  #placeList:not(:empty){margin-top:10px}
+  .placeChoose{width:100%;text-align:left;background:var(--bg);border-radius:13px;border:1px solid var(--line);padding:11px 14px 11px 11px}
+  .placeChoose:hover,.placeChoose[aria-current=true]{border-color:var(--accent)}
+  .placeChoose svg{color:var(--accent);flex:none}
+  .placeChoose>span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:640;font-size:.93rem}
+  .placeChoose small{display:block;font-variant-numeric:tabular-nums;font-weight:480;font-size:.77rem;margin-top:2px;color:var(--muted)}
+  .placeChoose:after{content:"";width:7px;height:7px;border:solid var(--muted);border-width:1.6px 1.6px 0 0;transform:rotate(45deg)}
+  #pinEditor .seg button{padding:0 4px;font-size:.86rem}
+  #pinEditor .seg .on{color:var(--accent)}
+  #placeForm label,#pinCoordView label{display:block;margin:16px 1px 7px;font-size:.89rem;font-weight:670}
+  #placePoint,#pinReadout{font-weight:640;font-size:.93rem;font-variant-numeric:tabular-nums;margin:10px 0 0;letter-spacing:-.015em}
+  #pinReadout{text-align:center}
+  #pinMapNote{color:var(--muted);margin-top:5px;text-align:center}
+  #pinMapNote:empty,#coordError:empty,#placeError:empty{display:none}
+  #coordError,#placeError,#removePlace{color:var(--p1)}
+  #removePlace{display:block;margin:10px auto 0;min-height:42px}
+  #pinCanvas{height:clamp(200px,42dvh,375px);position:relative;isolation:isolate;border-radius:15px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+  #placeMap{height:100%;width:100%;isolation:isolate;color-scheme:light;z-index:0}
+  #placeMap:focus-visible{outline:2px solid #086f4a;outline-offset:-3px}
+  #placeMap .leaflet-control-attribution{background:#fffffff2;color:#26363f;font-size:11px;padding:2px 6px}
+  #placeMap .leaflet-control-attribution a{color:#004a75;text-decoration:underline}
+  #placeMap .leaflet-bar,#pinReset{border:1px solid #112f331f;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px #132f3b24}
+  #placeMap .leaflet-control-zoom a{width:40px;height:40px;line-height:40px;color:#143632}
+  #placeMap .leaflet-control-zoom .leaflet-disabled{color:#829490}
+  #fixedPin{position:absolute;left:50%;top:50%;width:36px;height:46px;transform:translate(-50%,-42px);filter:drop-shadow(0 2px 2px #18363344);pointer-events:none;z-index:1}
+  #pinReset{position:absolute;right:10px;top:10px;background:white;color:#0b6046;width:42px;height:42px;display:grid;place-items:center;z-index:1}
+  @media(max-width:359px){
+    .pinRow .btn{font-size:.81rem;gap:4px}
+    #locationSheet #locationTools{gap:0 8px}
+    #pinEditor .seg button{font-size:.78rem}
+  }
+  @media(max-height:550px){#pinCanvas{height:200px}}
 </style>
 </head>
 <body>
@@ -1047,6 +1159,10 @@
   <header class="top" id="appTop">
     <div class="wordmark"><img class="bdMark" src="icon-192.png?v=16" width="42" height="42" alt=""><div><h1>Todo List</h1><span>Ballecer Digital</span></div></div>
     <button class="icon-btn" id="findBtn" type="button" title="Search tasks" aria-label="Search tasks"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><span>Search tasks</span></button>
+    <button class="icon-btn" id="locationBtn" type="button" title="My current location" aria-label="My current location" aria-haspopup="dialog" aria-controls="locationSheet">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M20 10c0 5.2-8 12-8 12S4 15.2 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.9"/></svg>
+      <span>My location</span>
+    </button>
     <button class="icon-btn" id="alertBtn" title="Alerts" type="button" aria-label="Alerts">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
       <span class="badge" id="bellBadge" hidden></span>
@@ -1205,6 +1321,132 @@
 
 <div class="backdrop" id="backdrop"></div>
 
+<section class="sheet" id="locationSheet" role="dialog" aria-modal="true" aria-labelledby="locationTitle" aria-hidden="true">
+  <div class="sheet-top">
+    <div class="grab" aria-hidden="true"><span></span></div>
+    <h2 class="sheet-title" id="locationTitle">My current location</h2>
+  </div>
+  <div id="locationHome">
+  <div id="locationCard">
+    <svg id="locationArt" viewBox="0 0 136 77" fill="none" aria-hidden="true">
+      <ellipse cx="68" cy="67" rx="61" ry="7" fill="currentColor" opacity=".09"/>
+      <g stroke="currentColor" stroke-linejoin="round" stroke-width="1.8">
+        <path d="m8 65 14-34 31 6 31-7 29 6 14 34-38-6-36 7Z" fill="var(--card)"/>
+        <path d="m53 37 31-7 5 34-36 7Z" fill="currentColor" opacity=".13"/>
+        <path d="M53 37v34m31-41 5 34" opacity=".5"/>
+        <path d="m17 46 36 6 34-6 31 4M34 35l-8 33m74-34 8 33" opacity=".3"/>
+        <path d="M33 58c18-15 9 15 35-4" stroke-dasharray="3 4" stroke-linecap="round"/>
+        <circle cx="30" cy="59" r="3" fill="currentColor"/>
+      </g>
+      <ellipse cx="68" cy="54" rx="10" ry="3" fill="currentColor" opacity=".3"/>
+      <g id="locationMarker">
+        <path d="M87 25c0 12-19 29-19 29S49 37 49 25a19 19 0 1 1 38 0Z" fill="currentColor" stroke="var(--bg)" stroke-width="2"/>
+        <circle cx="68" cy="25" r="7" fill="var(--card)"/>
+      </g>
+    </svg>
+    <div role="status" aria-atomic="true">
+      <h3 id="locationHeading">Choose a pin</h3>
+      <div id="locationCoords" hidden></div>
+      <p id="locationDetail">Use your device, pick a spot on OpenStreetMap or enter coordinates.</p>
+      <p id="locationCaution" hidden>This is a rough estimate. Check the pin on the map or try again for a closer reading.</p>
+    </div>
+    <div id="locationTools" hidden>
+      <a id="locationMap" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span id="mapLabel">Open in OpenStreetMap</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M8 16 20 4M10 4h10v10M5 6H3v15h15v-2"/></svg>
+      </a>
+      <button type="button" id="locationRefresh" aria-label="Get a fresh location">
+        <svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M20 10a8.2 8.2 0 1 0-.7 6M20 4v6h-6"/></svg><span id="refreshLabel">Refresh</span>
+      </button>
+    </div>
+  </div>
+  <div id="pinOptions" hidden>
+    <div class="pinRow">
+      <button type="button" class="btn soft" id="adjustPin"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg>Adjust pin</button>
+      <button type="button" class="btn soft" id="savePlace"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5z"/></svg><span>Save place</span></button>
+    </div>
+    <div class="pinProvider">
+      <label for="linkProvider">Map link</label>
+      <select id="linkProvider" aria-label="Map for sharing"><option value="osm">OpenStreetMap</option><option value="google">Google Maps</option></select>
+    </div>
+  </div>
+  <div id="locationActions">
+    <button type="button" class="btn primary" id="locationGet">
+      <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>
+      <span>Get my location</span>
+    </button>
+    <button type="button" class="btn primary" id="locationShare" hidden>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8 10.5 7-4m-7 7 7 4"/></svg>Share location
+    </button>
+    <button type="button" class="btn soft" id="locationCopy" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1"/></svg>Copy link
+    </button>
+  </div>
+  <p id="locationFeedback" role="status"></p>
+  <input id="locationManual" type="text" class="field" aria-label="Map link" autocomplete="off" readonly hidden>
+  <p id="locationPrivacy">
+    <svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z"/><path d="m8 12 3 3 5-6"/></svg>
+    <span>Only places you save are kept on this device.</span>
+  </p>
+  <div id="pinAlternatives">
+    <div class="pinRow">
+      <button id="pickMap" type="button" class="btn soft">Pick on map</button>
+      <button id="enterPoint" type="button" class="btn soft">Enter coordinates</button>
+    </div>
+    <p id="tileHint">The map loads the area you view from OpenStreetMap.</p>
+  </div>
+  <section id="savedPlaces" aria-labelledby="savedHeading">
+    <div class="placeRow"><h3 id="savedHeading">Saved places</h3><span id="placeCount"></span></div>
+    <input class="field" id="placeSearch" type="search" placeholder="Find a saved place" maxlength="80" aria-label="Search saved places" autocomplete="off" hidden>
+    <p id="placeEmpty"></p>
+    <div id="placeList"></div>
+  </section>
+  </div>
+  <div id="pinEditor" hidden>
+    <div class="seg" role="group" aria-label="Choose a pin">
+      <button type="button" id="pinMapTab">OpenStreetMap</button>
+      <button type="button" id="pinCoordTab">Coordinates</button>
+    </div>
+    <div id="pinMapView">
+      <p class="pinHelp">Drag the map under the pin or tap a spot. Zoom in to check the exact entrance.</p>
+      <div id="pinCanvas">
+        <div id="placeMap" role="region" aria-label="Adjust pin on OpenStreetMap. Use arrow keys to move and plus and minus to zoom."></div>
+        <svg id="fixedPin" viewBox="0 0 36 46" aria-hidden="true">
+          <ellipse cx="18" cy="42" rx="6" ry="3" fill="#112c30" opacity=".45"/>
+          <path d="M34 18c0 10-16 24-16 24S2 28 2 18a16 16 0 0 1 32 0Z" stroke="#fff" stroke-width="2.4" fill="#006944"/>
+          <circle cx="18" cy="18" r="6" stroke="#004c33" fill="white"/>
+        </svg>
+        <button type="button" id="pinReset" title="Return to starting point" aria-label="Return to starting point">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7.7"/><circle cx="12" cy="12" r="2.7"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg>
+        </button>
+      </div>
+      <p id="pinReadout"></p>
+      <p id="pinMapNote" role="status"></p>
+    </div>
+    <div id="pinCoordView" hidden>
+      <label for="pinInput">Latitude, longitude</label>
+      <input type="text" id="pinInput" class="field" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="16.000000, 120.000000" enterkeyhint="done">
+      <p class="pinHelp">Use decimal degrees in WGS 84, latitude first. You can also paste an OpenStreetMap link with a marker.</p>
+      <p id="coordError" role="alert"></p>
+    </div>
+    <div class="pinRow">
+      <button class="btn plain" id="cancelPin" type="button">Cancel</button>
+      <button class="btn primary" id="acceptPin" type="button">Use this pin</button>
+    </div>
+  </div>
+  <form id="placeForm" autocomplete="off" hidden>
+    <label for="placeName">Place name</label>
+    <input id="placeName" class="field" maxlength="80" placeholder="e.g. Receiving gate" required>
+    <p id="placePoint"></p>
+    <p class="pinHelp">Saved on this device and included in your exported backups. Sharing sends only the map link.</p>
+    <p id="placeError" role="alert"></p>
+    <div class="pinRow">
+      <button class="btn plain" id="cancelPlace" type="button">Cancel</button>
+      <button class="btn primary" id="confirmPlace" type="submit">Save place</button>
+    </div>
+    <button type="button" id="removePlace" class="head-btn" hidden>Delete saved place</button>
+  </form>
+</section>
+
 <!-- Search is limited to tasks, their checklists and attachment names. -->
 <section class="sheet" id="findSheet" role="dialog" aria-modal="true" aria-labelledby="findTitle" aria-hidden="true">
   <div class="sheet-top"><div class="grab" aria-hidden="true"><span></span></div></div>
@@ -1339,14 +1581,14 @@
   <div class="swatches" id="swatches" role="radiogroup" aria-label="Accent colour"></div>
   <div class="menu-sep"></div>
   <p class="sec">Backup &amp; restore</p>
-  <p class="menu-note">Your data stays on this device. Export tasks, attachments, diary and Shiftbook before changing phones or clearing browser data.</p>
+  <p class="menu-note">Your data stays on this device. Export tasks, attachments, diary, saved places and Shiftbook before changing phones or clearing browser data. Keep backups private.</p>
   <button type="button" class="menu-item" id="exportBtn">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span>
     <span><b>Export backup</b><span class="sub" id="lastBackup"></span></span>
   </button>
   <label class="menu-item" for="importInput">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg></span>
-    <span><b>Import backup</b><span class="sub">Adds tasks, fills empty work times and restores Shiftbook if blank.</span></span>
+    <span><b>Import backup</b><span class="sub">Merges tasks and places, fills empty work times and restores Shiftbook if blank.</span></span>
   </label>
   <input type="file" id="importInput" accept="application/json,.json" hidden>
   <div class="menu-sep"></div>
@@ -1456,7 +1698,7 @@
   <div class="about">
     <img class="about-icon" src="icon-192.png?v=16" alt="Ballecer Digital">
     <h2 id="aboutTitle">Todo List</h2>
-    <p class="ver">Version <span id="appVersion">1.7</span></p>
+    <p class="ver">Version <span id="appVersion">1.9</span></p>
     <p class="about-desc">Plan your week, search your tasks and keep track of your shifts. Tasks, diary entries and Shiftbook notes stay on this device. Export a backup before changing devices or clearing browser data. Voice typing may use an online speech service.</p>
     <div class="about-card">
       <div class="row"><span>Made by</span><b>Ballecer Digital</b></div>
@@ -3723,11 +3965,509 @@ dialog textarea,dialog p+button{margin-top:18px}
       clearSearch();
       $("findBtn").focus({preventScroll:true});
     }
+    if (el === $("locationSheet")) locationPanel.clear();
     if (el === calSheet) view = null;
     if (el === editSheet) editing = null;
     if (!keepHistory && history.state && history.state.sheet){ goBack(); }
   }
-  [calSheet, alertSheet, editSheet, menuSheet, aboutSheet, workSheet, $("findSheet")].forEach(function(s){ s.inert = true; });
+  [calSheet, alertSheet, editSheet, menuSheet, aboutSheet, workSheet, $("findSheet"), $("locationSheet")].forEach(function(s){ s.inert = true; });
+
+  // Store only named places that the user explicitly saved. Never persist device fixes.
+  const places = (function(){
+    const key = "todo-calendar-places-v1";
+    const validPoint = (lat, lon) => Number.isFinite(lat) && Math.abs(lat) <= 90 &&
+      Number.isFinite(lon) && Math.abs(lon) <= 180;
+    const clean = item => {
+      if (!item || !validPoint(item.lat,item.lon) || typeof item.name !== "string" ||
+          !item.name.trim() || typeof item.id !== "string" || !item.id || item.id.length > 120) return null;
+      return {id:item.id, name:item.name.trim().slice(0,80), lat:item.lat, lon:item.lon};
+    };
+    function list(){
+      try {
+        const saved = JSON.parse(localStorage.getItem(key) || "[]");
+        if (!Array.isArray(saved)) return null;
+        const rows = saved.map(clean);
+        return rows.every(Boolean) ? rows : null;
+      } catch(e){ return null; }
+    }
+    function write(rows){
+      try { localStorage.setItem(key,JSON.stringify(rows)); return true; }
+      catch(e){ return false; }
+    }
+    function restore(items){
+      if (!Array.isArray(items) || !items.length) return "";
+      const rows = list();
+      if (!rows) return null;
+      const ids = new Set(rows.map(row=>row.id));
+      const match = item => JSON.stringify([item.name.toLowerCase(),item.lat,item.lon]);
+      const known = new Set(rows.map(match));
+      let added = 0;
+      items.forEach(item=>{
+        const row = clean(item);
+        if (!row || ids.has(row.id) || known.has(match(row))) return;
+        rows.push(row);
+        known.add(match(row)); ids.add(row.id);
+        added++;
+      });
+      if (!added) return "";
+      return write(rows) ? plural(added,"saved place") : null;
+    }
+    return {validPoint,list,write,restore};
+  })();
+
+  var locationPanel = (function(){
+    const sheet = $("locationSheet"), get = $("locationGet"), share = $("locationShare");
+    const copy = $("locationCopy"), refresh = $("locationRefresh"), map = $("locationMap");
+    const manual = $("locationManual"), feedback = $("locationFeedback"), provider = $("linkProvider");
+    const home = $("locationHome"), editor = $("pinEditor"), form = $("placeForm");
+    const maxAge = 120000;
+    let generation = 0, pin = null, expiryTimer;
+    let leaflet = null, mapSizer = null, draft = null, zoom = 18;
+    const format = point => point.lat.toFixed(6) + ", " + point.lon.toFixed(6);
+    const rounded = (lat,lon) => ({lat:Number(lat.toFixed(6)),lon:Number(lon.toFixed(6))});
+    function link(point){
+      const lat = point.lat.toFixed(6), lon = point.lon.toFixed(6);
+      if (provider.value === "google"){
+        return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(lat + "," + lon);
+      }
+      return "https://www.openstreetmap.org/?mlat=" + lat + "&mlon=" + lon + "#map=18/" + lat + "/" + lon;
+    }
+    function view(target, title){
+      home.hidden = target !== home;
+      editor.hidden = target !== editor;
+      form.hidden = target !== form;
+      $("locationTitle").textContent = title;
+      sheet.scrollTop = 0;
+      if (openEl === sheet) sheet.focus({preventScroll:true});
+    }
+    function busy(on){
+      share.disabled = copy.disabled = refresh.disabled = provider.disabled = on;
+      $("adjustPin").disabled = $("savePlace").disabled = on;
+    }
+    function message(state, title, detail){
+      sheet.dataset.state = state;
+      $("locationHeading").textContent = title;
+      $("locationDetail").textContent = detail;
+    }
+    function privacy(text){ $("locationPrivacy").querySelector("span").textContent = text; }
+    function clearLink(){
+      map.removeAttribute("href");
+      manual.hidden = true;
+      feedback.textContent = manual.value = "";
+    }
+    function closeMap(){
+      if (mapSizer) mapSizer.disconnect();
+      $("pinReset").onclick = null;
+      mapSizer = null;
+      if (leaflet) leaflet.remove();
+      leaflet = null;
+      $("placeMap").replaceChildren();
+      $("pinReadout").textContent = "";
+    }
+    function clear(){
+      generation++;
+      clearTimeout(expiryTimer);
+      pin = draft = null;
+      closeMap();
+      clearLink();
+      $("pinInput").value = $("placeName").value = $("placeSearch").value = "";
+      $("placeList").replaceChildren();
+      $("locationCoords").textContent = $("placePoint").textContent = "";
+      $("placeError").textContent = $("coordError").textContent = "";
+      $("locationTools").hidden = $("locationCoords").hidden = $("locationCaution").hidden = true;
+      share.hidden = copy.hidden = $("pinOptions").hidden = true;
+      $("pickMap").hidden = $("enterPoint").hidden = false;
+      get.hidden = get.disabled = false;
+      get.querySelector("span").textContent = "Get my location";
+      busy(false);
+      message("intro","Choose a pin","Use your device, pick a spot on OpenStreetMap or enter coordinates.");
+      privacy("Only places you save are kept on this device.");
+      view(home,"My current location");
+    }
+    function start(){
+      clear();
+      drawPlaces();
+    }
+    function fresh(){
+      if (!pin || openEl !== sheet) return false;
+      if (!pin.time || Date.now() < pin.time + maxAge) return true;
+      start();
+      message("expired","Get a fresh pin","The previous reading is over two minutes old. Check your position again before sharing.");
+      get.focus({preventScroll:true});
+      return false;
+    }
+    function fail(title, detail, retry = true){
+      message("error",title,detail);
+      get.disabled = false;
+      get.hidden = !retry;
+      get.querySelector("span").textContent = "Try again";
+    }
+    function drawPlaces(){
+      const all = places.list();
+      const search = $("placeSearch"), rows = $("placeList"), empty = $("placeEmpty");
+      const query = search.value.trim().toLocaleLowerCase();
+      rows.replaceChildren();
+      search.hidden = !all || all.length < 5;
+      $("placeCount").textContent = all ? all.length : "–";
+      const filtered = (all || []).filter(row=>search.hidden || row.name.toLocaleLowerCase().includes(query));
+      empty.hidden = filtered.length > 0;
+      empty.textContent = !all ? "Saved places are unavailable in this browser." :
+        !all.length ? "Choose a pin and tap Save place to find it here." : "No matching places.";
+      filtered.forEach(row=>{
+        const button = document.createElement("button");
+        button.className = "placeChoose";
+        button.type = "button";
+        if (pin && pin.id === row.id && !pin.adjusted) button.setAttribute("aria-current","true");
+        button.append($("savePlace").querySelector("svg").cloneNode(true));
+        const label = document.createElement("span"), details = document.createElement("small");
+        label.textContent = row.name;
+        details.textContent = format(row);
+        label.append(details);
+        button.append(label);
+        button.onclick = () => present(row);
+        rows.append(button);
+      });
+    }
+    function updateLink(){
+      if (!fresh()) return;
+      clearLink();
+      map.href = link(pin);
+      $("mapLabel").textContent = "Open in " + provider.selectedOptions[0].text;
+      let supported = typeof navigator.share === "function";
+      try {
+        if (supported && navigator.canShare) supported = navigator.canShare({url:map.href});
+      } catch(e){ supported = false; }
+      share.hidden = !supported;
+      copy.hidden = false;
+      copy.className = supported ? "btn soft" : "btn primary";
+      if (!supported) feedback.textContent = "Paste the copied link into a message.";
+    }
+    function present(point){
+      clear();
+      pin = point;
+      if (!fresh()) return;
+      if (pin.time){
+        const measured = Number.isFinite(pin.accuracy) && pin.accuracy >= 0;
+        const distance = pin.accuracy >= 1000 ? (pin.accuracy / 1000).toFixed(1) + " km" : Math.ceil(pin.accuracy) + " m";
+        const stamp = new Date(pin.time).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+        message("ready","Device location",stamp + " · " + (measured ? "Accuracy ±" + distance : "Accuracy unknown"));
+        $("locationCaution").hidden = measured && pin.accuracy <= 100;
+        expiryTimer = setTimeout(fresh, pin.time + maxAge - Date.now() + 25);
+      } else {
+        message("ready",pin.name || "Selected pin",pin.adjusted ? "Adjusted pin · Changes not saved yet" :
+          pin.id ? "Saved place" : "Manually selected · WGS 84");
+      }
+      $("locationCoords").textContent = format(pin);
+      $("locationCoords").hidden = $("locationTools").hidden = $("pinOptions").hidden = false;
+      $("pickMap").hidden = $("enterPoint").hidden = get.hidden = true;
+      $("savePlace").querySelector("span").textContent = pin.id ? (pin.adjusted ? "Save changes" : "Edit place") : "Save place";
+      $("refreshLabel").textContent = pin.time ? "Refresh" : "New pin";
+      refresh.setAttribute("aria-label",pin.time ? "Get a fresh location" : "Choose a new pin");
+      view(home,pin.time ? "My current location" : "Place details");
+      privacy("Anyone with the link can see this fixed pin. Your saved name stays private.");
+      updateLink();
+      drawPlaces();
+    }
+    function show(position){
+      const coords = position && position.coords;
+      if (!coords || !places.validPoint(coords.latitude,coords.longitude)){
+        fail("No location found","Check that Location is on and try again.");
+        return;
+      }
+      const now = Date.now();
+      const time = Number.isFinite(position.timestamp) ? Math.min(now, position.timestamp) : now;
+      if (now - time >= maxAge){
+        fail("No recent location","Your device returned an old position. Try again for a fresh pin.");
+        return;
+      }
+      present({...rounded(coords.latitude,coords.longitude),time,accuracy:coords.accuracy});
+    }
+    function locate(){
+      if (openEl !== sheet || (get.disabled && !pin)) return;
+      start();
+      if (!window.isSecureContext){
+        fail("A secure connection is required","Open Todo using its HTTPS address to use location.",false);
+        return;
+      }
+      const ticket = generation;
+      const active = () => ticket === generation && openEl === sheet;
+      get.disabled = true;
+      get.querySelector("span").textContent = "Locating…";
+      message("waiting","Finding your location","Allow location access if asked. This may take a few seconds.");
+      const denied = () => fail("Location access is blocked","Allow location for this site in your browser settings. Check the browser’s location permission on your device, then try again.");
+      try {
+        if (!navigator.geolocation || !navigator.geolocation.getCurrentPosition){
+          fail("Location is unavailable","Open Todo in a browser that supports location, such as Chrome.",false);
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          result => { if (active()) show(result); },
+          error => {
+            if (!active()) return;
+            if (error.code === 1) denied();
+            else if (error.code === 3) fail("Finding your location took too long","Check your signal or move closer to a window, then try again.");
+            else fail("Couldn’t find your location","Turn on Location on your device and try again where you have a better signal.");
+          },
+          {enableHighAccuracy:true, maximumAge:0, timeout:15000}
+        );
+      } catch(e){ denied(); }
+    }
+    function returnToPin(){
+      if (pin) present(pin);
+      else start();
+    }
+    function editPlace(){
+      if (!fresh()) return;
+      $("placeName").value = pin.name || "";
+      $("placePoint").textContent = format(pin);
+      $("placeError").textContent = "";
+      $("removePlace").hidden = !pin.id;
+      $("confirmPlace").textContent = pin.id ? "Save changes" : "Save place";
+      view(form,pin.id ? "Edit saved place" : "Save place");
+      $("placeName").focus({preventScroll:true});
+    }
+    form.onsubmit = function(e){
+      e.preventDefault();
+      if (!fresh()) return;
+      const name = $("placeName").value.trim(), err = $("placeError");
+      if (!name){err.textContent = "Enter a name for this place."; return;}
+      const rows = places.list();
+      if (!rows){err.textContent = "Can’t read your saved places. No changes made."; return;}
+      if (pin.id && !rows.some(row=>row.id === pin.id)){
+        err.textContent = "This place was removed elsewhere. Reopen Saved places."; return;
+      }
+      const item = {id:pin.id || uid(),name,lat:pin.lat,lon:pin.lon};
+      const rest = rows.filter(row=>row.id !== pin.id);
+      if (rest.some(row=>row.name.toLocaleLowerCase() === name.toLocaleLowerCase() && format(row) === format(item))){
+        err.textContent = "This pin is already saved under that name."; return;
+      }
+      if (!places.write([item,...rest])){err.textContent = "Couldn’t save this place. Check storage space and try again.";return;}
+      present(item);
+      feedback.textContent = "Place saved on this device.";
+    };
+    $("removePlace").onclick = function(){
+      if (!pin || !pin.id || !confirm("Delete “" + pin.name + "” from Saved places?")) return;
+      const rows = places.list();
+      if (!rows || !places.write(rows.filter(row=>row.id !== pin.id))){
+        $("placeError").textContent = "Couldn’t delete this place. Try again."; return;
+      }
+      start();
+      feedback.textContent = "Saved place deleted.";
+    };
+
+    // Accept only a numeric point. Never open URLs pasted into the coordinate field.
+    function parsePoint(input){
+      let value = input.trim();
+      try {
+        const u = new URL(value);
+        if (!["www.openstreetmap.org","openstreetmap.org","osm.org"].includes(u.hostname) ||
+            !["https:","http:"].includes(u.protocol)) return null;
+        value = (u.searchParams.get("mlat") || "") + "," + (u.searchParams.get("mlon") || "");
+      } catch(e){ /* A plain latitude, longitude pair. */ }
+      const parts = value.split(/\s*,\s*|\s+/);
+      if (parts.length !== 2 || parts.some(v=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v))) return null;
+      const lat = Number(parts[0]), lon = Number(parts[1]);
+      return places.validPoint(lat,lon) ? rounded(lat,lon) : null;
+    }
+    function coordPoint(){
+      const point = parsePoint($("pinInput").value);
+      $("coordError").textContent = point ? "" : "Use latitude from −90 to 90 and longitude from −180 to 180, or paste a full OSM marker link.";
+      if (!point) $("pinInput").focus();
+      return point;
+    }
+    function editTab(useMap){
+      $("pinMapTab").classList.toggle("on",useMap);
+      $("pinCoordTab").classList.toggle("on",!useMap);
+      $("pinMapTab").setAttribute("aria-pressed",String(useMap));
+      $("pinCoordTab").setAttribute("aria-pressed",String(!useMap));
+      $("pinCoordView").hidden = useMap;
+      $("pinMapView").hidden = !useMap;
+      $("acceptPin").disabled = false;
+      $("coordError").textContent = "";
+    }
+    function typeCoordinates(){
+      if (leaflet && $("acceptPin").disabled) draft = pin ? {lat:pin.lat,lon:pin.lon} : null;
+      closeMap();
+      editTab(false);
+      $("pinInput").value = draft ? format(draft) : "";
+      $("pinInput").focus({preventScroll:true});
+    }
+    function mapTab(){
+      if (leaflet) return;
+      if (draft && Math.abs(draft.lat)>85.051128){
+        typeCoordinates();
+        $("coordError").textContent = "This latitude is outside the map view. Use coordinates to keep this pin.";
+        return;
+      }
+      if (!window.L){
+        typeCoordinates();
+        $("coordError").textContent = "The map couldn’t load. Use coordinates or reopen Todo online.";
+        return;
+      }
+      editTab(true);
+      $("pinMapNote").textContent = "";
+      const initial = draft ? [draft.lat,draft.lon] : [12.7,122.2];
+      const initialZoom = zoom;
+      const m = leaflet = L.map("placeMap",{
+        minZoom:2,maxZoom:19,zoomControl:true,attributionControl:true,
+        scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false,inertia:false,
+        worldCopyJump:true,doubleClickZoom:false,trackResize:typeof ResizeObserver === "undefined"
+      }).setView(initial,zoom);
+      m.attributionControl.setPrefix(false);
+      const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
+        maxZoom:19,updateWhenIdle:true,keepBuffer:0,referrerPolicy:"strict-origin-when-cross-origin",
+        attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'
+      });
+      const loaded = new Set();
+      let failed = false, moving = false;
+      const tileKey = (x,y,z)=>[z,x,y].join("/");
+      function checkMap(){
+        if (leaflet !== m || !draft) return;
+        const tile = m.project(m.getCenter(),zoom).divideBy(256).floor();
+        const visible = loaded.has(tileKey(tile.x,tile.y,zoom));
+        $("pinReadout").textContent = format(draft);
+        $("acceptPin").disabled = moving || zoom < 15 || !visible;
+        $("pinMapNote").textContent = !visible && failed ? "Map unavailable here. Check your connection or enter coordinates." :
+          !visible ? "Loading map…" : zoom < 15 ? "Zoom closer to select an entrance." : "";
+      }
+      function sync(){
+        if (m !== leaflet) return;
+        const center = m.getCenter().wrap();
+        moving = false;
+        // Preserve the numeric point when only the zoom level changes.
+        const keepPoint = draft && zoom !== m.getZoom() &&
+          m.project([draft.lat,draft.lon],zoom).distanceTo(m.project(center,zoom)) < 1;
+        zoom = m.getZoom();
+        if (!keepPoint) draft = rounded(center.lat,center.lng);
+        checkMap();
+      }
+      tiles.on("loading",()=>{failed=false;});
+      tiles.on("tileload",({coords:c})=>{loaded.add(tileKey(c.x,c.y,c.z));checkMap();});
+      tiles.on("tileunload",({coords:c})=>{loaded.delete(tileKey(c.x,c.y,c.z));});
+      tiles.on("tileerror",()=>{failed=true;checkMap();});
+      tiles.on("load",checkMap);
+      tiles.addTo(m);
+      if (pin){
+        const origin = [pin.lat,pin.lon];
+        if (Number.isFinite(pin.accuracy) && pin.accuracy > 0 && pin.accuracy <= 3000){
+          L.circle(origin,{radius:pin.accuracy,interactive:false,color:"#346db5",weight:1,fillOpacity:.09}).addTo(m);
+        }
+        L.circleMarker(origin,{radius:5,color:"#fff",weight:2,fillColor:"#185ca8",fillOpacity:1,interactive:false}).addTo(m);
+      }
+      m.on("movestart",()=>{moving=true;$("acceptPin").disabled=true;});
+      m.on("moveend",sync);
+      m.on("click",event=>{
+        const level = m.getZoom();
+        m.setView(event.latlng,level<15 ? Math.min(level+3,17) : level,{animate:false});
+      });
+      $("pinReset").onclick = ()=>{
+        m.setView(initial,initialZoom,{animate:false});
+        draft = rounded(...initial);
+        checkMap();
+      };
+      if (typeof ResizeObserver !== "undefined"){
+        mapSizer = new ResizeObserver(()=>{
+          if (leaflet!==m) return;
+          const selected = draft;
+          m.invalidateSize({animate:false});
+          draft = selected;
+          checkMap();
+        });
+        mapSizer.observe($("placeMap"));
+      }
+      draft = rounded(...initial);
+      checkMap();
+    }
+    function editPin(useMap){
+      if (pin && !fresh()) return;
+      generation++;
+      clearTimeout(expiryTimer);
+      clearLink();
+      draft = pin ? {lat:pin.lat,lon:pin.lon} : null;
+      zoom = draft ? 18 : 6;
+      view(editor,pin ? "Adjust pin" : "Choose a pin");
+      if (useMap) mapTab(); else typeCoordinates();
+    }
+    $("pinMapTab").onclick = function(){
+      if (leaflet) return;
+      if ($("pinInput").value.trim()){
+        const entered = coordPoint();
+        if (!entered) return;
+        if (!draft || format(entered)!==format(draft)) zoom=18;
+        draft = entered;
+      } else { draft=null;zoom=6; }
+      mapTab();
+    };
+    $("pinCoordTab").onclick = function(){ if ($("pinCoordView").hidden) typeCoordinates(); };
+    $("acceptPin").onclick = function(){
+      const point = $("pinCoordView").hidden ? draft : coordPoint();
+      if (!point || $("acceptPin").disabled) return;
+      if (pin && pin.id) present({...pin,...point,adjusted:pin.adjusted || format(pin)!==format(point)});
+      else present({...point});
+    };
+    $("pinInput").onkeydown = function(e){
+      if (e.key === "Enter"){e.preventDefault(); $("acceptPin").click();}
+    };
+    $("cancelPin").onclick = $("cancelPlace").onclick = returnToPin;
+    $("pickMap").onclick = $("adjustPin").onclick = ()=>editPin(true);
+    $("enterPoint").onclick = ()=>editPin(false);
+    $("savePlace").onclick = editPlace;
+    $("placeSearch").oninput = drawPlaces;
+    $("locationBtn").onclick = function(){
+      provider.value = "osm";
+      start();
+      openSheet(sheet);
+    };
+    get.onclick = locate;
+    refresh.onclick = function(){ if (pin && pin.time) locate(); else start(); };
+    provider.onchange = updateLink;
+    map.onclick = function(e){ if (!fresh()) e.preventDefault(); };
+    // Sharing needs its own tap so the browser sees a current user gesture.
+    share.onclick = async function(){
+      if (!fresh()) return;
+      const current = pin;
+      feedback.textContent = "";
+      busy(true);
+      try {
+        await navigator.share({url:link(current)});
+      } catch(e){
+        if (pin !== current) return;
+        feedback.textContent = e.name === "AbortError" ? "Sharing canceled." : "Sharing is unavailable. Copy the link instead.";
+      } finally {
+        if (pin === current) busy(false);
+      }
+    };
+    copy.onclick = async function(){
+      if (!fresh()) return;
+      const current = pin;
+      busy(true);
+      try {
+        await navigator.clipboard.writeText(link(current));
+        if (pin !== current) return;
+        manual.hidden = true;
+        manual.value = "";
+        feedback.textContent = "Link copied. Paste it into your message.";
+      } catch(e){
+        if (pin !== current || !fresh()) return;
+        feedback.textContent = "Select the link below and choose Copy.";
+        manual.value = link(current);
+        manual.hidden = false;
+        manual.focus();
+        manual.select();
+      } finally {
+        if (pin === current) busy(false);
+      }
+    };
+    manual.onclick = function(){ if (fresh()) manual.select(); };
+    document.addEventListener("visibilitychange",function(){ if (!document.hidden && pin && !home.hidden) fresh(); });
+    window.addEventListener("pagehide",function(){ if (openEl === sheet) clear(); });
+    function back(){
+      if (form.hidden && editor.hidden) return false;
+      returnToPin();
+      return true;
+    }
+    return {clear,back};
+  })();
   $("aboutBtn").onclick = function(){ openSheet(aboutSheet); };
   (function(){
     var y = new Date().getFullYear();
@@ -3739,6 +4479,9 @@ dialog textarea,dialog p+button{margin-top:18px}
     if (!shiftHost.hidden){ leavePlanner(true); return; }
     if (history.state && history.state.shiftbook){ showPlanner(true); return; }
     if (!$("viewer").hidden) closeViewer(true);
+    else if (openEl === $("locationSheet") && locationPanel.back()){
+      try {history.pushState({sheet:true},"");} catch(e){}
+    }
     else if (openEl) closeSheet(true);
     else if (D.open && D.entryHist){ D.entryHist = false; closeEntry(true); }
     else if (D.open) closeDiary(true);
@@ -3751,6 +4494,7 @@ dialog textarea,dialog p+button{margin-top:18px}
       return;
     }
     if (!$("viewer").hidden) closeViewer();
+    else if (openEl === $("locationSheet") && locationPanel.back()) return;
     else if (openEl) closeSheet();
     else if (D.open){ if (D.current) closeEntry(); else closeDiary(); }
     else if (selecting) exitSelect();
@@ -4878,7 +5622,8 @@ dialog textarea,dialog p+button{margin-top:18px}
     ]).then(function(r){ downloadBackup(r[0], r[1], r[2]); });
   };
   function downloadBackup(photos, files, diary){
-    var data = JSON.stringify({ app: "todo-calendar", version: 6, shiftbook: shiftbook.backup(), exported: new Date().toISOString(), tasks: tasks, photos: photos, files: files || {}, diary: diary || null, workSchedule: workSchedule }, null, 1);
+    var savedPlaces = places.list();
+    var data = JSON.stringify({ app: "todo-calendar", version: 7, places: savedPlaces || [], shiftbook: shiftbook.backup(), exported: new Date().toISOString(), tasks: tasks, photos: photos, files: files || {}, diary: diary || null, workSchedule: workSchedule }, null, 1);
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
     a.download = "todo-backup-" + todayKey() + ".json";
@@ -4890,9 +5635,9 @@ dialog textarea,dialog p+button{margin-top:18px}
     renderMenu();
     var np = Object.keys(photos || {}).length, nf = Object.keys(files || {}).length;
     var nd = diary && diary.entries ? diary.entries.length : 0;
-    var extra = [np ? plural(np, "photo") : "", nf ? plural(nf, "file") : "",
+    var extra = [savedPlaces && savedPlaces.length ? plural(savedPlaces.length,"saved place") : "", np ? plural(np, "photo") : "", nf ? plural(nf, "file") : "",
                  nd ? dEntries(nd) + (diary.lock ? " (encrypted)" : "") : ""].filter(Boolean).join(", ");
-    toast("Backup saved" + (extra ? " with " + extra : "") + ": " + a.download);
+    toast(savedPlaces ? "Backup saved" + (extra ? " with " + extra : "") + " · " + a.download : "Backup saved without places. Storage was unavailable.");
   }
   $("importInput").onchange = function(){
     var f = this.files[0], fileInput = this;
@@ -4936,12 +5681,14 @@ dialog textarea,dialog p+button{margin-top:18px}
       }))).then(function(){
         return importDiary(data && !Array.isArray(data) ? data.diary : null);
       }).then(function(dnote){
+        var placeNote = places.restore(data && data.places);
         var workNote = restoreWorkSchedule(data && data.workSchedule);
         var plannerNote = shiftbook.restore(data && data.shiftbook);
         save(); render();
         closeSheet();
-        var parts = [n ? plural(n, "task") : "", dnote && dnote.indexOf("not imported") < 0 ? dnote : "", workNote].filter(Boolean);
+        var parts = [n ? plural(n, "task") : "", placeNote, dnote && dnote.indexOf("not imported") < 0 ? dnote : "", workNote].filter(Boolean);
         var msg = parts.length ? "Imported " + parts.join(" and ") : "No new tasks in that file";
+        if (placeNote === null) msg += ". Couldn’t restore saved places on this device.";
         if (plannerNote) msg = (parts.length ? msg + ". " : "") + plannerNote;
         if (dnote && dnote.indexOf("not imported") >= 0) msg += "; " + dnote;
         toast(msg);
