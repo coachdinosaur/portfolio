@@ -422,11 +422,17 @@
   #workNotify{min-height:40px}
   #workTestStatus{margin-bottom:12px}
   #workPlayback{font-size:.88rem;color:var(--muted)}
-  .clock-guide{font-size:.86rem;margin:0 0 16px}
-  .clock-guide summary{color:var(--accent);font-weight:650;cursor:pointer;padding:10px 0}
+  .clock-guide{font-size:.9rem;margin:10px 0 16px;border-radius:14px;border:1px solid var(--line);overflow:hidden}
+  .clock-guide summary{color:var(--accent);font-weight:700;cursor:pointer;padding:12px 14px;background:var(--accent-soft)}
+  .clock-guide summary span{display:block;font-size:.8rem;font-weight:500;color:var(--text);margin:3px 0 0 16px}
+  .clock-guide .steps{padding:0 14px 12px}
   .clock-guide a{color:var(--accent);font-weight:650}
-  .clock-guide .setting{padding:8px 0}
-  .clock-guide .setting b{white-space:nowrap}
+  .clock-guide .setting{padding:10px 0;cursor:pointer}
+  .clock-guide .note{line-height:1.45}
+  .clock-guide .setting input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--accent)}
+  .clock-guide .setting b{font-size:1rem;font-variant-numeric:tabular-nums}
+  .clock-guide .btn{width:100%;height:auto;min-height:44px;padding:8px}
+  #clockRequest{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
   #workUnlock{width:100%;margin:4px 0 10px;min-height:44px;height:auto}
   #workAlarm{width:min(360px,calc(100% - 32px));border:0;border-radius:24px;padding:26px 22px;
              color:var(--text);background:var(--card);text-align:center;box-shadow:0 20px 65px #0003}
@@ -1198,7 +1204,7 @@
     </div>
   </section>
   <div class="notices">
-  <button type="button" id="workUnlock" class="btn soft" hidden>Tap to activate work alarm sound</button>
+  <button type="button" id="workUnlock" class="btn soft" hidden>Tap to enable sound while Todo List is open</button>
 
   <section class="card banner install" id="installCard" hidden>
     <p><b>Put this app on your home screen</b><span>Opens like a normal app and works offline</span></p>
@@ -1698,7 +1704,7 @@
   <div class="about">
     <img class="about-icon" src="icon-192.png?v=16" alt="Ballecer Digital">
     <h2 id="aboutTitle">Todo List</h2>
-    <p class="ver">Version <span id="appVersion">1.9</span></p>
+    <p class="ver">Version <span id="appVersion">1.9.1</span></p>
     <p class="about-desc">Plan your week, search your tasks and keep track of your shifts. Tasks, diary entries and Shiftbook notes stay on this device. Export a backup before changing devices or clearing browser data. Voice typing may use an online speech service.</p>
     <div class="about-card">
       <div class="row"><span>Made by</span><b>Ballecer Digital</b></div>
@@ -1740,24 +1746,29 @@
     <div class="grab" aria-hidden="true"><span></span></div>
     <h2 class="sheet-title" id="workTitle">Weekly work schedule</h2>
   </div>
-  <div class="setting">
-    <label for="workSound"><b>Work alarm</b><span class="sub">Morning Bells · Employee Time Record</span></label>
-    <input type="checkbox" class="switch" id="workSound" aria-label="Work alarm">
-  </div>
-  <div class="work-sound">
-    <button type="button" class="btn soft" id="workTest">Test alarm</button>
-    <button type="button" class="btn soft" id="workTestDelay">Test in 15 sec</button>
-  </div>
-  <p class="menu-note" id="workTestStatus" role="status" hidden></p>
-  <p class="status" id="workSoundStatus" role="status"></p>
-  <button type="button" class="link-btn" id="workNotify" hidden>Allow notifications</button>
-  <p class="menu-note">Keep Todo List open with media volume up. Locking your phone or switching apps can pause alarms.</p>
-  <details class="clock-guide">
-    <summary>Use Android Clock when your phone is locked</summary>
-    <a href="morning-bells.wav" download="Morning Bells.wav">Download Morning Bells</a>
-    <p>In Clock, tap Alarm → +. Set each time and its repeat days below. Tap the alarm sound, choose Add new and select Morning Bells.</p>
-    <div id="workClockList"></div>
-    <p class="menu-note">These are your saved times. Update Clock separately when your schedule changes.</p>
+  <details class="clock-guide" id="clockGuide">
+    <summary>Set up phone alarms<span>For a locked screen or a closed app</span><span id="clockProgress" role="status"></span></summary>
+    <div class="steps">
+      <p id="clockHint"></p>
+      <div id="clockOld" class="status warn" hidden>
+        Review these previous alarms in Clock. Turn off any you no longer need.
+        <ul id="clockOldList"></ul>
+        <button class="link-btn" type="button" id="clockReviewed">I’ve reviewed these in Clock</button>
+      </div>
+      <div id="clockSteps" hidden>
+        <p>In <b>Clock → Alarm → +</b>, set each time and its repeat days. Check the boxes here once you’ve verified the alarms are on in Clock.</p>
+        <div id="workClockList"></div>
+        <div id="clockAssistant">
+          <button type="button" class="btn soft" id="copyClockRequest">Copy unchecked alarms for Gemini</button>
+          <p class="note" id="clockCopyNote" role="status"></p>
+          <textarea id="clockRequest" rows="5" aria-label="Alarm request to copy" readonly hidden></textarea>
+        </div>
+      </div>
+      <p><b>Test with the screen locked</b></p>
+      <p>Turn up <b>Alarm volume</b>. In Clock, set a one-time alarm two minutes ahead, choose a sound, then lock your phone and listen.</p>
+      <a href="morning-bells.wav" download="Morning Bells.wav">Download Morning Bells</a>
+      <p class="note">Optional · In Clock, tap the alarm sound → Add new and select the downloaded file.</p>
+    </div>
   </details>
   <p class="menu-note" id="workHelp">Start with check-in. Earlier times count toward the next day. Leave unused times blank.</p>
   <form id="workForm" aria-describedby="workHelp">
@@ -1767,6 +1778,18 @@
     <button type="button" class="link-btn" id="workCopy">Copy these times to Mon–Fri</button>
     <p class="status" id="workStatus" role="status" hidden></p>
   </form>
+  <div class="setting">
+    <label for="workSound"><b>In-app alarm</b><span class="sub">Morning Bells while Todo List is on screen</span></label>
+    <input type="checkbox" class="switch" id="workSound" aria-label="In-app alarm">
+  </div>
+  <div class="work-sound">
+    <button type="button" class="btn soft" id="workTest">Test in app</button>
+    <button type="button" class="btn soft" id="workTestDelay">Test in 15 sec</button>
+  </div>
+  <p class="menu-note" id="workTestStatus" role="status" hidden></p>
+  <p class="status" id="workSoundStatus" role="status"></p>
+  <button type="button" class="link-btn" id="workNotify" hidden>Allow notifications</button>
+  <p class="menu-note">These controls only affect Todo List. Use your phone’s Clock for alarms when the screen is locked or Todo List is closed.</p>
   <div class="menu-sep"></div>
   <button type="button" class="menu-item" id="workExport" aria-describedby="workExportHelp">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span>
@@ -4682,11 +4705,10 @@ dialog textarea,dialog p+button{margin-top:18px}
     button.hidden=!next;
     if(!next)return;
     var label=next.label+" · "+chipDate(keyOf(next.at))+" · "+fmtTime(next.time);
-    var sound=workSound?(soundReady()?"Sound ready":"Tap to activate sound"):"Sound off";
-    button.querySelector("span").textContent=label+(workSound?"":" · Sound off");
+    var sound=workSound?(soundReady()?"In-app sound ready":"Tap to activate in-app sound"):"In-app sound off";
+    button.querySelector("span").textContent=label+(workSound?"":" · In-app sound off");
     button.setAttribute("aria-label","Next work reminder, "+label+", "+sound+". Edit schedule");
   }
-  $("nextPunch").onclick=function(){openSheet(workSheet);workDay.focus({preventScroll:true});};
 
   // ---------- Calendar ----------
   function renderCalendar(){
@@ -5043,6 +5065,7 @@ dialog textarea,dialog p+button{margin-top:18px}
   // Work alarms are independent of the daily Critical reminder. Audio must be
   // unlocked by a gesture in each new browser session, even for a saved schedule.
   var SOUND_KEY = WORK_KEY + "-sound", NOTICE_KEY = WORK_KEY + "-last";
+  var CLOCK_KEY = WORK_KEY + "-clock-checks";
   var workSound = false, workAudio, workTone, workChime, workAlarmTag, workAudioError = "";
   var alarmDialog = $("workAlarm");
   var workStamp = null, lastWorkRing, chimeTimer, usingFallback = false;
@@ -5074,11 +5097,11 @@ dialog textarea,dialog p+button{margin-top:18px}
       ? (usingFallback ? "Backup chime playing." : "Morning Bells playing.") + " If silent, turn up media volume."
       : workAudioError || (!soundReady() ? "Tap Play alarm sound to enable audio." : "Starting sound…");
     var status = $("workSoundStatus");
-    var msg = "Work alarm is off. Tests still play. Turn it on for scheduled sounds.";
+    var msg = "In-app sound is off. You can still test it here.";
     if (workSound){
       msg = !next ? "No alarm scheduled. Enter a time and save the schedule."
         : "Next " + next.label.toLowerCase() + " · " + chipDate(keyOf(next.at)) + " · " + fmtTime(next.time) + ".";
-      msg += soundReady() ? " Sound ready." : " Tap Test alarm to activate sound.";
+      msg += soundReady() ? " Sound ready." : " Tap Test in app to activate sound.";
       if (permitted()) msg += " Notifications allowed.";
       else if (!canNotify) msg += " This browser can’t send notifications.";
       else if (Notification.permission === "denied") msg += " Notifications blocked. Check your app or site settings.";
@@ -5176,7 +5199,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     workStamp = stamp;
     var tag = "work-" + stamp;
     workAlarmTag = tag;
-    var message = stamp === "test" ? (testMessage || "This is a sound test.") + (workSound ? "" : " Scheduled sound is off.")
+    var message = stamp === "test" ? (testMessage || "This tests audio in Todo List.") + (workSound ? "" : " In-app sound is off.")
       : "Open Employee Time Record " + (label === "Check-in" ? "and log in." : "to record this punch.");
     $("workAlarmTitle").textContent = label;
     $("workAlarmTime").textContent = fmtTime(time);
@@ -5226,19 +5249,19 @@ dialog textarea,dialog p+button{margin-top:18px}
     var message = left < -2000
       ? "Test delayed by " + Math.round(-left / 1000) + " seconds. Use Clock for locked-screen alarms."
       : "15-second test. Check that you can hear it.";
-    ringWorkAlarm("Test alarm", pad(due.getHours()) + ":" + pad(due.getMinutes()), "test", message);
+    ringWorkAlarm("In-app test", pad(due.getHours()) + ":" + pad(due.getMinutes()), "test", message);
   }
   $("workTestDelay").onclick = function(){
     if (delayedTestAt) return cancelDelayedTest();
     activateWorkSound();
     delayedTestAt = Date.now() + 15000;
-    $("workTestStatus").textContent = "Keep the app open. Try once on screen, then repeat with the phone locked.";
+    $("workTestStatus").textContent = "Keep Todo List on screen. To test with the phone locked, set a test alarm in Clock.";
     $("workTestStatus").hidden = false;
     checkDelayedTest();
   };
   $("workTest").onclick = function(){
     var now = new Date();
-    ringWorkAlarm("Test alarm", pad(now.getHours()) + ":" + pad(now.getMinutes()), "test");
+    ringWorkAlarm("In-app test", pad(now.getHours()) + ":" + pad(now.getMinutes()), "test");
   };
   $("workSound").onchange = function(){
     workSound = this.checked;
@@ -5342,6 +5365,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     $("workExport").disabled = changed || !nextWorkReminder(new Date());
     $("workStatus").textContent = message || "";
     $("workStatus").hidden = !message || (!changed && message === "Unsaved changes");
+    renderWorkClockList();
   }
   function openWorkSchedule(){
     workBase = readWorkSchedule();
@@ -5350,18 +5374,16 @@ dialog textarea,dialog p+button{margin-top:18px}
     renderWorkDay();
     updateWorkForm();
     renderWorkSound();
-    renderWorkClockList();
   }
   function saveWorkSchedule(schedule){
     try { localStorage.setItem(WORK_KEY, JSON.stringify(schedule)); }
     catch(e){ return false; }
     workSchedule = schedule;
-    renderWorkClockList();
     checkWorkReminders(true);
     renderWorkSound();
     return true;
   }
-  $("workScheduleBtn").onclick = function(){ openSheet(workSheet); workDay.focus({preventScroll:true}); };
+  $("nextPunch").onclick = $("workScheduleBtn").onclick = function(){ openSheet(workSheet); };
   workDay.onchange = renderWorkDay;
   $("workCopy").onclick = function(){
     var source = workDraft[workDay.value];
@@ -5381,6 +5403,9 @@ dialog textarea,dialog p+button{margin-top:18px}
     workDraft = normalizeWorkSchedule(latest);
     renderWorkDay();
     updateWorkForm("Schedule saved");
+    $("clockGuide").open = true;
+    workSheet.scrollTop = 0;
+    $("clockGuide").querySelector("summary").focus({ preventScroll: true });
   };
 
   function workTimeOn(day, time){
@@ -5417,7 +5442,7 @@ dialog textarea,dialog p+button{margin-top:18px}
   function renderNextWorkReminder(){
     var next = nextWorkReminder(new Date());
     $("workNext").textContent = next
-      ? next.label + " · " + chipDate(keyOf(next.at)) + " · " + fmtTime(next.time) + (workSound ? (soundReady() ? " · Sound ready" : " · Tap to activate sound") : " · Sound off")
+      ? next.label + " · " + chipDate(keyOf(next.at)) + " · " + fmtTime(next.time) + " · Set phone alarms in Clock"
       : "Set your clock-in and break reminders";
   }
   // Catch the most recent punch after a delayed timer or a short suspension.
@@ -5460,10 +5485,19 @@ dialog textarea,dialog p+button{margin-top:18px}
     if (next) workTimer = setTimeout(checkWorkReminders, Math.min(next.at - now, 60000));
   }
 
-  function workGroups(schedule){
+  function workGroups(schedule, combinePunches){
     var groups = new Map();
     schedule.forEach(function(_, day){
-      workRemindersOn(schedule, day).forEach(function(reminder){
+      // Clock needs a single alarm when two punches fall in the same minute.
+      // The calendar export still keeps the original events and UIDs.
+      var reminders = new Map();
+      workRemindersOn(schedule, day).forEach(function(r){
+        var key = combinePunches ? r.time : r.clock.id + r.time;
+        var other = reminders.get(key);
+        if (other) other.clock = { id: other.clock.id + "-" + r.clock.id, label: other.clock.label + " / " + r.clock.label };
+        else reminders.set(key, r);
+      });
+      reminders.forEach(function(reminder){
         var key = reminder.clock.id + "-" + reminder.time.replace(":", "");
         if (!groups.has(key)) groups.set(key, { clock: reminder.clock, time: reminder.time, days: [] });
         groups.get(key).days.push(day);
@@ -5471,27 +5505,97 @@ dialog textarea,dialog p+button{margin-top:18px}
     });
     return groups;
   }
+  // A web page can't read or set Android Clock alarms. These are the user's
+  // own checks on this device, kept separate from the schedule and backups.
+  function readClockChecks(){
+    try { return new Set(JSON.parse(localStorage.getItem(CLOCK_KEY))); }
+    catch(e){ return new Set(); }
+  }
+  function saveClockChecks(checks){
+    try { localStorage.setItem(CLOCK_KEY, JSON.stringify(Array.from(checks))); }
+    catch(e){ toast("Couldn’t save your checklist on this device."); }
+  }
+  function clockDays(days, short){
+    if (days.length === 7) return "Every day";
+    if (days.join() === WORK_WEEKDAYS.join()) return short ? "Mon–Fri" : "Every weekday";
+    return days.map(function(day){ return short ? WORK_DAYS[day].slice(0, 3) : WORK_DAYS[day]; }).join(", ");
+  }
   function renderWorkClockList(){
+    if (!$("workSave").disabled){
+      $("clockHint").textContent = "Save your changes below before setting phone alarms.";
+      $("clockProgress").textContent = "Save changes first";
+      $("clockSteps").hidden = $("clockOld").hidden = true;
+      return;
+    }
+    var groups = Array.from(workGroups(workSchedule, true).values()).sort(function(a, b){ return a.time.localeCompare(b.time); });
+    var checks = readClockChecks();
+    var old = new Set(checks);
     var list = $("workClockList");
     list.textContent = "";
-    var groups = workGroups(workSchedule);
-    if (!groups.size) list.textContent = "Save a schedule below to see your alarm times here.";
-    groups.forEach(function(group){
-      var row = document.createElement("div");
+    var entries = groups.map(function(group){
+      // Include the actual repeat days so a shift edit invalidates just the affected alarms.
+      var line = group.clock.label + " · " + group.time + " · " + clockDays(group.days, false);
+      old.delete(line);
+      var row = document.createElement("label");
       row.className = "setting";
       var label = document.createElement("span");
-      label.textContent = group.clock.label;
-      var repeats = document.createElement("span");
-      repeats.className = "sub";
-      repeats.textContent = group.days.length === 7 ? "Every day"
-        : group.days.map(function(day){ return WORK_DAYS[day].slice(0, 3); }).join(", ");
-      label.appendChild(repeats);
       var time = document.createElement("b");
       time.textContent = fmtTime(group.time);
-      row.append(label, time);
+      var repeats = document.createElement("span");
+      repeats.className = "sub";
+      repeats.textContent = clockDays(group.days, true);
+      label.append(time, " · " + group.clock.label, repeats);
+      var box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = checks.has(line);
+      box.onchange = function(){
+        if (box.checked) checks.add(line);
+        else checks.delete(line);
+        saveClockChecks(checks);
+        updateProgress();
+      };
+      row.append(label, box);
       list.appendChild(row);
+      return line;
     });
+    $("clockHint").textContent = !entries.length ? "Save your shift times below to get your list of repeating alarms."
+      : "Todo List can’t set or check alarms in Clock. Update Clock whenever your schedule changes.";
+    $("clockSteps").hidden = !entries.length;
+    $("clockOld").hidden = !old.size;
+    $("clockOldList").textContent = "";
+    old.forEach(function(line){
+      var item = document.createElement("li");
+      item.textContent = line;
+      $("clockOldList").appendChild(item);
+    });
+    $("clockReviewed").onclick = function(){
+      old.forEach(function(line){ checks.delete(line); });
+      saveClockChecks(checks);
+      renderWorkClockList();
+    };
+    function updateProgress(){
+      var pending = entries.filter(function(line){ return !checks.has(line); });
+      $("clockProgress").textContent = old.size ? "Review previous times in Clock"
+        : entries.length ? (entries.length - pending.length) + " of " + entries.length + " checked" : "";
+      $("clockAssistant").hidden = !pending.length;
+      $("clockCopyNote").textContent = "Already use Gemini on Android? Paste the request there, then verify each alarm and repeat day in Clock.";
+      $("clockRequest").hidden = true;
+      $("clockRequest").value = "Set these repeating alarms in my phone’s Clock using local 24-hour time. Skip any already set.\n" + pending.join("\n");
+    }
+    updateProgress();
+    $("clockGuide").open = old.size > 0 || entries.some(function(line){ return !checks.has(line); });
   }
+  $("copyClockRequest").onclick = async function(){
+    var request = $("clockRequest");
+    try {
+      await navigator.clipboard.writeText(request.value);
+      $("clockCopyNote").textContent = "Copied. Paste into Gemini on your phone, then check the times and repeat days in Clock.";
+    } catch(e){
+      $("clockCopyNote").textContent = "Copy this text and paste it into Gemini on your phone. Verify the alarms in Clock.";
+      request.hidden = false;
+      request.select();
+    }
+  };
   function workCalendar(schedule, now){
     var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ballecer Digital//Todo List Work Reminders//EN", "CALSCALE:GREGORIAN"];
     var stamp = now.toISOString().replace(/[-:]|\.\d{3}/g, "");
@@ -6223,8 +6327,9 @@ dialog textarea,dialog p+button{margin-top:18px}
       workSchedule = readWorkSchedule();
       checkWorkReminders(true);
       renderWorkSound();
-      renderWorkClockList();
+      if (openEl === workSheet) renderWorkClockList();
     }
+    if (e.key === CLOCK_KEY && openEl === workSheet) renderWorkClockList();
     if (e.key === NOTICE_KEY && e.newValue && e.newValue === workStamp && lastWorkRing !== workStamp){
       stopWorkAlarm(); // another window started playback or dismissed this alarm
     }
@@ -7919,6 +8024,15 @@ ${safe(record.nmis)}</textarea>`,'NMIS training notes')}
   cleanupPhotos();
   checkWorkReminders();
   renderWorkSound();
+
+  function openPhoneAlarms(){
+    if (location.hash !== "#phone-alarms") return;
+    if (openEl !== workSheet) openSheet(workSheet);
+    $("clockGuide").open = true;
+    workSheet.scrollTop = 0;
+  }
+  window.addEventListener("hashchange", openPhoneAlarms);
+  openPhoneAlarms();
 
   if ("serviceWorker" in navigator){
     var hadController = !!navigator.serviceWorker.controller, reloaded = false;

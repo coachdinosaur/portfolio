@@ -1,7 +1,7 @@
 // Offline support: always try the network first so updates show right away,
 // fall back to the cached copy when offline.
 // Also shows the daily "critical tasks" notification.
-const CACHE = "todo-calendar-v32";
+const CACHE = "todo-calendar-v33";
 const DATA = "todo-data"; // written by the page: alert settings + open Critical tasks
 const ASSETS = ["./", "./index.html", "./manifest.json", "./leaflet.js", "./leaflet.css", "./icon-192.png?v=16", "./icon-512.png?v=16", "./maskable-512.png?v=16", "./badge-96.png?v=16", "./morning-bells.wav"];
 const DATA_URL = new URL("__alerts.json", self.location.href).href;

@@ -63,22 +63,32 @@ For overnight shifts, select the day the shift starts and enter check-in first. 
 check-in are marked **Next day** and carry over in both Todo List and the calendar export. For example, a Friday
 shift with a 5:00 PM check-in and a 2:00 AM check-out sends the check-out reminder on Saturday morning.
 
-### Work alarms
+### When the phone is locked or Todo List is closed
 
-Turn on **Work alarm** in the weekly schedule and tap **Test alarm** with your media volume up.
-The Morning Bells melody repeats until you tap **Stop alarm**. The alarm shows the scheduled time and the
-punch to record in Employee Time Record. You still need to open that app and record the punch yourself.
-The sound switch is saved on this device, independently of the daily Critical reminder. With sound off,
-you only get a brief on-screen message.
+Use the phone’s **Clock** app. Todo List can’t set, read or update alarms in Clock.
 
-Keep Todo List open on screen. After reopening it, tap to activate sound if prompted. **Allow notifications**
-adds a system notification on supported devices. A browser can pause the timer when you switch apps or
-lock the screen. If it resumes within ten minutes, Todo List checks for the latest missed alarm.
+1. Open [Set up phone alarms](https://coachdinosaur.github.io/portfolio/todo-calendar/#phone-alarms)
+   on the device and in the browser where you saved your schedule. You can also tap the next work reminder
+   on the home screen or go to **Alerts → Weekly work schedule**.
+2. In [Clock → Alarm → +](https://support.google.com/clock/answer/2840926), enter each listed time,
+   select its repeat days and choose an audible sound. To use [Morning Bells](morning-bells.wav),
+   download it and select it under **Alarm sound → Add new**.
+3. Verify each alarm is on in Clock, then check it off in Todo List. The checkmarks stay on this device.
+   When a time or repeat day changes, review the old alarm in Clock and update it.
+4. Turn up **Alarm volume**, set a one-time alarm in Clock for two minutes from now, lock your phone and listen.
 
-**For alarms with your phone locked or Todo List closed**, expand **Set up alarms in Android Clock**.
-Download [Morning Bells](morning-bells.wav) and use the listed times and repeat days to create alarms in
-[Clock](https://support.google.com/clock/answer/2840926). Select the downloaded file as the alarm sound.
-The list includes next-day times for overnight shifts. Changes in Todo List don't update Clock automatically.
+If you already use [Gemini on Android](https://support.google.com/android/answer/15235441),
+**Copy unchecked alarms for Gemini** puts a request with the punch names, times and repeat days on your
+clipboard. Paste it into Gemini if you want it to set the alarms. Verify the results in Clock.
+
+### While Todo List is on screen
+
+Turn on **In-app alarm** and tap **Test in app** or **Test in 15 sec** with your media volume up.
+Morning Bells repeats until you tap **Stop alarm**. This setting is independent of Clock and the daily
+Critical reminder. After reopening Todo List, tap to activate sound if prompted. **Allow notifications**
+adds a system notification on supported devices. If the browser pauses Todo List, it checks for the most
+recent missed alarm within ten minutes of its scheduled time when it resumes.
+You still need to record each punch in Employee Time Record yourself.
 
 For calendar notifications, use **Export calendar alerts** to save the repeating events. Import the `.ics` into the calendar you use on your
 phone. [Google Calendar imports on a computer](https://support.google.com/calendar/answer/37118). Check that the
