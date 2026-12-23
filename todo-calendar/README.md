@@ -9,14 +9,31 @@ date, grouped by date (Overdue, Today, Tomorrow, later), with finished ones unde
 
 [Open the planner](https://coachdinosaur.github.io/portfolio/todo-calendar/)
 
-## From a Taglish meeting to a Work task
+## From Taglish transcription to English minutes
 
-1. Explain how you will use the recording. Ask everyone to agree before recording and take written notes if anyone declines. Record the 15–30 minute discussion in the TECNO Spark 50 recorder. Play back the end and keep the original until you manually delete it.
-2. Choose a processing route. The planner only receives the finished text.
-   - **Online** · If workplace policy and participants allow the upload, use [Gemini Notebook](https://support.google.com/gemininotebook/answer/16215270?co=GENIE.Platform%3DAndroid&hl=en) to import the saved audio.
-   - **Offline** · Prepare [Meetily Community](https://meetily.ai/free) with a downloaded [multilingual Whisper model](https://docs.meetily.ai/features/transcription-providers) and a [local summary model](https://docs.meetily.ai/features/summary-providers) in advance. Disconnect the PC, copy the recording by USB, [import the file](https://docs.meetily.ai/features/audio-import) and run both steps locally. If processing fails, retry locally or write notes. Keep cloud providers off.
-3. In **All** or **Work**, open **Meetings → Recording and AI summary guide → Copy instructions**. Give the prompt to your chosen tool. Check the professional English notes against the recording, especially names, dates and tentative suggestions.
-4. Choose **New meeting**. Paste the result or use **Open .txt file** for a UTF-8 summary up to 1 MB. You can copy the text file back to your phone by USB. Both routes lead to **Review notes**.
+1. In **All** or **Work**, open **Meetings → New meeting**. Paste a transcript or use **Open .txt file** with a UTF-8 file. Try the [fictional Taglish transcript](../tests/fixtures/taglish-meeting.txt). Recording and audio transcription happen separately.
+2. Choose the free AI route below. Press **Generate minutes**. Keep the planner open while the draft is being generated. Cancel stops the browser request. It cannot recall text already sent to an online service.
+3. Review the draft against **Original transcript**. Check the meeting date, names, amounts, decisions, deadlines and next schedule. AI can miss details or misinterpret mixed-language speech. Correct uncertain dates by hand. Use **Add from notes** to recover a missed assignment.
+4. Optional actions stay in Meetings unless you choose a Work task or follow-up. Add the preparer's name. Enter an approver only after approval. Leave the final checkbox clear to save a draft, or mark the reviewed copy final. Select **Save minutes**.
+5. Open the saved minutes for **Word (.docx)** or **Print / PDF**. In the print dialog select Save as PDF where available. The formal record includes action status but omits original transcripts and personal reminders. Drafts are labeled. Search saved meetings by title, people, agenda, date, decisions and actions.
+
+### Private PC option
+
+Install Python 3 and [Ollama](https://ollama.com/download/windows) on the PC if needed. Run `ollama pull qwen3:4b` once while connected to download the [free multilingual model](https://ollama.com/library/qwen3:4b) (about 2.5 GB).
+
+Open **Start Planner.cmd** in the project root and keep the window open. The Python launcher serves just the app folder at [the local planner](http://127.0.0.1:8765/) on this PC. On other systems, run `python scripts/planner.py` with Ollama running. Choose **On this PC · Ollama**. The planner sends text only to the local Ollama service on port 11434. After setup, this works without internet or a key. Longer transcripts are processed in parts and combined. If a draft is too long, split the transcript and retry. Errors keep your text in the open form. There is no automatic cloud fallback.
+
+### Phone or hosted site
+
+Choose **Online · OpenRouter Free**. Use a personal [OpenRouter key](https://openrouter.ai/settings/keys) in the key field. Keep the key private. The planner holds it for the request and excludes it from saved meetings and backups. Allow sharing only if everyone involved and workplace policy permit the upload. The transcript passes through OpenRouter and a selected model provider under their [data policies](https://openrouter.ai/docs/guides/privacy/data-collection). For sensitive material, use the private PC option.
+
+The app requests only [free models](https://openrouter.ai/docs/guides/routing/routers/free-router). Availability, model quality and [usage limits](https://openrouter.ai/docs/api/reference/limits) vary. If limited, retry later or use the local option. AI generation accepts up to 100 KB of text per draft and individual providers may have tighter limits.
+
+**The hosted site and local PC have separate storage.** To move meetings between them, export and import a private full backup, or share only an exported Word or PDF file. There is no automatic sync.
+
+### Import prepared notes without AI
+
+Choose **Review notes** to parse an existing English summary on the device. The file picker accepts up to 1 MB. The **Recording and AI summary guide** under Meetings includes a copyable prompt for external transcription tools.
 
 Try the [sample text file](../tests/fixtures/meeting.txt) or paste the following practice notes.
 
@@ -44,7 +61,7 @@ Tap a linked task to edit it on the calendar. Calendar titles allow 200 characte
 
 ### Storage and backups
 
-Each browser profile keeps its own data. Make a private **Settings → Export backup** before clearing storage or changing devices. Meeting text, including original notes, is in plain text even with a diary PIN. Version 8 includes meeting and task links. Imports merge by ID and keep existing entries. Older task backups leave meetings intact. Manage recordings and copies on the phone, on the PC and in external services separately.
+Each browser profile keeps its own data. Make a private **Settings → Export backup** before clearing storage or changing devices. Meeting text, including original notes, is in plain text even with a diary PIN. Version 9 includes formal minutes, original transcripts, draft status and task links. Imports merge by ID and keep existing entries. Older task backups leave meetings intact. Manage recordings and copies on the phone, on the PC and in external services separately.
 
 ## Urgency levels
 
@@ -137,8 +154,8 @@ The app is plain HTML, CSS and JavaScript. Serve the folder over localhost or HT
 
 ## Verification
 
-- Run `node --test tests/planner.test.cjs` from the repository root for text parsing, merge logic and simulated daily checks.
-- With Playwright and Chrome available, run `node tests/planner-smoke.cjs`. It serves the app on a temporary local port and uses isolated browser profiles. To check an upgrade, set `PLANNER_PREVIOUS` to the Git revision containing the previous release. The test checks previous data, paste and file input, calendar links, storage failure, notifications with intercepted delivery, double restore, offline use and deletion.
+- Run `node --test tests/planner.test.cjs tests/minutes.test.cjs` from the repository root for text parsing, minutes validation, privacy, document scope, merge logic and simulated daily checks.
+- With Playwright and Chrome available, run `node tests/planner-smoke.cjs`. It serves the app on a temporary local port and uses isolated browser profiles. To check an upgrade, set `PLANNER_PREVIOUS` to the Git revision containing the previous release. The test checks previous data, paste and file input, calendar links, storage failure, notifications with intercepted delivery, double restore, offline use and deletion. It also simulates online AI responses, consent checks, cancellation, rate limits, export and archive search without sending transcripts or using real credentials.
 - On a real phone, test a nonconfidential 15-minute and 30-minute recording with a decision near the end. Compare both processing routes with the recording and verify the PC works disconnected. Test the installed app online and offline, check background reminders and confirm the recording still plays after deleting the meeting. Browser automation cannot establish speech accuracy or phone background delivery.
 
 ---

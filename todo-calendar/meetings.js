@@ -1,7 +1,8 @@
-// Meetings imports text only. Audio and transcription stay outside the planner.
+// Import prepared notes or generate editable English minutes from a transcript.
 (function () {
   "use strict";
   const KEY = "todo-calendar-meetings-v1";
+  const minutes=typeof module!=="undefined" && module.exports ? require("./minutes.js") : window.PlannerMinutes;
   const iso = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
     Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
   const clean = s => s.replace(/^\s*(?:[-*•–]|\d+[.)])\s+/, "").replace(/^\[[ xX]\]\s*/, "")
@@ -98,7 +99,9 @@
       return {id:a.id,text:a.text,owner:a.owner,due:a.due,dateNote:a.dateNote,done:a.done === true,
         taskId:a.taskId||"",follow:a.follow===true};
     });
-    return {id:m.id,title:m.title,date:m.date,source:m.source,summary:m.summary,decisions:m.decisions,actions};
+    const meeting={id:m.id,title:m.title,date:m.date,source:m.source,summary:m.summary,decisions:m.decisions,actions};
+    if (m.minutes!==undefined) meeting.minutes=minutes.normalize(m.minutes);
+    return meeting;
   }
 
   function read() {
@@ -125,7 +128,7 @@
     const footer = dialog.querySelector("footer");
     const back = dialog.querySelector(".mt-back");
     const trigger = document.getElementById("openMeetings");
-    let screen, selected, draft, original, dirty, sourceText, readToken = 0;
+    let screen, selected, draft, original, dirty, sourceText, running, readToken = 0;
     const labelDate = d => app.dateOf(d).toLocaleDateString(undefined, {month:"short",day:"numeric",year:"numeric"});
     const getTask = a => a.taskId && app.tasks().find(t=>t.id === a.taskId);
     const node = (tag,cls="",value="") => {
@@ -186,7 +189,7 @@
       } catch { count.hidden=true; }
     }
     function showList() {
-      selected=null; draft=null; dirty=false;
+      selected=null; draft=null; dirty=false; sourceText="";
       page("list","Meetings");
       footer.append(button("New meeting",start,"mt-main","plus"));
       let entries;
@@ -195,12 +198,29 @@
       if (!entries.length) {
         const empty=node("section","mt-empty");
         empty.append(icon("notes"),node("h3","","Your meeting history"),
-          node("p","","Paste your summary or open a text file. Review decisions and choose what goes on your Work calendar."),
+          node("p","","Turn a Taglish transcript into English minutes. Review decisions, export a Word document and choose what goes on your Work calendar."),
           button("New meeting",start,"mt-main","plus"));
         content.append(empty);
         footer.replaceChildren();
       } else {
         content.append(node("h3","mt-heading","Meeting history · "+entries.length));
+        const search=node("input");
+        search.type="search"; search.className="mom-search";search.placeholder="Search minutes, decisions and people";
+        search.setAttribute("aria-label","Search meetings");
+        const rows=node("div");
+        const empty=node("p","mt-hint","No matching meetings.");empty.hidden=true;
+        const terms=entries.map(m=>[m.date,m.title,m.summary,m.decisions,...Object.values(m.minutes||{}),
+          ...m.actions.flatMap(a=>[a.text,a.owner])].join(" ").toLowerCase());
+        search.oninput=()=>{
+          const q=search.value.trim().toLowerCase();
+          let found=0;
+          Array.from(rows.children).forEach((row,i)=>{
+            row.hidden=!terms[i].includes(q);
+            if(!row.hidden) found++;
+          });
+          empty.hidden=!!found;
+        };
+        content.append(search,rows,empty);
         for (const m of entries) {
           const row=button("",()=>details(m.id),"mt-card mt-row");
           const date=app.dateOf(m.date);
@@ -208,24 +228,26 @@
           tile.append(node("small","",date.toLocaleDateString(undefined,{month:"short"})),node("strong","",String(date.getDate())));
           const info=node("span","mt-info");
           const open=m.actions.filter(a=>!isDone(a)).length;
-          info.append(node("strong","",m.title),node("small","",date.getFullYear()+" · "+(m.actions.length ? open+" of "+m.actions.length+" actions open":"Notes only")));
+          const kind=m.minutes?(m.minutes.final?"Final":"Draft"):"Notes";
+          info.append(node("strong","",m.title),node("small","",date.getFullYear()+" · "+kind+(m.actions.length?" · "+open+" of "+m.actions.length+" actions open":"")));
           row.append(tile,info,icon("arrow"));
-          content.append(row);
+          rows.append(row);
         }
       }
       const guide=node("details","mt-guide");
       guide.append(node("summary","","Recording and AI summary guide"),
+        node("p","","For a transcript, choose New meeting, paste the text or open a .txt file, then tap Generate minutes. Review names, dates and assignments against the original. Sign-off fields are for you to fill in."),
         node("p","","Explain how you will use the audio and get everyone’s agreement. Record on your phone and keep the original until you choose to delete it."),
         node("p","","Online · If everyone agrees to uploading and your workplace allows it, import the saved audio into Gemini Notebook."),
         node("p","","Offline · Transfer the recording by USB to your PC. Use Meetily with a downloaded multilingual Whisper model and a local English summary model. Keep cloud processing off."),
-        node("p","","Ask your AI tool for this format, then paste the result here or save it as a .txt file."),
+        node("p","","If you already have an AI summary, use Review notes instead. For this route, ask your AI tool for the following format."),
         node("pre","",instruction));
       guide.append(button("Copy instructions",async e=>{
         const b=e.currentTarget;
         try {await navigator.clipboard.writeText(instruction); b.textContent="Copied";}
         catch {message("Select the instructions above and copy them manually.");}
       }));
-      content.append(guide,node("p","mt-hint","Saved on this device. Include meetings in your private backup before changing devices."));
+      content.append(guide,node("p","mt-hint","Saved meetings include the original text. Keep this device and your plain-text backups private."));
     }
     function start() {
       selected=null; draft=null; original=null; dirty=false; sourceText="";
@@ -235,16 +257,16 @@
       page("import","New meeting");
       const file=node("input"); file.type="file"; file.accept=".txt,text/plain"; file.hidden=true;
       const pick=button("Open .txt file",()=>file.click(),"mt-file","file");
-      const notes=input("Meeting notes","textarea",sourceText,s=>{sourceText=s;readToken++;pick.disabled=false;message("");},"Paste your English summary, decisions and action items here…");
+      const notes=input("Transcript or meeting notes","textarea",sourceText,s=>{sourceText=s;readToken++;pick.disabled=false;consent.checked=false;filename.textContent="";message("");},"Paste a Taglish or English transcript here…");
       const area=notes.querySelector("textarea");
-      area.rows=9;
+      area.rows=5;
       const filename=node("span","mt-hint");
       file.onchange=async()=>{
         const f=file.files[0]; file.value="";
         if (!f) return;
         const token=++readToken;
         if (!/\.txt$/i.test(f.name)) return message("Choose a plain text (.txt) file.");
-        if (f.size>1024*1024) return message("Choose a text summary under 1 MB.");
+        if (f.size>1024*1024) return message("Choose a text file under 1 MB.");
         if (sourceText.trim() && !confirm("Replace the current draft text with this file?")) return;
         pick.disabled=true;
         try {
@@ -252,21 +274,104 @@
           if (token!==readToken) return;
           if (!raw.trim() || raw.includes("\0")) throw Error();
           sourceText=area.value=raw;
+          consent.checked=false;
           filename.textContent=f.name;
           dirty=true; message("");
         } catch {if (token===readToken) message("This file is empty or unreadable. Choose a UTF-8 text file.");}
         finally {pick.disabled=false;}
       };
-      content.append(node("p","mt-intro","Use notes from your AI tool or type your own."),notes,file,pick,filename,
-        node("p","mt-hint","For best results, use Summary, Decisions and Action items headings. Put each action on its own line as Task | Owner | Due date (YYYY-MM-DD)."));
-      footer.append(button("Review notes",()=>{
-        if (!sourceText.trim() || sourceText.includes("\0")) return message("Paste or type some meeting notes first.");
-        if (pick.disabled) return message("Wait for your text file to finish opening.");
-        const parsed=parseNotes(sourceText);
-        draft={...parsed,id:app.uid(),date:parsed.date||app.today(),source:sourceText,actions:parsed.actions.map(a=>({...a,id:app.uid()}))};
+      function valid(){
+        if (!sourceText.trim() || sourceText.includes("\0")) {
+          message("Paste a transcript or meeting notes first.");
+          area.focus();
+          return false;
+        }
+        if (pick.disabled) {message("Wait for your text file to finish opening.");return false;}
+        return true;
+      }
+      function openReview(parsed){
+        draft={...parsed,id:app.uid(),date:parsed.minutes?parsed.date:parsed.date||app.today(),
+          source:sourceText,actions:parsed.actions.map(a=>({...a,id:app.uid()}))};
         dirty=true;
         review();
-      },"mt-main"));
+      }
+      const panel=node("section","mt-card mom-engine");
+      const local=["localhost","127.0.0.1"].includes(location.hostname);
+      const provider=node("select");
+      provider.append(new Option("On this PC · Ollama","local"),new Option("Online · OpenRouter Free","online"));
+      provider.value=local?"local":"online";
+      const choice=node("label","mt-field","Generate English minutes with");
+      choice.append(provider);
+      const pc=node("p","mt-hint",local?
+        "Private processing with Qwen3 4B on this PC. After setup, no internet or API key is needed.":
+        "For offline use, open Start Planner.cmd on the PC with Ollama and Qwen3 4B. The PC and phone have separate histories.");
+      const cloud=node("div");
+      const key=node("input");key.type="password";key.autocomplete="off";key.spellcheck=false;
+      key.placeholder="Paste your personal key";
+      const keyLabel=node("label","mt-field","OpenRouter API key");
+      keyLabel.append(key);
+      const getKey=node("a","","Get a free key");
+      getKey.href="https://openrouter.ai/settings/keys";getKey.target="_blank";getKey.rel="noopener noreferrer";
+      const hint=node("p","mt-hint");
+      hint.append(getKey," · Free models only. Usage limits apply. The planner does not save your key.");
+      const consent=node("input");consent.type="checkbox";
+      const allow=node("label","mom-consent");
+      allow.append(consent,node("span","","I have permission to share this transcript with OpenRouter and its selected AI provider. Their data policies apply."));
+      cloud.append(keyLabel,hint,allow);
+      panel.append(choice,pc,cloud);
+      const upload=node("div","mom-upload");
+      upload.append(pick,filename);
+      const noteInfo=node("p","mt-hint","Already have structured notes? Use Review notes to import them without AI.");
+      content.append(node("p","mt-intro","Paste a Taglish transcript or open a text file. Review the English minutes before saving."),notes,file,upload,panel,noteInfo);
+      const controls=node("div","mom-buttons");
+      const manual=button("Review notes",()=>{if(valid()) openReview(parseNotes(sourceText));});
+      const generate=button("Generate minutes",run,"mt-main","notes");
+      const status=node("div","mom-progress");
+      status.setAttribute("role","status");
+      const progress=node("strong");
+      const stop=button("Cancel",()=>running?.abort());
+      const waiting=node("div");
+      waiting.append(progress,node("small","","Keep the planner open. This can take a few minutes."));
+      status.append(waiting,stop);status.hidden=true;
+      controls.append(manual,generate);footer.append(controls,status);
+      function setMode(){
+        cloud.hidden=provider.value!=="online";
+        pc.hidden=!cloud.hidden;
+        consent.checked=false;key.value="";
+        message("");
+      }
+      provider.onchange=setMode;setMode();
+      function busy(value){
+        for(const el of [area,pick,provider,key,consent,manual,generate]) el.disabled=value;
+        status.hidden=!value; controls.hidden=value;
+      }
+      async function run(){
+        if(running || !valid()) return;
+        if(!window.PlannerMinutes || !window.MinuteDocuments) return message("The minutes tools did not finish loading. Reconnect and reload the planner.");
+        const online=provider.value==="online";
+        if (online && !key.value.trim()) { key.focus();return message("Enter your free OpenRouter key."); }
+        if (online && !consent.checked) { consent.focus();return message("Confirm permission to share the transcript first."); }
+        if (!online && !local) return message("For private processing, use Start Planner.cmd on the PC with Ollama.");
+        const controller=new AbortController();
+        const token=++readToken;
+        let expired=false;
+        const limit=setTimeout(()=>{expired=true;controller.abort();},(online?3:20)*60000);
+        running=controller;
+        message("");busy(true);
+        try {
+          const result=await window.PlannerMinutes.generate(sourceText,{online,key:key.value,consent:consent.checked,signal:controller.signal,
+            progress:text=>{progress.textContent=text;}});
+          if(token===readToken && !controller.signal.aborted) openReview(result);
+        }catch(e){
+          if(token===readToken) message(expired?"Generation timed out. Your transcript is still here.":
+            controller.signal.aborted?"Stopped. Your transcript is still here.":e.message);
+        }finally{
+          clearTimeout(limit);
+          key.value="";consent.checked=false;
+          if(running===controller) running=null;
+          if(token===readToken) busy(false);
+        }
+      }
     }
 
     function isDone(a) {
@@ -293,10 +398,23 @@
       try {m=read().find(row=>row.id===id);} catch {}
       if (!m) return showList();
       selected=id; draft=null; dirty=false;
-      page("details","Meeting details");
+      page("details",m.minutes?"Minutes of the meeting":"Meeting details");
       content.append(node("p","mt-date",labelDate(m.date)),node("h3","mt-name",m.title));
+      if(m.minutes){
+        const info=m.minutes;
+        const badge=node("span","mom-state",info.final?"Final minutes":"Draft minutes");
+        const tools=node("div","mom-buttons");
+        tools.append(button("Word (.docx)",()=>window.MinuteDocuments.download(m,isDone),"","file"),
+          button("Print / PDF",()=>window.print()));
+        content.append(badge,tools);
+        for(const [label,text] of [["Time",info.time],["Venue",info.venue],["Attendees",info.attendees],["Agenda",info.agenda]]){
+          if(text) content.append(node("h3","mt-heading",label),node("p","mt-prose",text));
+        }
+        content.append(window.MinuteDocuments.render(m,isDone));
+      }
       for (const key of ["summary","decisions"]) {
-        if (m[key]) content.append(node("h3","mt-heading",key==="summary"?"Summary":"Decisions"),node("p","mt-prose",m[key]));
+        const title=key==="summary"?(m.minutes?"Discussion highlights":"Summary"):"Decisions and agreements";
+        if (m[key]) content.append(node("h3","mt-heading",title),node("p","mt-prose",m[key]));
       }
       if (m.actions.length) content.append(node("h3","mt-heading","Action items"));
       m.actions.forEach(a=>{
@@ -322,8 +440,13 @@
         else if (a.taskId) card.append(node("p","mt-hint","Linked task removed. Edit this meeting to add a new one."));
         content.append(card);
       });
+      if(m.minutes){
+        for(const [label,text] of [["Next meeting",m.minutes.nextMeeting],["Prepared by",m.minutes.preparedBy],["Reviewed and approved by",m.minutes.approvedBy]]){
+          if(text) content.append(node("h3","mt-heading",label),node("p","mt-prose",text));
+        }
+      }
       const source=node("details","mt-guide");
-      source.append(node("summary","","Original notes"),node("pre","",m.source));
+      source.append(node("summary","",m.minutes?"Original transcript":"Original notes"),node("pre","",m.source));
       content.append(source,button("Delete meeting",()=>{
         if (!confirm("Delete this meeting and its notes? Calendar tasks, reminders and recordings will stay.")) return;
         try {saveRows(read().filter(r=>r.id!==id)); showList();}
@@ -338,12 +461,20 @@
     }
 
     function review() {
-      page("review",selected?"Edit meeting":"Review meeting");
-      const m=draft;
+      const m=draft, info=m.minutes;
+      page("review",info?"Review minutes":selected?"Edit meeting":"Review meeting");
       const top=node("div","mt-grid mt-top");
       top.append(input("Meeting title","text",m.title,v=>m.title=v,"Enter a title"),
         input("Meeting date","date",m.date,v=>m.date=v));
-      content.append(top,input("Summary","textarea",m.summary,v=>m.summary=v),
+      if(info) content.append(node("p","mom-warning","Check the English draft against the original transcript, especially names, dates and assignments. Confirm the meeting date before saving."));
+      content.append(top);
+      if(info){
+        const where=node("div","mt-grid");
+        where.append(input("Time","text",info.time,v=>info.time=v),input("Venue","text",info.venue,v=>info.venue=v));
+        content.append(where,input("Attendees","textarea",info.attendees,v=>info.attendees=v),
+          input("Agenda","textarea",info.agenda,v=>info.agenda=v));
+      }
+      content.append(input(info?"Discussion highlights":"Summary","textarea",m.summary,v=>m.summary=v),
         input("Decisions","textarea",m.decisions,v=>m.decisions=v),
         node("h3","mt-heading","Action items"),
         node("p","mt-hint","Check names and confirm dates. Actions stay in Meetings unless you choose a Work task or a personal follow-up."));
@@ -411,7 +542,7 @@
       raw.readOnly=true;
       raw.rows=6;
       raw.setAttribute("aria-label","Original notes");
-      source.append(node("summary","","Original notes"),
+      source.append(node("summary","",info?"Original transcript":"Original notes"),
         node("p","","Select text or tap a line to turn it into an action."),raw,
         button("Add from notes",()=>{
           const from=raw.selectionStart, to=raw.selectionEnd;
@@ -421,8 +552,19 @@
           message("");
           addAction(text.trim());
         },"","plus"));
-      content.append(actions,button("Add action",()=>addAction(""),"mt-add","plus"),source);
-      footer.append(button("Save meeting",submit,"mt-main","check"));
+      content.append(actions,button("Add action",()=>addAction(""),"mt-add","plus"));
+      if(info){
+        const final=node("input");final.type="checkbox";final.checked=info.final;
+        final.onchange=()=>{dirty=true;info.final=final.checked;};
+        const label=node("label","mom-consent");
+        label.append(final,node("span","","I reviewed these minutes. Mark as final."));
+        content.append(input("Next meeting","text",info.nextMeeting,v=>info.nextMeeting=v),
+          input("Prepared by","text",info.preparedBy,v=>info.preparedBy=v),
+          input("Reviewed and approved by","text",info.approvedBy,v=>info.approvedBy=v,"Only after approval"),
+          label,node("p","mt-hint","Leave unchecked to save a draft. The original transcript is included in private backups and excluded from Word and print exports."));
+      }
+      content.append(source);
+      footer.append(button(info?"Save minutes":"Save meeting",submit,"mt-main","check"));
     }
     function calendarText(a) {
       if (a.mode!=="follow") return a.text.trim();
@@ -491,6 +633,11 @@
       try {history.pushState({meetings:true},"");} catch {}
     }
     function leave(popped=false) {
+      if (running) {
+        running.abort();
+        if (popped) push();
+        return;
+      }
       if (dirty && !confirm("Discard unsaved changes to these notes?")) {
         if (popped) push();
         return;

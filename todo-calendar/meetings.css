@@ -103,3 +103,54 @@ body:has(#meetingPanel[open]){overflow:hidden}
   .mt-card .mt-grid,.mt-top{grid-template-columns:1fr;gap:0}
   .mt-top .mt-field+.mt-field{margin-top:12px}
 }
+
+/* Transcript workflow */
+.mom-search{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;
+  padding:12px;margin:2px 0 14px;color:var(--text);font-size:1rem}
+.mom-upload,.mom-buttons,.mom-progress{display:flex;align-items:center;gap:10px}
+.mom-upload .mt-hint{min-width:0;margin:0}
+.mom-upload button{flex:none}
+.mom-buttons{margin:14px 0}
+#meetingPanel .mom-buttons button{min-width:0;flex:1;padding-inline:8px;line-height:1.2;min-height:48px}
+#meetingPanel footer .mom-buttons{margin:0}
+#meetingPanel footer .mom-buttons .mt-main{flex:1.45}
+#meetingPanel footer .mom-progress button{width:auto}
+.mom-progress{justify-content:space-between;font-size:.9rem}
+.mom-progress small{display:block;color:var(--muted)}
+.mom-engine{margin:8px 0 10px}
+.mom-engine>.mt-field:first-child{margin-top:0}
+.mom-engine .mt-hint{margin:10px 0 0}
+.mom-engine a{font-weight:650;color:var(--accent)}
+.mom-consent{display:flex;gap:10px;align-items:flex-start;font-size:.88rem;cursor:pointer;margin-top:14px}
+.mom-consent input{flex:none;width:20px;height:20px;margin:1px 0;accent-color:var(--accent)}
+.mom-state{display:inline-block;padding:4px 10px;font-size:.78rem;font-weight:650;
+  background:var(--accent-soft);color:var(--accent);border-radius:12px;margin-top:10px}
+.mt-content .mom-warning{background:var(--accent-soft);color:var(--text);border-radius:12px;
+  margin-bottom:16px;padding:12px 14px;font-size:.87rem}
+.mom-paper{display:none}
+@media(max-width:359px){
+  #meetingPanel footer .mom-buttons svg{display:none}
+  #meetingPanel footer .mom-buttons button{font-size:.86rem}
+}
+@media print{
+  body:has(.mom-paper)>:not(#meetingPanel),#meetingPanel:has(.mom-paper)>:not(.mt-content),
+  #meetingPanel .mt-content:has(.mom-paper)>:not(.mom-paper){display:none!important}
+  body:has(.mom-paper),#meetingPanel[open]:has(.mom-paper),#meetingPanel .mt-content:has(.mom-paper){
+    position:static!important;display:block!important;overflow:visible!important;height:auto!important;
+    width:auto!important;max-width:none!important;max-height:none!important;padding:0!important;margin:0!important;
+    background:white!important;box-shadow:none!important;border-radius:0;color:#102f40;color-scheme:light}
+  #meetingPanel::backdrop{display:none}
+  .mom-paper{display:block;font:11pt/1.48 Arial,sans-serif;overflow-wrap:anywhere}
+  #meetingPanel .mom-paper .mom-title{font-size:20pt;margin:4pt 0 12pt;color:#102f40}
+  .mom-paper .mom-kicker,.mom-paper h3{font-weight:700;color:#006859;break-after:avoid}
+  .mom-paper .mom-kicker{letter-spacing:.08em;font-size:10pt}
+  .mom-paper h3{font-size:13pt;margin:10pt 0 3pt}
+  .mom-paper .mom-body{margin-bottom:4pt}
+  .mom-paper table{width:100%;border-collapse:collapse;margin:7pt 0 10pt;table-layout:fixed;font-size:10pt}
+  .mom-paper tr{break-inside:avoid}
+  .mom-paper th,.mom-paper td{border-bottom:1pt solid #cfdbd8;padding:6pt;text-align:left;vertical-align:top;white-space:pre-line}
+  .mom-paper th{color:#006859}
+  .mom-paper .mom-meta th{width:29%}
+  .mom-paper .mom-table th:first-child{width:42%}
+  .mom-paper .mom-table th:last-child{width:13%}
+}

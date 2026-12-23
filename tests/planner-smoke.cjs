@@ -10,7 +10,8 @@ const types={html:"text/html",json:"application/json",js:"text/javascript",css:"
 const old=new Map();
 const legacy=process.env.PLANNER_PREVIOUS;
 if (legacy) {
-  for (const name of ["index.html","manifest.json","sw.js"]) {
+  const previousFiles=execFileSync("git",["ls-tree","--full-tree","--name-only",legacy+":todo-calendar"],{cwd:dir,encoding:"utf8"}).split(/\r?\n/);
+  for (const name of ["index.html","manifest.json","sw.js","meetings.js","meetings.css"].filter(n=>previousFiles.includes(n))) {
     old.set(name,execFileSync("git",["show",legacy+":todo-calendar/"+name],{cwd:dir,maxBuffer:3e6}));
   }
 }
@@ -81,14 +82,14 @@ async function run(browser){
   assert.ok(before.shiftbook);
   await p.evaluate(()=>localStorage.setItem("todo-calendar-alerts",JSON.stringify({enabled:true,time:"00:00"})));
   if (legacy) {
-    assert.equal(before.version,7);
+    assert.ok([7,8].includes(before.version));
     await p.reload();
     await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
     old.clear();
     await p.evaluate(async()=>{await (await navigator.serviceWorker.ready).update();});
-    await p.locator("#openMeetings").waitFor();
+    await p.waitForFunction(()=>document.getElementById("appVersion")?.textContent==="2.1.0");
   } else await p.reload();
-  await poll(p,async()=> (await caches.keys()).includes("todo-calendar-v34"));
+  await poll(p,async()=> (await caches.keys()).includes("todo-calendar-v35"));
   await restore(p,before);
   const after=await backup(p);
   const updated=await manifest(p);
@@ -99,7 +100,7 @@ async function run(browser){
   assert.deepEqual(after.diary,before.diary);
   assert.deepEqual(after.files,before.files);
   assert.deepEqual(after.shiftbook,before.shiftbook);
-  assert.equal(after.version,8);
+  assert.equal(after.version,9);
   assert.equal(await p.title(),"Ballecer Planner");
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem("todo-calendar-alerts")).time),"00:00");
   console.log("PASS existing data, settings, backup, Shiftbook, diary and attachment");
@@ -123,7 +124,7 @@ async function run(browser){
     await p.locator(".mt-error").waitFor();
     assert.equal((await meetings(p)).length,0);
   }
-  await fill(p,"Meeting notes",sample);
+  await fill(p,"Transcript or meeting notes",sample);
   await btn(p,"Review notes");
   const pasted=await readForm(p);
   await picture(p,"review");
@@ -246,7 +247,7 @@ async function run(browser){
   assert.equal((await tasks(pc)).length,2);
   await pc.emulateMedia({colorScheme:"dark"});
   await btn(pc,"New meeting");
-  await fill(pc,"Meeting notes","Other notes\nAsk for a template");
+  await fill(pc,"Transcript or meeting notes","Other notes\nAsk for a template");
   await btn(pc,"Review notes");
   await fill(pc,"Meeting title","Offline practice");
   await pc.locator(".mt-guide summary").click();
@@ -263,6 +264,93 @@ async function run(browser){
   await pc.locator("#taskInput").fill("New offline task");
   await pc.locator("#taskInput").press("Enter");
   await poll(pc,()=>JSON.parse(localStorage.getItem("todo-calendar-v1")).some(t=>t.text==="New offline task"));
+  // Use a test double here. No credentials or transcripts leave the local test.
+  const phone=await profile(360,800);
+  const source=fs.readFileSync(path.join(__dirname,"fixtures/taglish-meeting.txt"),"utf8").trim().replace(/\r\n/g,"\n");
+  const result={
+    title:"Weekly operations review",date:"2026-12-21",time:"9 AM",venue:"Conference Room A",
+    attendees:["Liza Santos","Ana Cruz","Marco Reyes"],agenda:["Deliveries","Inventory"],
+    discussion:"The delivery was delayed by two days. No additional meeting was scheduled.",
+    decisions:["The team adopted a new template.","Ana Cruz to send the report by Friday"],
+    nextMeeting:"January 4, 2027 at 9 AM",
+    actions:[{task:"Send the report",owner:"Ana Cruz",deadline:"Friday"}]
+  };
+  let requests=0;
+  const fakeKey="dummy-key-for-testing";
+  await phone.route("https://openrouter.ai/**",async route=>{
+    requests++;
+    const request=route.request();
+    assert.equal(request.postDataJSON().model,"openrouter/free");
+    assert.equal(request.postDataJSON().messages[1].content,source);
+    assert.equal(request.headers().authorization,"Bearer "+fakeKey);
+    if(requests===1) return route.fulfill({status:429,body:"Limit reached"});
+    if(requests===2) {
+      await new Promise(r=>setTimeout(r,900));
+      return route.abort().catch(()=>{});
+    }
+    await route.fulfill({json:{choices:[{finish_reason:"stop",message:{content:JSON.stringify(result)}}]}});
+  });
+  await phone.locator("#openMeetings").click();
+  await btn(phone,"New meeting");
+  await fill(phone,"Transcript or meeting notes",source);
+  await phone.locator(".mom-engine select").selectOption("online");
+  const key=phone.locator(".mom-engine input[type=password]");
+  const consent=phone.locator(".mom-engine input[type=checkbox]");
+  await picture(phone,"mom-phone");
+  await key.fill(fakeKey);
+  await btn(phone,"Generate minutes");
+  assert.match(await phone.locator(".mt-error").textContent(),/permission/);
+  assert.equal(requests,0);
+  await consent.check();
+  await btn(phone,"Generate minutes");
+  await phone.locator(".mt-error").filter({hasText:"limit"}).waitFor();
+  assert.equal(await key.inputValue(),"");
+  assert.equal(await phone.locator("#meetingPanel textarea").inputValue(),source);
+  await key.fill(fakeKey);await consent.check();
+  await btn(phone,"Generate minutes");
+  await btn(phone,"Cancel");
+  await phone.locator(".mt-error").filter({hasText:"Stopped"}).waitFor();
+  assert.equal((await meetings(phone)).length,0);
+  await key.fill(fakeKey);await consent.check();
+  await btn(phone,"Generate minutes");
+  await phone.getByText("Review minutes",{exact:true}).waitFor();
+  assert.equal(await phone.getByLabel("Decisions",{exact:true}).inputValue(),result.decisions[0]);
+  assert.equal((await tasks(phone)).length,0);
+  await fill(phone,"Venue","Meeting Hall");
+  await fill(phone,"Prepared by","Anna M.");
+  await phone.getByLabel("I reviewed these minutes.",{exact:false}).check();
+  await phone.locator(".mt-actions select").selectOption("follow");
+  await fill(phone,"My follow-up date","2026-12-24");
+  await btn(phone,"Save minutes");
+  await phone.getByText("Final minutes",{exact:true}).waitFor();
+  await picture(phone,"mom-final");
+  const [doc]=await Promise.all([phone.waitForEvent("download"),btn(phone,"Word (.docx)")]);
+  const zip=fs.readFileSync(await doc.path());
+  assert.ok(zip.includes(Buffer.from("Meeting Hall")));
+  assert.ok(!zip.includes(Buffer.from("DRAFT")));
+  assert.ok(!zip.includes(Buffer.from("Magandang")));
+  await phone.keyboard.press("Escape");
+  await phone.keyboard.press("Escape");
+  const archive=await backup(phone);
+  assert.ok(!JSON.stringify(archive).includes(fakeKey));
+  assert.ok(!await phone.evaluate(k=>JSON.stringify(localStorage).includes(k),fakeKey));
+  assert.equal(archive.meetings[0].actions[0].taskId,archive.tasks[0].id);
+  assert.equal(archive.meetings[0].minutes.final,true);
+  assert.equal(archive.meetings[0].source,source);
+  const other=await profile(390,844);
+  await restore(other,archive);
+  await restore(other,archive);
+  await other.context().setOffline(true);
+  await other.reload();
+  await other.locator("#openMeetings").click();
+  await other.getByLabel("Search meetings").fill("unrelated");
+  assert.equal(await other.locator(".mt-row:visible").count(),0);
+  await other.getByLabel("Search meetings").fill("Santos");
+  await other.locator(".mt-row").click();
+  await other.getByRole("paragraph").filter({hasText:"Meeting Hall"}).waitFor();
+  assert.equal((await meetings(other)).length,1);
+  assert.equal((await tasks(other)).length,1);
+  console.log("PASS simulated online generation, consent, rate limit, cancel, revision, export, task link and offline archive");
   assert.deepEqual(errors,[]);
   console.log("PASS separate profile, repeated restore, legacy import, offline reload, calendar link, completion and deletion");
 }

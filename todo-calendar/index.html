@@ -1592,7 +1592,7 @@
   <div class="swatches" id="swatches" role="radiogroup" aria-label="Accent colour"></div>
   <div class="menu-sep"></div>
   <p class="sec">Backup &amp; restore</p>
-  <p class="menu-note">Your data stays on this device. Export tasks, attachments, diary, meetings, saved places and Shiftbook before changing phones or clearing browser data. Meeting notes are plain text. Keep backups private.</p>
+  <p class="menu-note">Your data stays on this device. Export tasks, attachments, diary, meetings, saved places and Shiftbook before changing phones or clearing browser data. Meeting notes and original transcripts are plain text. Keep backups private.</p>
   <button type="button" class="menu-item" id="exportBtn">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span>
     <span><b>Export backup</b><span class="sub" id="lastBackup"></span></span>
@@ -1709,8 +1709,8 @@
   <div class="about">
     <img class="about-icon" src="icon-192.png?v=16" alt="Ballecer Digital">
     <h2 id="aboutTitle">Ballecer Planner</h2>
-    <p class="ver">Version <span id="appVersion">2.0.0</span></p>
-    <p class="about-desc">Plan your week, review meeting actions and keep track of your shifts. Tasks, meetings, diary entries and Shiftbook notes stay on this device. Export a backup before changing devices or clearing browser data. Voice typing may use an online speech service.</p>
+    <p class="ver">Version <span id="appVersion">2.1.0</span></p>
+    <p class="about-desc">Plan your week, draft English meeting minutes and keep track of your shifts. Tasks, meetings, diary entries and Shiftbook notes stay on this device. Export a backup before changing devices or clearing browser data. Online AI sends the transcript to OpenRouter and a provider with your permission. Voice typing may use an online speech service.</p>
     <div class="about-card">
       <div class="row"><span>Made by</span><b>Ballecer Digital</b></div>
       <div class="row"><span>Original design</span><b>CDDigital · Claude Code</b></div>
@@ -2705,6 +2705,8 @@ dialog textarea,dialog p+button{margin-top:18px}
   <div class="mt-error" role="alert" hidden></div>
   <footer></footer>
 </dialog>
+<script src="minutes.js"></script>
+<script src="minute-documents.js"></script>
 <script src="meetings.js"></script>
 <script>
 (function(){
@@ -5757,7 +5759,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     var meetingRows;
     try { meetingRows = meetings.backup(); }
     catch(e){ toast("Backup stopped. Could not read your meeting history."); return; }
-    var data = JSON.stringify({ app: "todo-calendar", version: 8, meetings: meetingRows, places: savedPlaces || [], shiftbook: shiftbook.backup(), exported: new Date().toISOString(), tasks: tasks, photos: photos, files: files || {}, diary: diary || null, workSchedule: workSchedule }, null, 1);
+    var data = JSON.stringify({ app: "todo-calendar", version: 9, meetings: meetingRows, places: savedPlaces || [], shiftbook: shiftbook.backup(), exported: new Date().toISOString(), tasks: tasks, photos: photos, files: files || {}, diary: diary || null, workSchedule: workSchedule }, null, 1);
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
     a.download = "todo-backup-" + todayKey() + ".json";
