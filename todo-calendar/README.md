@@ -1,13 +1,50 @@
-# Todo List
+# Ballecer Planner
 
-A simple todo list with urgency levels and Work / Personal categories. The list is the main screen; type new tasks
+Ballecer Planner by Ballecer Digital combines tasks, meeting notes and Shiftbook. Type a new task
 in the bar at the bottom (pick Work or Personal and Critical / High / Medium / Low above it). New tasks go on today's list.
 Use the All / Work / Personal tabs to see only one kind of task.
 To check or plan another day, tap the date at the top ("Today ▾") or the date pill in the bottom bar to pull up
 the calendar, pick a day, then add tasks for that date. Tap **All tasks** in the calendar to see every task from every
 date, grouped by date (Overdue, Today, Tomorrow, later), with finished ones under Completed.
 
-**Live:** https://coachdinosaur.github.io/portfolio/todo-calendar/
+[Open the planner](https://coachdinosaur.github.io/portfolio/todo-calendar/)
+
+## From a Taglish meeting to a Work task
+
+1. Explain how you will use the recording. Ask everyone to agree before recording and take written notes if anyone declines. Record the 15–30 minute discussion in the TECNO Spark 50 recorder. Play back the end and keep the original until you manually delete it.
+2. Choose a processing route. The planner only receives the finished text.
+   - **Online** · If workplace policy and participants allow the upload, use [Gemini Notebook](https://support.google.com/gemininotebook/answer/16215270?co=GENIE.Platform%3DAndroid&hl=en) to import the saved audio.
+   - **Offline** · Prepare [Meetily Community](https://meetily.ai/free) with a downloaded [multilingual Whisper model](https://docs.meetily.ai/features/transcription-providers) and a [local summary model](https://docs.meetily.ai/features/summary-providers) in advance. Disconnect the PC, copy the recording by USB, [import the file](https://docs.meetily.ai/features/audio-import) and run both steps locally. If processing fails, retry locally or write notes. Keep cloud providers off.
+3. In **All** or **Work**, open **Meetings → Recording and AI summary guide → Copy instructions**. Give the prompt to your chosen tool. Check the professional English notes against the recording, especially names, dates and tentative suggestions.
+4. Choose **New meeting**. Paste the result or use **Open .txt file** for a UTF-8 summary up to 1 MB. You can copy the text file back to your phone by USB. Both routes lead to **Review notes**.
+
+Try the [sample text file](../tests/fixtures/meeting.txt) or paste the following practice notes.
+
+```text
+Title: Operations review
+Date: 2026-12-21
+Summary:
+The team discussed meeting again next week but did not set a date.
+Decisions:
+Use the new report template.
+Action items:
+Send the report | Ana | Friday
+Check inventory | Me | 2026-12-24
+```
+
+Missing meeting dates default to today. Only explicit YYYY-MM-DD action dates fill the due date field. Confirm which Friday Ana meant. When the format differs, use **Add action** or select a line under **Original notes → Add from notes**. Revise the owner, deadline and task title before saving.
+
+| Choice | What happens when you save |
+| --- | --- |
+| Keep in Meetings only | Store the commitment with its own status. This is the default. |
+| Add my Work task | Create a Medium task on the confirmed due date. The meeting shows the linked task’s status. |
+| Schedule my follow-up | Choose a separate date, such as Thursday to check with Ana. Completing your reminder leaves her commitment open until you mark it done. |
+
+Tap a linked task to edit it on the calendar. Calendar titles allow 200 characters. Keep the full wording in the commitment. Removing a task leaves the meeting intact. Deleting a meeting keeps calendar entries, reminders and the original recording.
+
+### Storage and backups
+
+Each browser profile keeps its own data. Make a private **Settings → Export backup** before clearing storage or changing devices. Meeting text, including original notes, is in plain text even with a diary PIN. Version 8 includes meeting and task links. Imports merge by ID and keep existing entries. Older task backups leave meetings intact. Manage recordings and copies on the phone, on the PC and in external services separately.
 
 ## Urgency levels
 
@@ -23,10 +60,10 @@ date, grouped by date (Overdue, Today, Tomorrow, later), with finished ones unde
 - Today's list is the main screen; the calendar slides up only when you need it
   (close it by tapping outside, dragging it down, or the phone's Back button)
 - Coloured dots on the calendar show which days have unfinished tasks
-- **Critical alerts:** the bell at the top shows how many Critical tasks are unfinished (today + overdue)
-  and lists them. Turn on *Daily reminder* to get a phone notification once a day, after the time you pick,
-  while Critical tasks are unfinished. When the app is installed (Add to Home screen) this also works with the
-  app closed, using Chrome's periodic background sync; Chrome decides the exact moment, so it can come late.
+- **Daily reminder** · In Alerts, enable notifications and select a time. Open Critical tasks and chosen
+  meeting follow-ups due today or overdue share one notification per day. The red badge counts only Critical tasks.
+  A follow-up added after today’s notification joins tomorrow’s check if still open. The Work calendar works with
+  notifications off. Background delivery depends on installation, permissions and browser scheduling and may be late or skipped.
 - Bell button on each Critical task: adds it to Google Calendar for an exact-time alert
 - Tap a task to edit its text, change urgency, move it to another date or delete it (with undo)
 - **Sub-tasks:** open a task to add a checklist under it; tick sub-tasks right in the list. Finished tasks have a **+**
@@ -50,7 +87,7 @@ date, grouped by date (Overdue, Today, Tomorrow, later), with finished ones unde
 - **Repeating tasks:** open a task and pick Daily, Weekdays, Weekly, Monthly, Quarterly or Yearly. When you tick it off,
   the next one is added automatically (overdue ones skip ahead so the next isn't already late; month-based repeats keep
   their day, e.g. the 31st becomes the 28th in February and back to the 31st in March). Un-ticking takes the next copy back.
-- Works offline; an **Install** button appears when Chrome allows installing it (or Chrome ⋮ → *Add to Home screen*). It shows up as "Todo List" in your apps
+- Works offline; an **Install** button appears when Chrome allows installing it (or Chrome ⋮ → *Add to Home screen*). It shows up as "Ballecer Planner" in your apps
 - ⋮ Settings: theme (Auto / Light / Dark), accent colour, export / import a JSON backup, and About
 
 ## Weekly work schedule
@@ -60,12 +97,12 @@ In **Alerts → Weekly work schedule**, choose each workday and set the times fo
 tap **Copy these times to Mon–Fri**. Save the schedule. It stays on the device and is included in the JSON backup.
 
 For overnight shifts, select the day the shift starts and enter check-in first. Reminder times earlier than
-check-in are marked **Next day** and carry over in both Todo List and the calendar export. For example, a Friday
+check-in are marked **Next day** and carry over in both Ballecer Planner and the calendar export. For example, a Friday
 shift with a 5:00 PM check-in and a 2:00 AM check-out sends the check-out reminder on Saturday morning.
 
-### When the phone is locked or Todo List is closed
+### When the phone is locked or Ballecer Planner is closed
 
-Use the phone’s **Clock** app. Todo List can’t set, read or update alarms in Clock.
+Use the phone’s **Clock** app. Ballecer Planner can’t set, read or update alarms in Clock.
 
 1. Open [Set up phone alarms](https://coachdinosaur.github.io/portfolio/todo-calendar/#phone-alarms)
    on the device and in the browser where you saved your schedule. You can also tap the next work reminder
@@ -73,7 +110,7 @@ Use the phone’s **Clock** app. Todo List can’t set, read or update alarms in
 2. In [Clock → Alarm → +](https://support.google.com/clock/answer/2840926), enter each listed time,
    select its repeat days and choose an audible sound. To use [Morning Bells](morning-bells.wav),
    download it and select it under **Alarm sound → Add new**.
-3. Verify each alarm is on in Clock, then check it off in Todo List. The checkmarks stay on this device.
+3. Verify each alarm is on in Clock, then check it off in Ballecer Planner. The checkmarks stay on this device.
    When a time or repeat day changes, review the old alarm in Clock and update it.
 4. Turn up **Alarm volume**, set a one-time alarm in Clock for two minutes from now, lock your phone and listen.
 
@@ -81,12 +118,12 @@ If you already use [Gemini on Android](https://support.google.com/android/answer
 **Copy unchecked alarms for Gemini** puts a request with the punch names, times and repeat days on your
 clipboard. Paste it into Gemini if you want it to set the alarms. Verify the results in Clock.
 
-### While Todo List is on screen
+### While Ballecer Planner is on screen
 
 Turn on **In-app alarm** and tap **Test in app** or **Test in 15 sec** with your media volume up.
 Morning Bells repeats until you tap **Stop alarm**. This setting is independent of Clock and the daily
-Critical reminder. After reopening Todo List, tap to activate sound if prompted. **Allow notifications**
-adds a system notification on supported devices. If the browser pauses Todo List, it checks for the most
+reminder. After reopening Ballecer Planner, tap to activate sound if prompted. **Allow notifications**
+adds a system notification on supported devices. If the browser pauses Ballecer Planner, it checks for the most
 recent missed alarm within ten minutes of its scheduled time when it resumes.
 You still need to record each punch in Employee Time Record yourself.
 
@@ -96,7 +133,13 @@ imported events use your work hours and have a notification at the event time in
 change, replace the old calendar events with a new export.
 
 Tasks are stored in the browser's `localStorage`, so they stay on the device you use.
-No build step: it's plain HTML, CSS and JavaScript in `index.html`.
+The app is plain HTML, CSS and JavaScript. Serve the folder over localhost or HTTPS for offline support.
+
+## Verification
+
+- Run `node --test tests/planner.test.cjs` from the repository root for text parsing, merge logic and simulated daily checks.
+- With Playwright and Chrome available, run `node tests/planner-smoke.cjs`. It serves the app on a temporary local port and uses isolated browser profiles. To check an upgrade, set `PLANNER_PREVIOUS` to the Git revision containing the previous release. The test checks previous data, paste and file input, calendar links, storage failure, notifications with intercepted delivery, double restore, offline use and deletion.
+- On a real phone, test a nonconfidential 15-minute and 30-minute recording with a decision near the end. Compare both processing routes with the recording and verify the PC works disconnected. Test the installed app online and offline, check background reminders and confirm the recording still plays after deleting the meeting. Browser automation cannot establish speech accuracy or phone background delivery.
 
 ---
 

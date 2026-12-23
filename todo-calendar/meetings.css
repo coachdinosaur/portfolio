@@ -1,0 +1,105 @@
+/* Meetings stays inside Work and shares the planner's theme and type. */
+#openMeetings{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;width:100%;
+  background:var(--card);color:var(--text);font-size:.94rem;letter-spacing:-.02em;font-weight:650;border:0;border-top:1px solid var(--line)}
+#openMeetings svg,#followList .when{color:var(--accent)}
+#openMeetings:hover,#followList button{background:var(--accent-soft)}
+#openMeetings:focus-visible{outline-offset:-3px}
+#meetingCount{background:var(--accent-soft);color:var(--accent);font-weight:750;font-size:.76rem;border-radius:20px;padding:2px 8px}
+@media(max-width:799px){
+  .hubCard{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .hubLinks{display:contents}
+  .hubLinks:before,.hubCard #openShiftbook:after,#meetingCount{display:none}
+  .hubCard #openShiftbook,.hubCard #openMeetings,.hubLinks button{border:0;min-height:56px;padding:5px 0}
+  .hubCard #openShiftbook b,.hubCard #openMeetings,.hubLinks button{flex-direction:column;gap:4px;
+    font-size:clamp(.67rem,3vw,.82rem);letter-spacing:-.02em}
+  .hubCard button svg{width:18px;height:18px}
+}
+@media(max-width:469px){
+  #appTop .wordmark span{display:none}
+  #appTop .wordmark h1{max-width:5.1em;font-size:1rem;line-height:1.12}
+}
+@media(max-width:366px){
+  #appTop .bdMark{display:none}
+  #appTop .wordmark h1{font-size:.94rem}
+}
+
+body:has(#meetingPanel[open]){overflow:hidden}
+#meetingPanel{--pad:24px;width:min(620px,96vw);max-width:100%;height:min(780px,92dvh);
+  max-height:100%;margin:auto;overflow:hidden;padding:0;background:var(--bg);color:var(--text);
+  border:0;border-radius:22px;box-shadow:0 24px 90px #03191e45;overflow-wrap:anywhere;line-height:1.5}
+#meetingPanel[open]{display:flex;flex-direction:column}
+#meetingPanel::backdrop{background:#081d2e85}
+#meetingPanel header{display:flex;align-items:center;gap:8px;padding:12px var(--pad) 12px calc(var(--pad) - 10px);
+  background:var(--inkBand);color:#fff}
+#meetingPanel h2{font-size:1.23rem;line-height:1.22;margin:0;font-weight:740;letter-spacing:-.03em;outline:none}
+#meetingPanel svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round}
+#meetingPanel button{display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 14px;
+  font-weight:650;font-size:.93rem;color:var(--accent);background:var(--accent-soft);border:0;border-radius:12px;min-height:44px}
+#meetingPanel button:hover{filter:brightness(.95)}
+#meetingPanel button:active{transform:scale(.99)}
+#meetingPanel button.mt-back{color:#fff;background:#ffffff15;width:44px;padding:0;border-radius:50%}
+#meetingPanel button.mt-main{color:var(--on-accent);background:var(--accent);min-height:48px;padding-inline:24px}
+#meetingPanel button.mt-plain{background:none;padding:6px 0;font-size:.86rem}
+#meetingPanel button.mt-delete{color:var(--p1)}
+#meetingPanel footer:not(:empty){padding:12px var(--pad) max(env(safe-area-inset-bottom),14px);
+  border-top:1px solid var(--line);background:var(--card)}
+#meetingPanel footer button{width:100%}
+.mt-content{overflow-y:auto;overscroll-behavior:contain;flex:1;padding:var(--pad);scroll-padding:16px}
+.mt-error{background:var(--p1-soft);color:var(--p1);padding:10px var(--pad);font-size:.9rem;font-weight:600}
+.mt-content p,.mt-content h3{margin:0}
+.mt-content .mt-heading,.mt-date{font-size:.78rem;text-transform:uppercase;letter-spacing:.065em;font-weight:750;color:var(--accent)}
+.mt-content .mt-heading{margin:22px 0 8px}
+.mt-content .mt-heading:first-child{margin-top:0}
+.mt-content .mt-name,.mt-empty h3{font-size:1.45rem;letter-spacing:-.035em;line-height:1.2;margin-top:5px}
+.mt-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(22px,7vh,62px) 8px 32px}
+#meetingPanel .mt-empty>svg{width:68px;height:68px;background:var(--accent-soft);color:var(--accent);border-radius:22px;padding:16px;margin-bottom:14px}
+.mt-empty p{margin:10px auto 22px;max-width:365px;color:var(--muted)}
+.mt-guide{background:var(--card);border-radius:15px;border:1px solid var(--line);margin:16px 0}
+.mt-guide summary{cursor:pointer;padding:14px;font-weight:650;font-size:.92rem}
+.mt-guide p,.mt-guide pre{margin:0 14px 12px;font:inherit;font-size:.88rem;white-space:pre-wrap;user-select:text}
+.mt-guide pre{padding:12px;background:var(--bg);border-radius:10px}
+.mt-guide button{margin:14px}
+.mt-guide textarea{width:calc(100% - 28px);margin:0 14px;display:block;resize:vertical;padding:10px;
+  background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;font-size:1rem}
+.mt-card,#meetingPanel .mt-row{display:block;background:var(--card);color:var(--text);border:1px solid var(--line);
+  border-radius:16px;padding:16px;box-shadow:var(--lift);margin-bottom:12px}
+#meetingPanel .mt-row,#meetingPanel .mt-link{display:flex;justify-content:start;gap:12px;width:100%;text-align:left}
+#meetingPanel .mt-link{margin-top:8px}
+.mt-info{flex:1;min-width:0}
+.mt-info strong,.mt-info small{display:block;white-space:normal}
+.mt-row .mt-info strong{font-size:1rem}
+.mt-tile{display:grid;justify-items:center;border-radius:12px;line-height:1.2;min-width:50px;padding:6px;
+  background:var(--accent-soft);color:var(--accent);font-size:1.2rem}
+.mt-tile small{font-size:.7rem;text-transform:uppercase}
+.mt-card>small,.mt-info small,.mt-content .mt-hint,.mt-intro{font-size:.87rem;color:var(--muted);font-weight:450}
+.mt-link small{color:inherit}
+.mt-content .mt-hint{margin:6px 0 12px}
+.mt-content .mt-prose{white-space:pre-wrap;user-select:text;line-height:1.6;margin:4px 0}
+.mt-status{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mt-status span{background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:.76rem;padding:4px 10px;border-radius:15px}
+.mt-status span.mt-done{color:var(--muted);background:var(--bg)}
+.mt-field{display:block;min-width:0;margin:12px 0 0;font-size:.87rem;font-weight:650}
+.mt-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mt-top{grid-template-columns:1.55fr 1fr}
+.mt-top .mt-field{margin:0}
+.mt-field input,.mt-field textarea,.mt-field select{display:block;font:inherit;font-size:1rem;font-weight:400;width:100%;
+  min-width:0;min-height:46px;margin:5px 0 0;background:var(--card);border:1px solid var(--line);border-radius:11px;
+  color:var(--text);padding:10px 12px;resize:vertical;line-height:1.45}
+.mt-field input:focus,.mt-field textarea:focus,.mt-field select:focus{outline:2px solid var(--accent);outline-offset:0}
+.mt-field textarea{min-height:98px}
+.mt-card textarea{min-height:72px}
+.mt-file{margin:12px 0 8px}
+.mt-add{width:100%}
+@media(max-width:560px){
+  #meetingPanel{--pad:16px;width:100%;height:100dvh;border-radius:0}
+  #meetingPanel header{padding-top:max(9px,env(safe-area-inset-top));padding-bottom:9px}
+  .mt-content{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  .mt-grid{gap:8px}
+  .mt-top,.mt-card .mt-grid{grid-template-columns:minmax(0,1fr) minmax(149px,.9fr)}
+  .mt-card,#meetingPanel .mt-row{padding:12px}
+  .mt-field input,.mt-field select{padding-inline:8px}
+}
+@media(max-width:359px){
+  .mt-card .mt-grid,.mt-top{grid-template-columns:1fr;gap:0}
+  .mt-top .mt-field+.mt-field{margin-top:12px}
+}

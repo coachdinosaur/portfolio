@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Todo List by Ballecer Digital",
-  "short_name": "Todo List",
-  "description": "Plan your week, manage work and personal tasks, and keep Shiftbook notes on this device.",
+  "name": "Ballecer Planner",
+  "short_name": "Ballecer Planner",
+  "description": "Plan your week, track meeting decisions and follow-ups, and keep tasks and Shiftbook notes on this device.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

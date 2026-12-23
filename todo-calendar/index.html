@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>Todo List</title>
-<meta name="description" content="Plan your week with Todo List and Shiftbook by Ballecer Digital.">
+<title>Ballecer Planner</title>
+<meta name="description" content="Plan tasks, meetings, follow-ups and shifts with Ballecer Planner by Ballecer Digital.">
 <meta name="theme-color" content="#0b2535">
 <link rel="stylesheet" href="leaflet.css">
 <script defer src="leaflet.js"></script>
@@ -1159,11 +1159,12 @@
   }
   @media(max-height:550px){#pinCanvas{height:200px}}
 </style>
+<link rel="stylesheet" href="meetings.css">
 </head>
 <body>
 <div class="wrap">
   <header class="top" id="appTop">
-    <div class="wordmark"><img class="bdMark" src="icon-192.png?v=16" width="42" height="42" alt=""><div><h1>Todo List</h1><span>Ballecer Digital</span></div></div>
+    <div class="wordmark"><img class="bdMark" src="icon-192.png?v=16" width="42" height="42" alt=""><div><h1>Ballecer Planner</h1><span>Ballecer Digital</span></div></div>
     <button class="icon-btn" id="findBtn" type="button" title="Search tasks" aria-label="Search tasks"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><span>Search tasks</span></button>
     <button class="icon-btn" id="locationBtn" type="button" title="My current location" aria-label="My current location" aria-haspopup="dialog" aria-controls="locationSheet">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M20 10c0 5.2-8 12-8 12S4 15.2 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.9"/></svg>
@@ -1204,7 +1205,7 @@
     </div>
   </section>
   <div class="notices">
-  <button type="button" id="workUnlock" class="btn soft" hidden>Tap to enable sound while Todo List is open</button>
+  <button type="button" id="workUnlock" class="btn soft" hidden>Tap to enable sound while Ballecer Planner is open</button>
 
   <section class="card banner install" id="installCard" hidden>
     <p><b>Put this app on your home screen</b><span>Opens like a normal app and works offline</span></p>
@@ -1223,6 +1224,10 @@
     <span><b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM8 3v4m8-4v4M4 10h16m-11 5 2 2 4-4"/></svg>Shiftbook <i class="go" aria-hidden="true"></i></b><span id="shiftProgress"></span></span>
     <span id="shiftPreview" aria-hidden="true"></span>
   </button>
+      <button type="button" id="openMeetings" aria-haspopup="dialog" aria-controls="meetingPanel">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M8 9h8m-8 4h5"/></svg>
+        Meetings <span id="meetingCount" hidden></span>
+      </button>
       <div class="hubLinks">
         <button type="button" id="quickLogs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h14v18H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Zm14 12H6a3 3 0 0 0-3 3M8 7h7m-7 4h5"/></svg>Logbook</button>
         <button type="button" id="quickLead"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5a5 5 0 0 1 5-4.5h3a5 5 0 0 1 5 4.5V20M16 5a3.5 3.5 0 0 1 0 6.5m2 3a5 5 0 0 1 3.5 5"/></svg>Leadership</button>
@@ -1587,14 +1592,14 @@
   <div class="swatches" id="swatches" role="radiogroup" aria-label="Accent colour"></div>
   <div class="menu-sep"></div>
   <p class="sec">Backup &amp; restore</p>
-  <p class="menu-note">Your data stays on this device. Export tasks, attachments, diary, saved places and Shiftbook before changing phones or clearing browser data. Keep backups private.</p>
+  <p class="menu-note">Your data stays on this device. Export tasks, attachments, diary, meetings, saved places and Shiftbook before changing phones or clearing browser data. Meeting notes are plain text. Keep backups private.</p>
   <button type="button" class="menu-item" id="exportBtn">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span>
     <span><b>Export backup</b><span class="sub" id="lastBackup"></span></span>
   </button>
   <label class="menu-item" for="importInput">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg></span>
-    <span><b>Import backup</b><span class="sub">Merges tasks and places, fills empty work times and restores Shiftbook if blank.</span></span>
+    <span><b>Import backup</b><span class="sub">Merges tasks, meetings and places, fills empty work times and restores Shiftbook if blank.</span></span>
   </label>
   <input type="file" id="importInput" accept="application/json,.json" hidden>
   <div class="menu-sep"></div>
@@ -1703,9 +1708,9 @@
   </div>
   <div class="about">
     <img class="about-icon" src="icon-192.png?v=16" alt="Ballecer Digital">
-    <h2 id="aboutTitle">Todo List</h2>
-    <p class="ver">Version <span id="appVersion">1.9.1</span></p>
-    <p class="about-desc">Plan your week, search your tasks and keep track of your shifts. Tasks, diary entries and Shiftbook notes stay on this device. Export a backup before changing devices or clearing browser data. Voice typing may use an online speech service.</p>
+    <h2 id="aboutTitle">Ballecer Planner</h2>
+    <p class="ver">Version <span id="appVersion">2.0.0</span></p>
+    <p class="about-desc">Plan your week, review meeting actions and keep track of your shifts. Tasks, meetings, diary entries and Shiftbook notes stay on this device. Export a backup before changing devices or clearing browser data. Voice typing may use an online speech service.</p>
     <div class="about-card">
       <div class="row"><span>Made by</span><b>Ballecer Digital</b></div>
       <div class="row"><span>Original design</span><b>CDDigital · Claude Code</b></div>
@@ -1727,9 +1732,11 @@
   <p class="sec">Unfinished critical tasks</p>
   <ul class="crit-list" id="critList"></ul>
   <p class="muted-note" id="critEmpty">No unfinished Critical tasks 👍</p>
+  <p class="sec" id="followHeading" hidden>Open meeting follow-ups</p>
+  <ul class="crit-list" id="followList"></ul>
 
   <div class="setting">
-    <div><b>Daily reminder</b><span class="sub">A phone notification once a day while Critical tasks are unfinished</span></div>
+    <div><b>Daily reminder</b><span class="sub">One daily notification for Critical tasks and meeting follow-ups due today or overdue</span></div>
     <input type="checkbox" class="switch" id="alertToggle" aria-label="Daily reminder">
   </div>
   <div class="setting">
@@ -1779,7 +1786,7 @@
     <p class="status" id="workStatus" role="status" hidden></p>
   </form>
   <div class="setting">
-    <label for="workSound"><b>In-app alarm</b><span class="sub">Morning Bells while Todo List is on screen</span></label>
+    <label for="workSound"><b>In-app alarm</b><span class="sub">Morning Bells while Ballecer Planner is on screen</span></label>
     <input type="checkbox" class="switch" id="workSound" aria-label="In-app alarm">
   </div>
   <div class="work-sound">
@@ -1789,7 +1796,7 @@
   <p class="menu-note" id="workTestStatus" role="status" hidden></p>
   <p class="status" id="workSoundStatus" role="status"></p>
   <button type="button" class="link-btn" id="workNotify" hidden>Allow notifications</button>
-  <p class="menu-note">These controls only affect Todo List. Use your phone’s Clock for alarms when the screen is locked or Todo List is closed.</p>
+  <p class="menu-note">These controls only affect Ballecer Planner. Use your phone’s Clock for alarms when the screen is locked or Ballecer Planner is closed.</p>
   <div class="menu-sep"></div>
   <button type="button" class="menu-item" id="workExport" aria-describedby="workExportHelp">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span>
@@ -2513,7 +2520,7 @@ dialog textarea,dialog p+button{margin-top:18px}
 </style>
 <header class="bar">
  <div class="wrap top">
-  <button class="brand" type="button" title="Back to Todo List" aria-label="Back to Todo List" data-act="leave">
+  <button class="brand" type="button" title="Back to Ballecer Planner" aria-label="Back to Ballecer Planner" data-act="leave">
     <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" width="24" height="24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><img class="brandIcon" width="31" height="31" src="icon-192.png?v=16" alt="">Shiftbook
    </button>
   <nav id="nav" aria-label="Main"></nav>
@@ -2689,6 +2696,16 @@ dialog textarea,dialog p+button{margin-top:18px}
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastBtn"></button></div>
 
+<dialog id="meetingPanel" aria-labelledby="mtTitle">
+  <header>
+    <button type="button" class="mt-back" aria-label="Close meetings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button>
+    <h2 id="mtTitle" tabindex="-1">Meetings</h2>
+  </header>
+  <div class="mt-content"></div>
+  <div class="mt-error" role="alert" hidden></div>
+  <footer></footer>
+</dialog>
+<script src="meetings.js"></script>
 <script>
 (function(){
   "use strict";
@@ -4498,6 +4515,7 @@ dialog textarea,dialog p+button{margin-top:18px}
   })();
   window.addEventListener("popstate", function(){
     if (skipPop > 0){ skipPop--; return; }     // a step back the app took itself, not the Back button
+    if ($("meetingPanel").open){ meetings.back(); return; }
     if ($("voicePanel").open){ speech.close(true); return; }
     if (!shiftHost.hidden){ leavePlanner(true); return; }
     if (history.state && history.state.shiftbook){ showPlanner(true); return; }
@@ -4511,7 +4529,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     else if (selecting) exitSelect(true);
   });
   document.addEventListener("keydown", function(e){
-    if (e.key !== "Escape" || $("workAlarm").open || $("voicePanel").open) return;
+    if (e.key !== "Escape" || $("workAlarm").open || $("meetingPanel").open || $("voicePanel").open) return;
     if (!shiftHost.hidden){
       if (!shiftbook.dialogOpen()) leavePlanner(false);
       return;
@@ -4875,12 +4893,18 @@ dialog textarea,dialog p+button{margin-top:18px}
       .sort(function(a, b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : a.created - b.created; });
   }
 
-  // share settings + open Critical tasks with the service worker (it can't read localStorage)
+  // Each task qualifies at most once, even when a follow-up is Critical.
+  function dailyTasks(){
+    return tasks.filter(function(x){ return !x.done && (x.prio === 1 || x.meetingFollowUp === true); })
+      .sort(function(a,b){ return a.date.localeCompare(b.date) || a.created - b.created; });
+  }
+
+  // The service worker cannot read localStorage.
   function syncAlerts(){
     if (!("caches" in window)) return Promise.resolve();
     var payload = JSON.stringify({
       enabled: settings.enabled, time: settings.time,
-      tasks: openCritical().map(function(x){ return { text: x.text, date: x.date }; })
+      tasks: dailyTasks().map(function(x){ return { id:x.id, text:x.text, date:x.date, followUp:x.meetingFollowUp === true }; })
     });
     return caches.open(DATA_CACHE)
       .then(function(c){ return c.put(DATA_URL, new Response(payload, { headers: { "Content-Type": "application/json" } })); })
@@ -4918,7 +4942,9 @@ dialog textarea,dialog p+button{margin-top:18px}
     var t = todayKey(), crit = openCritical();
     var list = $("critList");
     list.innerHTML = "";
-    crit.forEach(function(tk){
+    var followList = $("followList");
+    followList.replaceChildren();
+    dailyTasks().forEach(function(tk){
       var li = document.createElement("li");
       var b = document.createElement("button");
       b.type = "button";
@@ -4929,11 +4955,12 @@ dialog textarea,dialog p+button{margin-top:18px}
       ct.className = "ct";
       ct.textContent = tk.text;
       b.append(ct, when);
-      b.onclick = function(){ closeSheet(); selectDay(tk.date); };
+      b.onclick = function(){ closeSheet(); if (!matches(tk)) setFilter(tk.cat); selectDay(tk.date); };
       li.appendChild(b);
-      list.appendChild(li);
+      (tk.prio === 1 ? list : followList).appendChild(li);
     });
     $("critEmpty").hidden = crit.length > 0;
+    $("followHeading").hidden = !followList.childElementCount;
     updateAlertSettingsUI();
     renderNextWorkReminder();
   }
@@ -4947,7 +4974,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     if (!canNotify){ msg = "This browser can't show notifications. Use Google Calendar reminders on Critical tasks instead."; warn = true; }
     else if (Notification.permission === "denied"){ msg = "Notifications are blocked for this app. Allow them in your phone's app or Chrome site settings, then turn this on again."; warn = true; }
     else if (on){
-      if (bgState === "on") msg = "On. You'll get one notification a day, some time after " + time + ", while Critical tasks are unfinished — even with the app closed. Your phone decides the exact moment, so it can come late.";
+      if (bgState === "on") msg = "On. One daily check after " + time + " for due tasks and follow-ups. Background checks may arrive late or be skipped by your device.";
       else if (bgState === "needs-install") msg = "On while the app is open (from " + time + "). To also get it when the app is closed, install the app to your home screen and open it from there once.";
       else msg = "On while the app is open (from " + time + "). This browser can't check in the background, so use Google Calendar reminders for exact times.";
     }
@@ -4984,10 +5011,10 @@ dialog textarea,dialog p+button{margin-top:18px}
 
   $("testBtn").onclick = function(){
     if (!permitted()) return;
-    var crit = openCritical();
+    var due = dailyTasks().filter(function(tk){ return tk.date <= todayKey(); });
     navigator.serviceWorker.ready.then(function(reg){
-      return reg.showNotification("🔔 Critical alerts are working", {
-        body: crit.length ? "You have " + plural(crit.length, "unfinished Critical task") + "." : "You'll be reminded when Critical tasks are unfinished.",
+      return reg.showNotification("Ballecer Planner · Test reminder", {
+        body: due.length ? "You have " + plural(due.length, "item") + " due." : "Daily reminders include Critical tasks and meeting follow-ups.",
         icon: "icon-192.png?v=16", badge: "badge-96.png?v=16", tag: "test"
       });
     }).catch(function(){ toast("Couldn't show a notification"); });
@@ -5008,7 +5035,7 @@ dialog textarea,dialog p+button{margin-top:18px}
       "&text=" + encodeURIComponent("🔴 " + tk.text) +
       "&dates=" + f(start) + "/" + f(end) +
       (tz ? "&ctz=" + encodeURIComponent(tz) : "") +
-      "&details=" + encodeURIComponent("Critical task from your Todo List");
+      "&details=" + encodeURIComponent("Critical task from Ballecer Planner");
   }
 
   // red count on the bell, tab title and home-screen icon
@@ -5019,12 +5046,12 @@ dialog textarea,dialog p+button{margin-top:18px}
     badge.hidden = !due;
     badge.textContent = due > 9 ? "9+" : String(due);
     $("alertBtn").setAttribute("aria-label", "Alerts" + (due ? ", " + due + " unfinished critical" : ""));
-    if (shiftHost.hidden) document.title = due ? "(" + due + ") Todo List" : "Todo List";
+    if (shiftHost.hidden) document.title = due ? "(" + due + ") Ballecer Planner" : "Ballecer Planner";
     if ("setAppBadge" in navigator){
       (due ? navigator.setAppBadge(due) : navigator.clearAppBadge()).catch(noop);
     }
-    // nothing critical left today: clear the reminder from the notification shade
-    if (!due && permitted()){
+    // Keep a due follow-up visible even if the Critical badge is empty.
+    if (!due && permitted() && !dailyTasks().some(function(x){ return x.date <= t; })){
       navigator.serviceWorker.getRegistration().then(function(reg){
         if (reg) return reg.getNotifications({ tag: "critical-daily" }).then(function(ns){ ns.forEach(function(n){ n.close(); }); });
       }).catch(noop);
@@ -5199,7 +5226,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     workStamp = stamp;
     var tag = "work-" + stamp;
     workAlarmTag = tag;
-    var message = stamp === "test" ? (testMessage || "This tests audio in Todo List.") + (workSound ? "" : " In-app sound is off.")
+    var message = stamp === "test" ? (testMessage || "This tests audio in Ballecer Planner.") + (workSound ? "" : " In-app sound is off.")
       : "Open Employee Time Record " + (label === "Check-in" ? "and log in." : "to record this punch.");
     $("workAlarmTitle").textContent = label;
     $("workAlarmTime").textContent = fmtTime(time);
@@ -5255,7 +5282,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     if (delayedTestAt) return cancelDelayedTest();
     activateWorkSound();
     delayedTestAt = Date.now() + 15000;
-    $("workTestStatus").textContent = "Keep Todo List on screen. To test with the phone locked, set a test alarm in Clock.";
+    $("workTestStatus").textContent = "Keep Ballecer Planner on screen. To test with the phone locked, set a test alarm in Clock.";
     $("workTestStatus").hidden = false;
     checkDelayedTest();
   };
@@ -5267,7 +5294,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     workSound = this.checked;
     workAudioError = "";
     try { localStorage.setItem(SOUND_KEY, workSound ? "on" : "off"); }
-    catch(e){ workAudioError = "Couldn’t save this setting. It only applies until you close Todo List."; }
+    catch(e){ workAudioError = "Couldn’t save this setting. It only applies until you close Ballecer Planner."; }
     if (workSound) activateWorkSound();
     else { cancelDelayedTest(); stopWorkAlarm(); }
     renderWorkSound();
@@ -5559,7 +5586,7 @@ dialog textarea,dialog p+button{margin-top:18px}
       return line;
     });
     $("clockHint").textContent = !entries.length ? "Save your shift times below to get your list of repeating alarms."
-      : "Todo List can’t set or check alarms in Clock. Update Clock whenever your schedule changes.";
+      : "Ballecer Planner can’t set or check alarms in Clock. Update Clock whenever your schedule changes.";
     $("clockSteps").hidden = !entries.length;
     $("clockOld").hidden = !old.size;
     $("clockOldList").textContent = "";
@@ -5597,7 +5624,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     }
   };
   function workCalendar(schedule, now){
-    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ballecer Digital//Todo List Work Reminders//EN", "CALSCALE:GREGORIAN"];
+    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ballecer Digital//Ballecer Planner Work Reminders//EN", "CALSCALE:GREGORIAN"];
     var stamp = now.toISOString().replace(/[-:]|\.\d{3}/g, "");
     workGroups(schedule).forEach(function(group, key){
       var start;
@@ -5727,7 +5754,10 @@ dialog textarea,dialog p+button{margin-top:18px}
   };
   function downloadBackup(photos, files, diary){
     var savedPlaces = places.list();
-    var data = JSON.stringify({ app: "todo-calendar", version: 7, places: savedPlaces || [], shiftbook: shiftbook.backup(), exported: new Date().toISOString(), tasks: tasks, photos: photos, files: files || {}, diary: diary || null, workSchedule: workSchedule }, null, 1);
+    var meetingRows;
+    try { meetingRows = meetings.backup(); }
+    catch(e){ toast("Backup stopped. Could not read your meeting history."); return; }
+    var data = JSON.stringify({ app: "todo-calendar", version: 8, meetings: meetingRows, places: savedPlaces || [], shiftbook: shiftbook.backup(), exported: new Date().toISOString(), tasks: tasks, photos: photos, files: files || {}, diary: diary || null, workSchedule: workSchedule }, null, 1);
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
     a.download = "todo-backup-" + todayKey() + ".json";
@@ -5739,7 +5769,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     renderMenu();
     var np = Object.keys(photos || {}).length, nf = Object.keys(files || {}).length;
     var nd = diary && diary.entries ? diary.entries.length : 0;
-    var extra = [savedPlaces && savedPlaces.length ? plural(savedPlaces.length,"saved place") : "", np ? plural(np, "photo") : "", nf ? plural(nf, "file") : "",
+    var extra = [meetingRows.length ? plural(meetingRows.length, "meeting") : "", savedPlaces && savedPlaces.length ? plural(savedPlaces.length,"saved place") : "", np ? plural(np, "photo") : "", nf ? plural(nf, "file") : "",
                  nd ? dEntries(nd) + (diary.lock ? " (encrypted)" : "") : ""].filter(Boolean).join(", ");
     toast(savedPlaces ? "Backup saved" + (extra ? " with " + extra : "") + " · " + a.download : "Backup saved without places. Storage was unavailable.");
   }
@@ -5752,12 +5782,14 @@ dialog textarea,dialog p+button{margin-top:18px}
       var photos = data && !Array.isArray(data) && data.photos && typeof data.photos === "object" ? data.photos : {};
       var docs = data && !Array.isArray(data) && data.files && typeof data.files === "object" ? data.files : {};
       if (!Array.isArray(list)) throw new Error("bad file");
-      var ids = {}; tasks.forEach(function(x){ ids[x.id] = true; });
+      var ids = Object.create(null); tasks.forEach(function(x){ ids[x.id] = true; });
       var n = 0;
       list.forEach(function(x){
         if (!x || typeof x.text !== "string" || !isDateKey(x.date) || (x.id && ids[x.id])) return;
         var p = Number(x.prio);
         var it = { id: x.id || uid(), text: x.text.slice(0, 200), prio: PRIO[p] ? p : 3, cat: normCat(x.cat), date: x.date, done: !!x.done, created: Number(x.created) || Date.now(), repeat: x.repeat, repeatDay: x.repeatDay };
+        if (x.meetingFollowUp === true) it.meetingFollowUp = true;
+        ids[it.id] = true;
         if (Array.isArray(x.subs)) it.subs = x.subs;
         if (Array.isArray(x.images)) it.images = x.images.filter(function(id){ return photos[id]; });
         if (Array.isArray(x.files)) it.files = x.files.filter(function(f){ return f && docs[f.id]; });
@@ -5788,12 +5820,14 @@ dialog textarea,dialog p+button{margin-top:18px}
         var placeNote = places.restore(data && data.places);
         var workNote = restoreWorkSchedule(data && data.workSchedule);
         var plannerNote = shiftbook.restore(data && data.shiftbook);
+        var meetingNote = meetings ? meetings.restore(data && data.meetings) : (data && data.meetings ? null : "");
         save(); render();
         closeSheet();
-        var parts = [n ? plural(n, "task") : "", placeNote, dnote && dnote.indexOf("not imported") < 0 ? dnote : "", workNote].filter(Boolean);
+        var parts = [n ? plural(n, "task") : "", placeNote, meetingNote, dnote && dnote.indexOf("not imported") < 0 ? dnote : "", workNote].filter(Boolean);
         var msg = parts.length ? "Imported " + parts.join(" and ") : "No new tasks in that file";
         if (placeNote === null) msg += ". Couldn’t restore saved places on this device.";
         if (plannerNote) msg = (parts.length ? msg + ". " : "") + plannerNote;
+        if (meetingNote === null) msg += ". Could not import meeting data. Check the backup and available space.";
         if (dnote && dnote.indexOf("not imported") >= 0) msg += "; " + dnote;
         toast(msg);
       });
@@ -5815,7 +5849,7 @@ dialog textarea,dialog p+button{margin-top:18px}
   };
   window.addEventListener("appinstalled", function(){
     $("installCard").hidden = true;
-    toast("Installed. Look for \"Todo List\" in your apps");
+    toast("Installed. Look for \"Ballecer Planner\" in your apps");
   });
 
   // ---------- Toast ----------
@@ -6342,7 +6376,7 @@ dialog textarea,dialog p+button{margin-top:18px}
   });
 
   // Shiftbook runs in this document so the work alarm, draft task and open
-  // calendar date survive the switch between Todo List and the planner.
+  // calendar date survive the switch between the task list and Shiftbook.
   var shiftHost = $("shiftbook"), shiftButton = $("openShiftbook"), listScroll = 0, plannerTrigger = shiftButton;
   function leavePlanner(fromBack){
     if (shiftHost.hidden) return;
@@ -6669,7 +6703,7 @@ dialog textarea,dialog p+button{margin-top:18px}
       const list=logbook.snapshot();
       return list?{...state,logbook:list}:state;
     }
-    // Full Todo List imports are additive. Never replace existing progress.
+    // Full Ballecer Planner imports are additive. Never replace existing progress.
     function importPlanner(value){
       if(value==null)return "";
       let other, list;
@@ -7068,7 +7102,7 @@ dialog textarea,dialog p+button{margin-top:18px}
     });
     function validate(data) {
       function check(value, model, key) {
-        // Shiftbook and Todo List backups created before 1.2 lack this optional field.
+        // Shiftbook and Ballecer Planner backups created before 1.2 lack this optional field.
         if(key==='nmis' && value===undefined) return '';
         if(key==='leadership' && value===undefined)return emptyLesson();
         if(key==='choice'&&(!Number.isInteger(value)||value< -1||value>2))throw Error();
@@ -7771,7 +7805,7 @@ ${safe(record.nmis)}</textarea>`,'NMIS training notes')}
       const index=Math.max(0,sections.findIndex(([hash])=>hash==section));
       page=sections[index][0];
       $('#nav').innerHTML=sections.map(([hash,title,id])=>`<a href="#${hash}" ${hash===page?'aria-current="page"':''}>${icon(id,19)}${title}</a>`).join('');
-      document.title=sections[index][1]+' · Shiftbook · Todo List';
+      document.title=sections[index][1]+' · Shiftbook · Ballecer Planner';
       main.innerHTML=[myPlan,dayOff,course,readiness,logbook.home][index]();
       if(page==="logs")logbook.feed();
       if(page==='plan') updateNoteStatus();
@@ -7820,7 +7854,7 @@ ${safe(record.nmis)}</textarea>`,'NMIS training notes')}
     }
     function settings() {
       openModal('Settings & backups',`<p>Your dates, notes and checkmarks stay in this browser. They don’t sync across devices. Clearing site data or closing a private session can erase them.</p>
-        <p>Your Todo List and Shiftbook backups both include saved logbook entries. Drafts stay in this tab. These buttons save or restore only your planner. The file contains your notes in plain text. Keep it private.</p>
+        <p>Your Ballecer Planner and Shiftbook backups both include saved logbook entries. Drafts stay in this tab. These buttons save or restore only your planner. The file contains your notes in plain text. Keep it private.</p>
         <div class="options"><button data-act="backup" class="cta">${icon('save',18)}Download backup</button>
         <button data-act="restore" class="secondary">${icon('upload',18)}Restore from backup</button></div>
         <details><summary>How to use Shiftbook ${icon('down',16)}</summary><p>Day 1 starts on December 14, 2026. Set your next shifts as your workdays are confirmed. Open Leadership for one scenario and a supervised exercise per shift. Leadership progress is tracked separately. Mark each task you practiced. Three checks complete a shift. Evening notes are optional. Open Logbook to follow a lot, track a permit or practice a supervisory skill. Use the same account and lot reference to link movements. Use Day off for a short review between workdays.</p><p>Keep names and IDs out of your notes. This is a personal training plan. Check real decisions with your authorized reviewer.</p></details>`);
@@ -8017,6 +8051,25 @@ ${safe(record.nmis)}</textarea>`,'NMIS training notes')}
       restore:importPlanner
     };
   })(shiftHost, $("shiftPreview"), $("shiftProgress"));
+  var meetings = window.PlannerMeetings && window.PlannerMeetings.create({
+    uid:uid, today:todayKey, dateOf:dateOf, back:goBack, taskKey:KEY,
+    tasks:function(){ return tasks; },
+    addTasks:function(added){
+      var next = tasks.concat(added);
+      localStorage.setItem(KEY, JSON.stringify(next));
+      tasks = next;
+    },
+    refresh:function(){
+      render();
+      if (settings.enabled && permitted()) checkNow();
+      else syncAlerts();
+    },
+    openTask:function(tk){ setFilter(tk.cat); selectDay(tk.date); openEdit(tk); }
+  });
+  // Keep tasks and service worker updates available during a partial download.
+  if (!meetings) $("openMeetings").onclick = function(){
+    toast("Meetings did not load. Reconnect and reload the planner.");
+  };
   paintComposer();
   render();
   if (history.state && history.state.shiftbook) showPlanner(true);
@@ -8038,7 +8091,7 @@ ${safe(record.nmis)}</textarea>`,'NMIS training notes')}
     var hadController = !!navigator.serviceWorker.controller, reloaded = false;
     // Reload once on an idle screen. Defer during an alarm or an edit.
     navigator.serviceWorker.addEventListener("controllerchange", function(){
-      if (hadController && !reloaded && !$("voicePanel").open && !alarmDialog.open && !delayedTestAt && shiftHost.hidden && !openEl && !D.open && !$("taskInput").value){
+      if (hadController && !reloaded && !$("meetingPanel").open && !$("voicePanel").open && !alarmDialog.open && !delayedTestAt && shiftHost.hidden && !openEl && !D.open && !$("taskInput").value){
         reloaded = true;
         location.reload();
       }

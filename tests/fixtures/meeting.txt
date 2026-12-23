@@ -1,0 +1,8 @@
+Title: Operations review
+Date: 2026-12-21
+Summary:
+The team discussed meeting again next week but did not set a date.
+Decisions: Use the new report template.
+Action items:
+- Send the report by Friday. Ana is responsible.
+Check inventory | Me | 2026-12-24

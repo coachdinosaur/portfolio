@@ -1,9 +1,9 @@
 // Offline support: always try the network first so updates show right away,
 // fall back to the cached copy when offline.
-// Also shows the daily "critical tasks" notification.
-const CACHE = "todo-calendar-v33";
-const DATA = "todo-data"; // written by the page: alert settings + open Critical tasks
-const ASSETS = ["./", "./index.html", "./manifest.json", "./leaflet.js", "./leaflet.css", "./icon-192.png?v=16", "./icon-512.png?v=16", "./maskable-512.png?v=16", "./badge-96.png?v=16", "./morning-bells.wav"];
+// Also shows one daily notification for Critical tasks and meeting follow-ups.
+const CACHE = "todo-calendar-v34";
+const DATA = "todo-data"; // written by the page: alert settings + open daily reminders
+const ASSETS = ["./", "./index.html", "./manifest.json", "./meetings.js", "./meetings.css", "./leaflet.js", "./leaflet.css", "./icon-192.png?v=16", "./icon-512.png?v=16", "./maskable-512.png?v=16", "./badge-96.png?v=16", "./morning-bells.wav"];
 const DATA_URL = new URL("__alerts.json", self.location.href).href;
 const LAST_URL = new URL("__alerts-last.json", self.location.href).href;
 
@@ -63,13 +63,20 @@ async function checkCritical() {
   const last = await cache.match(LAST_URL);
   if (last && (await last.text()) === today) return; // already reminded today
 
-  const due = s.tasks.filter((t) => t.date <= today);
+  const ids = new Set();
+  const due = s.tasks.filter((t) => {
+    if (t.date > today || (t.id && ids.has(t.id))) return false;
+    if (t.id) ids.add(t.id);
+    return true;
+  });
   if (!due.length) return;
 
   const lines = due.slice(0, 4).map((t) => (t.date < today ? "Overdue: " : "• ") + t.text);
   if (due.length > 4) lines.push(`+${due.length - 4} more`);
   await self.registration.showNotification(
-    `🔴 ${due.length} critical task${due.length === 1 ? "" : "s"} unfinished`,
+    due.some(t => t.followUp)
+      ? `Ballecer Planner · ${due.length} item${due.length === 1 ? "" : "s"} due`
+      : `Ballecer Planner · ${due.length} critical task${due.length === 1 ? "" : "s"} unfinished`,
     { body: lines.join("\n"), icon: "icon-192.png?v=16", badge: "badge-96.png?v=16", tag: "critical-daily", renotify: true, data: { url: "./" } }
   );
   await cache.put(LAST_URL, new Response(today));
