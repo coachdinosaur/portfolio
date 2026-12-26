@@ -1,9 +1,10 @@
 // Offline support: always try the network first so updates show right away,
 // fall back to the cached copy when offline.
 // Also shows one daily notification for Critical tasks and meeting follow-ups.
-const CACHE = "todo-calendar-v35";
+const CACHE = "todo-calendar-v37";
+const ALARM_SOUND = "./seven-o-clock-sharp.mp3";
 const DATA = "todo-data"; // written by the page: alert settings + open daily reminders
-const ASSETS = ["./", "./index.html", "./manifest.json", "./meetings.js", "./meetings.css", "./minutes.js", "./minute-documents.js", "./leaflet.js", "./leaflet.css", "./icon-192.png?v=16", "./icon-512.png?v=16", "./maskable-512.png?v=16", "./badge-96.png?v=16", "./morning-bells.wav"];
+const ASSETS = ["./", "./index.html", "./manifest.json", "./meetings.js", "./meetings.css", "./minutes.js", "./minute-documents.js", "./leaflet.js", "./leaflet.css", "./icon-192.png?v=16", "./icon-512.png?v=16", "./maskable-512.png?v=16", "./badge-96.png?v=16", ALARM_SOUND];
 const DATA_URL = new URL("__alerts.json", self.location.href).href;
 const LAST_URL = new URL("__alerts-last.json", self.location.href).href;
 
@@ -24,7 +25,7 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   if (new URL(e.request.url).origin !== self.location.origin) return;
   // Start the alarm immediately on a slow connection or when offline.
-  if (e.request.url === new URL("morning-bells.wav", self.location.href).href){
+  if (e.request.url === new URL(ALARM_SOUND, self.location.href).href){
     e.respondWith(caches.open(CACHE).then((c) => c.match(e.request)).then((r) => r || fetch(e.request)));
     return;
   }

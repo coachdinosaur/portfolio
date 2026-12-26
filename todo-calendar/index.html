@@ -1773,7 +1773,7 @@
       </div>
       <p><b>Test with the screen locked</b></p>
       <p>Turn up <b>Alarm volume</b>. In Clock, set a one-time alarm two minutes ahead, choose a sound, then lock your phone and listen.</p>
-      <a href="morning-bells.wav" download="Morning Bells.wav">Download Morning Bells</a>
+      <a href="seven-o-clock-sharp.mp3" download="Seven_O_Clock_Sharp_1min.mp3">Download Seven O’Clock Sharp (1 min)</a>
       <p class="note">Optional · In Clock, tap the alarm sound → Add new and select the downloaded file.</p>
     </div>
   </details>
@@ -1786,7 +1786,7 @@
     <p class="status" id="workStatus" role="status" hidden></p>
   </form>
   <div class="setting">
-    <label for="workSound"><b>In-app alarm</b><span class="sub">Morning Bells while Ballecer Planner is on screen</span></label>
+    <label for="workSound"><b>In-app alarm</b><span class="sub">Seven O’Clock Sharp plays for up to 1 minute while the planner is on screen.</span></label>
     <input type="checkbox" class="switch" id="workSound" aria-label="In-app alarm">
   </div>
   <div class="work-sound">
@@ -5098,6 +5098,7 @@ dialog textarea,dialog p+button{margin-top:18px}
   var workSound = false, workAudio, workTone, workChime, workAlarmTag, workAudioError = "";
   var alarmDialog = $("workAlarm");
   var workStamp = null, lastWorkRing, chimeTimer, usingFallback = false;
+  var WORK_ALARM_SECONDS = 60, workToneDeadline = 0, workToneTimer, workToneFinished = false;
   var delayedTestAt = 0, delayedTestTimer;
   try { workSound = localStorage.getItem(SOUND_KEY) === "on"; } catch(e){}
   function soundReady(){ return workAudio && workAudio.state === "running"; }
@@ -5121,9 +5122,10 @@ dialog textarea,dialog p+button{margin-top:18px}
     $("workSound").checked = workSound;
     $("workUnlock").hidden = !workSound || soundReady() || !next;
     $("workNotify").hidden = !workSound || !canNotify || Notification.permission !== "default";
-    $("workPlay").hidden = playing;
-    $("workPlayback").textContent = playing
-      ? (usingFallback ? "Backup chime playing." : "Morning Bells playing.") + " If silent, turn up media volume."
+    $("workPlay").hidden = playing || workToneFinished;
+    $("workStop").textContent = workToneFinished ? "Dismiss" : "Stop alarm";
+    $("workPlayback").textContent = workToneFinished ? "Sound stopped after 1 minute." : playing
+      ? (usingFallback ? "Backup chime playing." : "Seven O’Clock Sharp playing.") + " If silent, turn up media volume."
       : workAudioError || (!soundReady() ? "Tap Play alarm sound to enable audio." : "Starting sound…");
     var status = $("workSoundStatus");
     var msg = "In-app sound is off. You can still test it here.";
@@ -5146,7 +5148,7 @@ dialog textarea,dialog p+button{margin-top:18px}
         var Audio = window.AudioContext || window.webkitAudioContext;
         var ctx = workAudio = new Audio();
         ctx.onstatechange = renderWorkSound;
-        workChime = fetch("morning-bells.wav")
+        workChime = fetch("seven-o-clock-sharp.mp3")
           .then(function(response){
             if (!response.ok) throw new Error("Chime unavailable");
             return response.arrayBuffer();
@@ -5160,10 +5162,19 @@ dialog textarea,dialog p+button{margin-top:18px}
   }
   function stopWorkTone(){
     clearTimeout(chimeTimer);
+    clearTimeout(workToneTimer);
+    workToneDeadline = 0;
     if (!workTone) return;
+    workTone.onended = null;
     try { if (workTone.buffer) workTone.stop(); } catch(e){}
     workTone.disconnect();
     workTone = null;
+  }
+  function finishWorkTone(){
+    stopWorkTone();
+    // Leave the reminder visible when the user returns to the phone.
+    workToneFinished = true;
+    renderWorkSound();
   }
   // Keep a short built-in chime for offline upgrades or a failed audio download.
   function fallbackChime(){
@@ -5195,9 +5206,13 @@ dialog textarea,dialog p+button{margin-top:18px}
       try {
         usingFallback = !buffer;
         tone.buffer = buffer || fallbackChime();
-        tone.loop = true;
+        tone.loop = usingFallback;
         tone.connect(workAudio.destination);
-        tone.start();
+        tone.onended = function(){ if (workTone === tone) finishWorkTone(); };
+        // The audio clock enforces the limit even if browser timers are throttled.
+        tone.start(0, 0, WORK_ALARM_SECONDS);
+        workToneDeadline = Date.now() + WORK_ALARM_SECONDS * 1000;
+        workToneTimer = setTimeout(finishWorkTone, WORK_ALARM_SECONDS * 1000);
       } catch(e){
         stopWorkTone();
         workAudioError = "Sound couldn’t start. Tap Play alarm sound to retry.";
@@ -5217,6 +5232,7 @@ dialog textarea,dialog p+button{margin-top:18px}
   }
   function stopWorkAlarm(){
     stopWorkTone();
+    workToneFinished = false;
     closeWorkNotification(workAlarmTag);
     workAlarmTag = null;
     workStamp = null;
@@ -5312,7 +5328,8 @@ dialog textarea,dialog p+button{margin-top:18px}
     if (document.hidden) return;
     checkWorkReminders();
     checkDelayedTest();
-    if (alarmDialog.open && !isPlaying()){
+    if (workToneDeadline && Date.now() >= workToneDeadline) finishWorkTone();
+    if (alarmDialog.open && !workToneFinished && !isPlaying()){
       if (workTone && workAudio.state !== "closed") activateWorkSound();
       else playWorkTone();
     } else if (workSound && workAudio && !soundReady()){

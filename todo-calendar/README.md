@@ -125,7 +125,7 @@ Use the phone’s **Clock** app. Ballecer Planner can’t set, read or update al
    on the device and in the browser where you saved your schedule. You can also tap the next work reminder
    on the home screen or go to **Alerts → Weekly work schedule**.
 2. In [Clock → Alarm → +](https://support.google.com/clock/answer/2840926), enter each listed time,
-   select its repeat days and choose an audible sound. To use [Morning Bells](morning-bells.wav),
+   select its repeat days and choose an audible sound. To use [Seven O’Clock Sharp](seven-o-clock-sharp.mp3),
    download it and select it under **Alarm sound → Add new**.
 3. Verify each alarm is on in Clock, then check it off in Ballecer Planner. The checkmarks stay on this device.
    When a time or repeat day changes, review the old alarm in Clock and update it.
@@ -138,7 +138,9 @@ clipboard. Paste it into Gemini if you want it to set the alarms. Verify the res
 ### While Ballecer Planner is on screen
 
 Turn on **In-app alarm** and tap **Test in app** or **Test in 15 sec** with your media volume up.
-Morning Bells repeats until you tap **Stop alarm**. This setting is independent of Clock and the daily
+Seven O’Clock Sharp and the backup chime stop automatically after one minute. Tap **Stop alarm** to silence
+the alarm sooner. If you’re away, the reminder stays on screen until you tap **Dismiss** or the next alarm arrives.
+Your phone’s Clock app controls its own repeat and silence settings. The in-app alarm is independent of the daily
 reminder. After reopening Ballecer Planner, tap to activate sound if prompted. **Allow notifications**
 adds a system notification on supported devices. If the browser pauses Ballecer Planner, it checks for the most
 recent missed alarm within ten minutes of its scheduled time when it resumes.
